@@ -1,0 +1,165 @@
+# Plano do 2.º Projeto Laboratorial — Containers Docker em local e na cloud
+
+**Virtualização e Centros de Dados** · Departamento de Informática · Universidade da Beira Interior
+
+**Autores:** Henrique Laia (M16491) · Alexandre Santos (M16740) · Daniel Basílio (E11929)
+
+**Tema:** instalação, configuração, utilização e análise de desempenho de containers Docker em ambiente local e na cloud, com comparação com as máquinas virtuais do 1.º projeto ([vcd-hyperv-vs-vmware](https://github.com/henriquelaia/vcd-hyperv-vs-vmware)).
+
+---
+
+## 1. O que o enunciado pede (e onde é cumprido)
+
+| # | Requisito do enunciado | Como é cumprido | Fase |
+|---|---|---|---|
+| R1 | Instalar e configurar a última versão do Docker | Docker Desktop (WSL2) no portátil; Docker CE no Ubuntu nativo; Docker Engine numa VM Azure | 1, 3, 5 |
+| R2 | Desempenho de um container **local** (CPU, memória, disco, rede) | `bench.sh`, `rede.sh` e `rede_udp.sh` na imagem `vcd-bench` | 3, 4 |
+| R3 | Desempenho de um container **remoto na cloud** | Azure Container Instances (ACI) e VM Azure com Docker Engine | 5 |
+| R4 | Imagem do Docker Hub ou imagem própria publicada | imagem própria `vcd-bench` (`docker/Dockerfile`), publicada no Docker Hub | 2 |
+| R5 | Identificar os custos de cada configuração | `scripts/cloud/custos_azure.py` (preços oficiais da API Azure Retail Prices) + Cost Management | 5 |
+| R6 | Comparar com o 1.º projeto (containers vs. VMs) | mesmos testes, mesmas versões, mesmos recursos; *overhead* face ao nativo | 6 |
+| R7 | Comparar configurações Docker entre si | disco (volume / camada / *bind mount*), rede (anfitrião / *bridge* / *host*), local vs. cloud | 4, 6 |
+| R8 | Relatório IEEE conferência, ~8 páginas | `relatorio/` | 7 |
+
+---
+
+## 2. Princípio metodológico
+
+1. **Os mesmos testes do 1.º projeto**, sem mudar parâmetros: sysbench (CPU e memória), fio (6 perfis de disco), iperf3 TCP/UDP e ping; aquecimento descartado e **N = 10** repetições; média, desvio, IC95 e CV.
+2. **As mesmas versões das ferramentas**: a imagem usa `ubuntu:26.04` (Ubuntu 26.04.1), tal como os convidados das VMs: sysbench 1.0.20, fio 3.41, iperf3 3.20 (verificado).
+3. **Os mesmos recursos**: o container é limitado a **2 CPUs em núcleos físicos diferentes** (`--cpuset-cpus`) e **4 GB sem swap** (`--memory=4g --memory-swap=4g`), como as VMs (2 vCPU sem SMT, 4096 MB).
+4. **Comparar *overhead* (%), não valores absolutos, entre máquinas diferentes.** Cada ambiente é comparado com o sistema **nativo da mesma máquina**. Assim, "VM perde X% face ao nativo" (1.º projeto) compara-se com "container perde Y% face ao nativo" (este projeto), mesmo que o hardware mude.
+
+---
+
+## 3. O que TEM de ser feito no portátil do 1.º projeto e o que pode ser feito noutro PC
+
+O 1.º projeto correu num **portátil Intel Core i5-9300H (4C/8T), 16 GB DDR4-2666, NVMe Samsung PM981, Windows 11 Home 25H2**. É aí que estão as VMs e a referência nativa.
+
+### 3.1 No portátil i5-9300H (obrigatório para a comparação direta com as VMs)
+
+Só nesta máquina os números do Docker ficam **lado a lado, em valor absoluto**, com os do Hyper-V, do VMware e do nativo.
+
+| Cenário (etiqueta) | O quê | Porquê tem de ser lá | Duração |
+|---|---|---|---|
+| `docker_desktop` | `bench.sh` (CPU, memória, disco) no Docker Desktop (WSL2), disco num volume | compara diretamente com `hyperv` e `vmware`; o WSL2 corre sobre o mesmo hipervisor do modo Hyper-V | ~40 min |
+| `docker_desktop` (rede) | `rede.sh` e `rede_udp.sh` do container para o `iperf3 -s` no Windows | o mesmo percurso convidado → anfitrião das VMs | ~16 min |
+| `nativo_live` + `docker_live` | Ubuntu 26.04.1 em *live* USB, turbo desligado (2,4 GHz): CPU e memória **nativo e em Docker CE na mesma sessão** | é o número mais limpo do trabalho: custo do container face ao nativo, no mesmo hardware e à mesma frequência que a referência do 1.º projeto | ~50 min |
+| configuração | `info_host.ps1`, `docker version`, `docker info`, `wsl --version` | documentar o ambiente da Secção "Configuração Experimental" | 5 min |
+
+**Condições a repetir exatamente como no 1.º projeto:** plano "Elevado desempenho", ligado à corrente, 10 minutos de espera após o arranque, aplicações fechadas, OneDrive e Windows Update em pausa, pasta do WSL excluída do Defender e **hipervisor ligado** (`bcdedit /set hypervisorlaunchtype auto`; o WSL2 precisa dele). Desligar as atualizações automáticas do Docker Desktop durante os testes.
+
+**Total no portátil:** uma tarde (≈ 3–4 h, incluindo preparação).
+
+### 3.2 Em qualquer PC (por exemplo, o Ryzen 7 3800X / 32 GB)
+
+| Tarefa | Notas |
+|---|---|
+| Repositório, `Dockerfile`, construção e teste rápido da imagem | já feito e testado no Ryzen |
+| Publicar a imagem no Docker Hub (R4) | `docker push`; registar o *digest* |
+| **Toda a parte de cloud** (R3, R5) | o PC é só a consola; também dá pelo Azure Cloud Shell no browser |
+| Comparação entre configurações Docker (R7): disco em volume vs. camada do container vs. *bind mount* do Windows; rede para o anfitrião vs. *bridge* entre containers vs. `--network host` | são comparações **relativas, dentro da mesma máquina**; etiquetas com o prefixo `ryzen_` |
+| (opcional) *overhead* Docker vs. nativo no Ryzen, com *live* USB e turbo desligado (`nativo_ryzen`, `docker_ryzen`) | segunda máquina para confirmar que as conclusões não dependem do hardware (só em %) |
+| Tratamento estatístico, gráficos, custos e relatório | `parse_resultados.py` |
+
+**Regra de ouro:** nunca pôr no mesmo gráfico valores absolutos do Ryzen e do portátil. Do Ryzen só entram comparações internas (Δ%) ou o *overhead* face ao nativo do próprio Ryzen.
+
+---
+
+## 4. Matriz de cenários
+
+| Etiqueta | Máquina | Ambiente | CPU/Mem | Disco | Rede | Referência |
+|---|---|---|---|---|---|---|
+| `hyperv`, `vmware`, `nativo_semturbo`, `anfitriao` | portátil | 1.º projeto (já medidos) | ✔ | ✔ | ✔ | — |
+| `docker_desktop` | portátil | Docker Desktop / WSL2 | ✔ | ✔ volume | ✔ → Windows | `nativo_semturbo`, `anfitriao` |
+| `nativo_live`, `docker_live` | portátil | Ubuntu *live* USB / Docker CE | ✔ | — | — | `nativo_live` |
+| `ryzen_volume`, `ryzen_camada`, `ryzen_bind` | Ryzen | Docker Desktop | — | ✔ | — | `ryzen_volume` |
+| `ryzen_anfitriao`, `ryzen_bridge`, `ryzen_host` | Ryzen | Docker Desktop | — | — | ✔ | `ryzen_anfitriao` |
+| `aci` | Azure | Container Instances, 2 vCPU / 4 GB | ✔ | ✔ camada | ✔ ACI → ACI (VNet) | `vm_nativo` |
+| `vm_nativo`, `vm_docker` | Azure | VM D2s_v5 (2 vCPU, não *burstable*) com Docker Engine | ✔ | ✔ | ✔ → servidor ACI | `vm_nativo` |
+
+---
+
+## 5. Fases e lista de verificação
+
+**Fase 0 — Organização**
+- [ ] Confirmar grupo e prazo; criar repositório no GitHub e partilhar
+- [ ] Ativar **Azure for Students** (conta UBI) e confirmar as regiões permitidas
+- [ ] Criar conta no Docker Hub
+
+**Fase 1 — Instalação (R1)**
+- [ ] Atualizar o Docker Desktop para a versão mais recente no portátil; registar a versão
+- [ ] `docker run hello-world`; documentar o WSL2 (`wsl --version`)
+
+**Fase 2 — Imagem (R4)**
+- [x] `docker/Dockerfile` e scripts em `scripts/container/`
+- [x] Teste rápido local (N=1)
+- [ ] `docker build` + `docker push <utilizador>/vcd-bench:1.0`; registar o *digest*
+
+**Fase 3 — Portátil (Secção 3.1)**
+- [ ] `docker_desktop`: bench + rede + UDP
+- [ ] `nativo_live` + `docker_live` no *live* USB, turbo desligado
+- [ ] Copiar resultados para `resultados/brutos/`
+
+**Fase 4 — Configurações Docker (Secção 3.2)**
+- [ ] disco: volume / camada / *bind*
+- [ ] rede: anfitrião / *bridge* / *host*
+
+**Fase 5 — Cloud (R3, R5)**
+- [ ] ACI: `bench` e rede (servidor + cliente na mesma VNet)
+- [ ] VM D2s_v5: nativo e Docker Engine; rede até ao servidor ACI
+- [ ] Registar a duração de cada corrida (`duracao_s` no `ambiente.txt`) e calcular custos
+- [ ] **Apagar o grupo de recursos no fim** (`az group delete`)
+
+**Fase 6 — Análise (R6, R7)**
+- [ ] `parse_resultados.py` por subsistema, com a referência como primeira pasta
+- [ ] Tabela de *overhead*: Hyper-V / VMware / Docker Desktop / Docker CE / ACI / VM-cloud face ao nativo
+- [ ] Testes t de Welch nas diferenças importantes; gráficos
+
+**Fase 7 — Relatório (R8)**: ver Secção 7.
+
+---
+
+## 6. Riscos e cuidados
+
+| Risco | Cuidado |
+|---|---|
+| A subscrição de estudante só permite algumas regiões ou famílias de VM | testar `az vm list-skus -l <região>` antes; escolher região europeia permitida |
+| VMs da série B são *burstable* (créditos de CPU) e falseiam os testes | usar D2s_v5 (ou D2as_v5) |
+| ACI não permite limpar a cache nem escolher o processador | `direct=1` no fio; registar `lscpu`; repetir em horas diferentes |
+| ICMP pode estar bloqueado na cloud | `rede.sh` continua só com TCP e regista o facto |
+| Limites de *pull* anónimo do Docker Hub na cloud | passar credenciais do Docker Hub ao ACI se necessário |
+| Custos esquecidos a correr | apagar o grupo de recursos no fim de cada sessão; alertas de orçamento |
+| Docker Desktop atualiza a meio dos testes | desligar atualizações automáticas; registar a versão em cada pasta |
+| Fins de linha CRLF partem os scripts *bash* | `.gitattributes` força LF nos `.sh` |
+
+---
+
+## 7. Estrutura do relatório (IEEE conferência, ~8 páginas)
+
+| Secção | Conteúdo | Páginas |
+|---|---|---|
+| Título e autores | < 8 palavras, ex.: "Containers vs. Máquinas Virtuais: Local e Cloud" | — |
+| Abstract | objetivo, resultados principais, contribuição (50–100 palavras) | — |
+| I. Introdução | motivação, objetivos, contribuições | 1 |
+| II. Background e trabalho relacionado | containers (namespaces, cgroups, overlayfs), Docker Desktop/WSL2, ACI, Louro (2018) e outros estudos | 1–2 |
+| III. Arquitetura | diagrama das pilhas: VM Tipo 1/Tipo 2, Docker Desktop (WSL2 sobre Hyper-V), Docker CE nativo, ACI, VM cloud | 1 |
+| IV. Configuração experimental | máquinas, versões, limites de recursos, imagem, benchmarks, procedimento, custos | 1–2 |
+| V. Resultados | CPU, memória, disco, rede; *overhead* vs. nativo; comparação com o 1.º projeto; configurações Docker; custo/desempenho | 1–2 |
+| VI. Conclusões e referências | conclusões, limitações, trabalho futuro | última |
+
+---
+
+## 8. Estrutura do repositório
+
+| Caminho | Conteúdo |
+|---|---|
+| `PLANO.md` | este documento |
+| `docker/Dockerfile` | imagem `vcd-bench` |
+| `scripts/container/` | `bench.sh`, `rede.sh`, `rede_udp.sh`, `ajuda.sh` (dentro da imagem) |
+| `scripts/windows/` | execução local no Docker Desktop e servidor de rede |
+| `scripts/linux/` | Docker CE e referência nativa em *live* USB |
+| `scripts/cloud/` | Azure Container Instances, VM com Docker Engine, custos |
+| `scripts/analise/` | `parse_resultados.py` |
+| `resultados/` | `brutos/`, `csv/`, `configuracao/`, `projeto1/` |
+| `relatorio/` | fonte e PDF do relatório |

@@ -1,0 +1,16 @@
+.DS_Store
+Thumbs.db
+*.tar.gz
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+~$*.xlsx
+__pycache__/
+fio_bind/
+# chaves e credenciais da cloud nunca vao para o repositorio
+*.pem
+*.key
+.env
