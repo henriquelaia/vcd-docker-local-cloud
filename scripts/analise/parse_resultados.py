@@ -11,6 +11,9 @@ parse_resultados.py — converte as pastas criadas pelo bench.sh em CSV.
     python3 parse_resultados.py resultados_anfitriao_* resultados_hyperv_2* resultados_vmware_2*
     python3 parse_resultados.py resultados_rede_anfitriao_* resultados_rede_hyperv_* resultados_rede_vmware_*
 
+  Escolher a pasta dos CSV (por omissão, a pasta atual):
+    python3 parse_resultados.py -o resultados/csv/cpu_mem resultados/brutos/resultados_nativo_live_* ...
+
 Gera:
   corridas.csv     — um valor por corrida
   resumo.csv       — média, desvio-padrão amostral, IC95% (t de Student), CV%
@@ -146,6 +149,15 @@ def main(dirs):
     print(f"{len(rows)} valores -> corridas.csv, resumo.csv" + (", comparacao.csv" if comp else ""))
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    import os
+    args = sys.argv[1:]
+    saida = None
+    if len(args) >= 2 and args[0] in ("-o", "--saida"):
+        saida, args = args[1], args[2:]
+    if not args:
         sys.exit(__doc__)
-    main(sys.argv[1:])
+    args = [str(Path(a).resolve()) for a in args]
+    if saida:
+        Path(saida).mkdir(parents=True, exist_ok=True)
+        os.chdir(saida)
+    main(args)

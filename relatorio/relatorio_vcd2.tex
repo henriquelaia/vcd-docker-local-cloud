@@ -1,0 +1,87 @@
+% =============================================================================
+% Relatório do 2.º Projeto Laboratorial de VCD — formato IEEE conferência (~8 páginas)
+% Estrutura sugerida no enunciado; páginas indicativas em cada secção.
+% =============================================================================
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{icomma}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+% Título: menos de 8 palavras, centrado no tema
+\title{Containers vs. Máquinas Virtuais: Local e Cloud}
+
+\author{
+\IEEEauthorblockN{Henrique Laia (M16491), Alexandre Santos (M16740), Daniel Basílio (E11929)}
+\IEEEauthorblockA{Departamento de Informática, Universidade da Beira Interior, Covilhã, Portugal}
+}
+
+\maketitle
+
+\begin{abstract}
+% 50--100 palavras: objetivo, principais resultados (com números) e contribuição.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Docker, containers, virtualização, benchmarking, cloud computing, Azure
+\end{IEEEkeywords}
+
+% -----------------------------------------------------------------------------
+\section{Introdução}
+% (~1 página com título e abstract) Motivação; o que se pretende medir;
+% contribuições; organização do artigo.
+
+% -----------------------------------------------------------------------------
+\section{Background e Trabalho Relacionado}
+% (1--2 páginas) Containers: namespaces, cgroups, overlayfs, imagens e registos.
+% Docker Desktop no Windows (WSL2 sobre Hyper-V) vs. Docker CE/Engine em Linux.
+% Serviços cloud: Azure Container Instances, VMs. Louro (2018) e outros estudos.
+
+% -----------------------------------------------------------------------------
+\section{Arquitetura dos Ambientes}
+% (~1 página) Diagrama das pilhas: VM Tipo 1 / Tipo 2 (1.º projeto),
+% Docker Desktop (WSL2), Docker CE nativo, ACI, VM Azure com Docker Engine.
+
+% -----------------------------------------------------------------------------
+\section{Configuração Experimental}
+% (1--2 páginas) Máquinas e versões (tabela); imagem vcd-bench e digest;
+% limites (2 CPUs em núcleos físicos diferentes, 4 GB sem swap);
+% benchmarks e parâmetros; procedimento (aquecimento, N=10, IC95);
+% referência nativa e cálculo do overhead; custos (preços e duração).
+
+% -----------------------------------------------------------------------------
+\section{Resultados Experimentais}
+% (1--2 páginas) Figuras e tabelas com interpretação.
+\subsection{Processador e memória}
+\subsection{Disco}
+\subsection{Rede}
+\subsection{Containers vs. máquinas virtuais (1.º projeto)}
+\subsection{Configurações Docker}
+\subsection{Local vs. cloud e custos}
+\subsection{Limitações}
+
+% -----------------------------------------------------------------------------
+\section{Conclusões}
+% Principais conclusões, com números; trabalho futuro.
+
+% -----------------------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem{docker} Docker, [Online]. Available: \url{https://www.docker.com/}. [Accessed: Oct. 26, 2025].
+\bibitem{getstarted} ``Get Started with Docker Today,'' [Online]. Available: \url{https://www.docker.com/get-started/}. [Accessed: Sep. 26, 2025].
+\bibitem{workshop} ``Short Workshop - Docker 101,'' [Online]. Available: \url{https://hackmd.io/@UBI/By9J2raC0}. [Accessed: Oct. 26, 2025].
+\bibitem{louro} A. Louro, ``Comparação do Desempenho de Infraestruturas Virtualizadas de Elevada Disponibilidade Usando Hypervisors Nativos ou Containers,'' MSc. dissertation, Dept. Eng. Informática, Univ. Beira Interior, Covilhã, Portugal, 2018. [Online]. Available: \url{https://ubibliorum.ubi.pt/handle/10400.6/9837}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,313 @@
+# Containers Docker em Local e na Cloud — Comandos (Replicação)
+
+Todos os passos e comandos do 2.º Projeto Laboratorial de **Virtualização e Centros de Dados** (UBI), pela ordem em que são executados. O porquê de cada passo e a divisão entre máquinas estão no [`PLANO.md`](PLANO.md).
+
+Convenções: `<utilizador>` é o utilizador do Docker Hub; os comandos PowerShell correm na **raiz do repositório**; o `bash` corre no Linux, no WSL ou no Azure Cloud Shell.
+
+---
+
+## Índice
+
+0. [Preparação das contas](#0-preparação-das-contas)
+1. [Instalação do Docker](#1-instalação-do-docker)
+2. [Imagem `vcd-bench`](#2-imagem-vcd-bench)
+3. [Portátil i5-9300H: Docker Desktop](#3-portátil-i5-9300h-docker-desktop)
+4. [Portátil i5-9300H: Docker CE em Ubuntu nativo (*live* USB)](#4-portátil-i5-9300h-docker-ce-em-ubuntu-nativo-live-usb)
+5. [Configurações Docker (qualquer PC)](#5-configurações-docker-qualquer-pc)
+6. [Cloud: Azure Container Instances](#6-cloud-azure-container-instances)
+7. [Cloud: VM Azure com Docker Engine](#7-cloud-vm-azure-com-docker-engine)
+8. [Custos](#8-custos)
+9. [Processamento dos resultados](#9-processamento-dos-resultados)
+10. [Referência rápida dos testes](#10-referência-rápida-dos-testes)
+
+---
+
+## 0. Preparação das contas
+
+| Conta | Para quê | Como |
+|---|---|---|
+| **Azure for Students** | ACI e VM na cloud (crédito gratuito, sem cartão) | ativar com o email da UBI em <https://azure.microsoft.com/free/students> |
+| **Docker Hub** | publicar a imagem `vcd-bench` | <https://hub.docker.com> → criar conta e um *Personal Access Token* (Account settings → Personal access tokens) |
+| GitHub | repositório do trabalho | criar o repositório e dar acesso aos três elementos |
+
+Antes de criar recursos, confirmar as regiões permitidas pela subscrição de estudante (algumas regiões são bloqueadas por política):
+```bash
+az login
+az account show -o table
+az group create -n teste-regiao -l westeurope && az group delete -n teste-regiao --yes   # se der "RequestDisallowedByAzure", tentar northeurope, francecentral, swedencentral…
+```
+
+---
+
+## 1. Instalação do Docker
+
+### 1.1 Docker Desktop (Windows 11, portátil e outros PC)
+
+1. Descarregar a versão mais recente em <https://www.docker.com/products/docker-desktop/> (ou, se já estiver instalado: *Settings → Software updates → Check for updates*).
+2. Instalar com o *backend* **WSL 2** (opção predefinida). Na edição Home não há outra opção.
+3. Confirmar:
+   ```powershell
+   docker version          # registar Client e Server (Engine)
+   docker info             # Operating System: Docker Desktop, Kernel Version (WSL2)
+   wsl --version
+   wsl -l -v               # docker-desktop em versão 2
+   docker run --rm hello-world
+   ```
+4. Durante os testes, desligar as atualizações automáticas: *Settings → Software updates → Automatically check for updates* (desmarcar).
+
+> O WSL 2 corre o kernel Linux numa VM leve gerida pelo Hyper-V. Por isso, no Windows, **o hipervisor tem de estar ligado** (`bcdedit /set hypervisorlaunchtype auto` + reinício). É o mesmo estado do modo Hyper-V do 1.º projeto.
+
+### 1.2 Docker CE em Ubuntu (live USB ou instalado)
+
+Feito automaticamente pelo [`docker_nativo.sh`](scripts/linux/docker_nativo.sh) com o pacote `docker.io` do Ubuntu. Para instalar manualmente a versão mais recente do repositório oficial da Docker:
+```bash
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo docker version
+```
+
+### 1.3 Docker Engine na VM Azure
+
+Feito pelo `cloud-init` ([`cloud-init-docker.yaml`](scripts/cloud/cloud-init-docker.yaml)), com o mesmo script oficial `get.docker.com`.
+
+---
+
+## 2. Imagem `vcd-bench`
+
+A imagem ([`docker/Dockerfile`](docker/Dockerfile)) parte de `ubuntu:26.04` (Ubuntu 26.04.1, o mesmo dos convidados do 1.º projeto) e traz sysbench 1.0.20, fio 3.41, iperf3 3.20 e os scripts de [`scripts/container/`](scripts/container).
+
+```powershell
+# construir
+docker build -f docker/Dockerfile -t vcd-bench:local .
+docker run --rm vcd-bench:local                       # mostra a ajuda
+
+# confirmar as versões (têm de ser iguais às das VMs do 1.º projeto)
+docker run --rm vcd-bench:local bash -c "sysbench --version; fio --version; iperf3 --version | head -1; grep PRETTY /etc/os-release"
+
+# publicar no Docker Hub
+docker login -u <utilizador>
+docker tag vcd-bench:local <utilizador>/vcd-bench:1.0
+docker push <utilizador>/vcd-bench:1.0
+
+# registar o digest (vai para o relatório e garante que todos usam a mesma imagem)
+docker image inspect --format "{{join .RepoDigests \" \"}}" <utilizador>/vcd-bench:1.0
+```
+
+Teste rápido (≈ 3 min) antes das corridas a sério:
+```powershell
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta teste -N 1 -Env "T_SYS=2","T_FIO=2","T_RAMP=1","FIO_SIZE=256M"
+```
+Apagar depois a pasta `resultados\brutos\resultados_teste_*`.
+
+---
+
+## 3. Portátil i5-9300H: Docker Desktop
+
+**Tem de ser no mesmo portátil do 1.º projeto** (ver `PLANO.md`, Secção 3.1).
+
+### 3.1 Preparar o anfitrião (como no 1.º projeto)
+
+```powershell
+# PowerShell como Administrador
+bcdedit /set hypervisorlaunchtype auto        # hipervisor ligado (o WSL2 precisa dele); reiniciar se mudou
+powercfg /setactive SCHEME_MIN                # plano "Elevado desempenho"
+Add-MpPreference -ExclusionPath "$env:LOCALAPPDATA\Docker"   # excluir o disco do WSL2 da análise do Defender
+.\scripts\windows\info_host.ps1               # regista a configuração em resultados\configuracao\
+```
+Depois: ligado à corrente, aplicações fechadas, OneDrive e Windows Update em pausa, **10 minutos de espera** após o arranque.
+
+### 3.2 CPU, memória e disco (~40 min)
+
+```powershell
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta docker_desktop -Imagem <utilizador>/vcd-bench:1.0
+```
+O script:
+- escolhe 2 CPUs em **núcleos físicos diferentes** (`--cpuset-cpus`, como as VMs sem SMT);
+- limita a **4 GB sem swap** (`--memory=4g --memory-swap=4g`);
+- põe o ficheiro do fio num **volume** (`vcd-fio`, ext4 no disco virtual do WSL2);
+- dá permissão para limpar a cache antes de cada teste fio (`--cap-add SYS_ADMIN --security-opt systempaths=unconfined`);
+- guarda `docker version`, `docker info`, o digest da imagem e o `.wslconfig` em `resultados\configuracao\`.
+
+### 3.3 Rede (~16 min)
+
+Numa janela de PowerShell **como Administrador** (fica aberta):
+```powershell
+.\scripts\windows\servidor_rede.ps1 -Iperf "C:\iperf3\iperf3.exe"
+```
+Noutra janela:
+```powershell
+.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta docker_desktop -Servidor host.docker.internal -Imagem <utilizador>/vcd-bench:1.0
+.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta docker_desktop -Servidor host.docker.internal -Imagem <utilizador>/vcd-bench:1.0
+```
+É o mesmo percurso das VMs no 1.º projeto (convidado → anfitrião Windows).
+
+---
+
+## 4. Portátil i5-9300H: Docker CE em Ubuntu nativo (*live* USB)
+
+Mede o custo do container face ao nativo **no mesmo hardware e à mesma frequência** (turbo desligado, 2,4 GHz) que a referência `nativo_semturbo` do 1.º projeto.
+
+1. Arrancar o portátil pela pen com o Ubuntu 26.04.1 Desktop → **Experimentar o Ubuntu**; ligar à Internet e à corrente.
+2. *Definições → Energia → Modo de energia: Desempenho*.
+3. Num terminal:
+   ```bash
+   sudo apt update && sudo apt install -y git
+   git clone <URL do repositório> vcd2 && cd vcd2
+   sudo bash scripts/linux/docker_nativo.sh live <utilizador>/vcd-bench:1.0     # ~50 min
+   lscpu -e        # confirmar MAXMHZ = 2400 (turbo desligado)
+   ```
+4. **Copiar** `resultados/brutos/resultados_nativo_live_*`, `resultados_docker_live_*` e `info_nativo_live_*.txt` para outra pen ou para a cloud **antes de desligar**: no *live* USB tudo está em RAM.
+
+> No *live* USB a raiz é um *overlay* em RAM e o Docker pode usar o *storage driver* `vfs` (fica registado em `info_nativo_live_*.txt`). Não afeta a CPU nem a memória, e o disco não é medido neste cenário.
+
+---
+
+## 5. Configurações Docker (qualquer PC)
+
+Comparações **dentro da mesma máquina** (neste trabalho, o Ryzen 7 3800X), com o prefixo `ryzen_`.
+
+### 5.1 Disco: onde ficam os dados do container
+```powershell
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_volume -Disco volume -Env "ONLY_FIO=1"   # volume Docker (ext4 no WSL2)
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_camada -Disco camada -Env "ONLY_FIO=1"   # camada gravável (overlay2)
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_bind   -Disco bind   -Env "ONLY_FIO=1"   # pasta do Windows (NTFS via WSL2)
+```
+Se o fio falhar no `bind` por falta de suporte a O_DIRECT, repetir com `-Env "FIO_DIRECT=0"` e indicar isso no relatório.
+
+### 5.2 Rede: percurso dos pacotes
+```powershell
+# a) container -> anfitrião Windows (servidor_rede.ps1 a correr)
+.\scripts\windows\correr_docker_local.ps1 -Teste rede -Etiqueta ryzen_anfitriao -Servidor host.docker.internal
+
+# b) container -> container, bridge definida pelo utilizador
+.\scripts\windows\correr_docker_local.ps1 -Teste servidor -Rede vcd-net
+.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta ryzen_bridge -Rede vcd-net -Servidor vcd-srv
+.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta ryzen_bridge -Rede vcd-net -Servidor vcd-srv
+
+# c) container -> container, rede do anfitrião (sem NAT nem veth)
+.\scripts\windows\correr_docker_local.ps1 -Teste servidor -Rede host
+.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta ryzen_host -Rede host -Servidor 127.0.0.1
+.\scripts\windows\correr_docker_local.ps1 -Teste parar_servidor
+```
+
+### 5.3 (Opcional) *Overhead* face ao nativo no Ryzen
+Como na Secção 4, com outro sufixo:
+```bash
+sudo bash scripts/linux/docker_nativo.sh ryzen <utilizador>/vcd-bench:1.0
+```
+Em AMD, o script desliga o turbo com `/sys/devices/system/cpu/cpufreq/boost`.
+
+---
+
+## 6. Cloud: Azure Container Instances
+
+Pode correr no **Azure Cloud Shell** (<https://shell.azure.com>, modo Bash), que já tem a `az`, o `git` e o `python3`.
+
+```bash
+git clone <URL do repositório> vcd2 && cd vcd2
+export IMAGEM=<utilizador>/vcd-bench:1.0
+export LOC=westeurope            # uma região permitida (Secção 0)
+
+bash scripts/cloud/azure_aci.sh criar       # fornecedores, grupo vcd2-rg, VNet, Azure Files
+bash scripts/cloud/azure_aci.sh bench       # 2 vCPU / 4 GB, CPU+memória+disco (~45 min)
+bash scripts/cloud/azure_aci.sh servidor    # servidor iperf3 na VNet
+bash scripts/cloud/azure_aci.sh rede        # TCP, ping e UDP entre dois container groups (~20 min)
+bash scripts/cloud/azure_aci.sh recolher    # para resultados/brutos/
+```
+
+Notas:
+- O disco é a camada do container (`FIO_DIR=/fio`). No ACI não é possível limpar a cache de páginas; o fio usa O_DIRECT e o facto fica registado no `ambiente.txt`.
+- O processador físico não é escolhido pelo utilizador: o `lscpu` de cada corrida fica no `ambiente.txt`. Se houver tempo, repetir o `bench` noutra hora do dia (`ETIQ=aci_noite`) para ver a variabilidade.
+- Se o ping não responder, o `rede.sh` faz só os testes TCP e regista o facto.
+- Se o *pull* falhar por limite do Docker Hub: `export DOCKERHUB_USER=<utilizador> DOCKERHUB_TOKEN=<token>` e repetir.
+
+---
+
+## 7. Cloud: VM Azure com Docker Engine
+
+Precisa do grupo, da VNet e do servidor iperf3 da Secção 6.
+
+```bash
+# confirmar a imagem Ubuntu 26.04 e o tamanho na região
+az vm image list -p Canonical --all -o table | grep 26_04 | head
+az vm list-skus -l "$LOC" --size Standard_D2s_v5 -o table
+
+bash scripts/cloud/azure_vm.sh criar        # D2s_v5 (2 vCPU, não burstable), Docker Engine via cloud-init
+bash scripts/cloud/azure_vm.sh correr       # bench e rede, nativo e em container (~2 h, em segundo plano)
+bash scripts/cloud/azure_vm.sh estado       # acompanhar
+bash scripts/cloud/azure_vm.sh recolher
+```
+
+> **Não usar VMs da série B** (B1s, B2s…): são *burstable* e, quando os créditos de CPU acabam, o desempenho cai, o que falseia os testes.
+
+### 7.1 No fim de cada sessão na cloud
+```bash
+bash scripts/cloud/azure_aci.sh apagar      # apaga o grupo vcd2-rg: ACI, VM, discos, IP, VNet, armazenamento
+az group list -o table                      # confirmar que não ficou nada
+```
+Confirmar também em *Cost Management → Cost analysis* (portal Azure) o custo real da sessão.
+
+---
+
+## 8. Custos
+
+```bash
+# preços oficiais de lista por hora e custo das durações medidas
+python3 scripts/cloud/custos_azure.py --regiao "$LOC" --moeda EUR --de-resultados resultados/brutos
+
+# ou com durações indicadas à mão (por exemplo, a VM esteve ligada 3 h)
+python3 scripts/cloud/custos_azure.py --regiao "$LOC" --moeda EUR --aci-horas 1.2 --vm-horas 3
+```
+Exemplo (westeurope, novembro de 2026): ACI com 2 vCPU e 4 GB ≈ **0,102 €/h**; VM D2s_v5 + disco P6 ≈ **0,117 €/h**. No relatório, juntar o custo real do *Cost Management* e uma métrica de custo/desempenho (por exemplo, € por milhão de eventos do sysbench).
+
+---
+
+## 9. Processamento dos resultados
+
+A **primeira pasta indicada é a referência**: o `comparacao.csv` dá o Δ% de cada cenário face a ela. A opção `-o` escolhe a pasta dos CSV.
+
+```bash
+P1=resultados/projeto1/dados_brutos
+B=resultados/brutos
+A=scripts/analise/parse_resultados.py
+
+# containers vs. VMs no portátil, face ao nativo do 1.º projeto (CPU e memória)
+python3 $A -o resultados/csv/cpu_mem_portatil  $P1/resultados_nativo_semturbo_* $B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*
+# Docker CE vs. nativo, na mesma sessão do live USB
+python3 $A -o resultados/csv/cpu_mem_live      $B/resultados_nativo_live_* $B/resultados_docker_live_*
+# disco, face ao Windows anfitrião
+python3 $A -o resultados/csv/disco_portatil    $P1/resultados_anfitriao_* $B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*
+# rede, face ao loopback do anfitrião
+python3 $A -o resultados/csv/rede_portatil     $P1/resultados_rede_anfitriao_* $B/resultados_rede_docker_desktop_* $B/resultados_rede_udp_docker_desktop_* \
+                                               $P1/resultados_rede_hyperv_* $P1/resultados_rede_vmware_* $P1/resultados_rede_udp_hyperv_* $P1/resultados_rede_udp_vmware_*
+# configurações Docker (Ryzen)
+python3 $A -o resultados/csv/disco_config      $B/resultados_ryzen_volume_* $B/resultados_ryzen_camada_* $B/resultados_ryzen_bind_*
+python3 $A -o resultados/csv/rede_config       $B/resultados_rede_ryzen_anfitriao_* $B/resultados_rede_ryzen_bridge_* $B/resultados_rede_ryzen_host_* $B/resultados_rede_udp_ryzen_*
+# cloud, face à VM nativa
+python3 $A -o resultados/csv/cloud             $B/resultados_vm_nativo_* $B/resultados_vm_docker_* $B/resultados_aci_* \
+                                               $B/resultados_rede_vm_nativo_* $B/resultados_rede_vm_docker_* $B/resultados_rede_aci_* \
+                                               $B/resultados_rede_udp_vm_nativo_* $B/resultados_rede_udp_vm_docker_* $B/resultados_rede_udp_aci_*
+```
+Cada pasta gerada tem `corridas.csv`, `resumo.csv` (média, desvio, IC95, CV) e `comparacao.csv` (Δ%). Os testes t de Welch e os gráficos fazem-se a partir do `corridas.csv` (como no `resultados_vcd.xlsx` do 1.º projeto).
+
+---
+
+## 10. Referência rápida dos testes
+
+Iguais ao 1.º projeto. Aquecimento descartado, **N = 10** repetições, pausas de 5 s (sysbench) e limpeza da cache antes de cada fio (quando possível).
+
+| Subsistema | Teste | Comando |
+|---|---|---|
+| CPU | `cpu_t1`, `cpu_t2` | `sysbench cpu --cpu-max-prime=20000 --threads=1\|2 --time=10 run` |
+| Memória | `mem_1k_seq_w` | `sysbench memory --threads=2 --memory-block-size=1K --memory-total-size=100G --time=10 run` |
+| | `mem_1m_seq_w`, `mem_1m_seq_r` | `… --memory-block-size=1M --memory-total-size=500G --memory-oper=write\|read …` |
+| | `mem_256m_rnd_r` | `… --memory-block-size=256M --memory-access-mode=rnd --memory-oper=read …` |
+| Disco | 6 perfis fio | `libaio`, `direct=1`, 4 GiB, 15 s + 3 s: randread/randwrite/randrw 4k Q1, randrw 4k Q32, read/write 1M Q16 |
+| Rede TCP | `net_tcp_up`, `_down`, `_up_p4` | `iperf3 -c H -t 10 [-R \| -P 4] -J` |
+| Latência | `net_ping` | `ping -c 50 -i 0.2 -q H` |
+| Rede UDP | `net_udp_1m`, `_100m`, `_1g` | `iperf3 -u -c H [-b 100M \| -b 1G] -t 10 -J` |
+
+| Limites do container | Valor |
+|---|---|
+| CPU | `--cpuset-cpus` com 2 CPUs em núcleos físicos diferentes (local); `--cpu 2` (ACI) |
+| Memória | `--memory=4g --memory-swap=4g` (local e VM); `--memory 4` (ACI) |

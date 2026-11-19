@@ -161,5 +161,6 @@ Só nesta máquina os números do Docker ficam **lado a lado, em valor absoluto*
 | `scripts/linux/` | Docker CE e referência nativa em *live* USB |
 | `scripts/cloud/` | Azure Container Instances, VM com Docker Engine, custos |
 | `scripts/analise/` | `parse_resultados.py` |
+| `COMANDOS.md` | todos os comandos, passo a passo |
 | `resultados/` | `brutos/`, `csv/`, `configuracao/`, `projeto1/` |
 | `relatorio/` | fonte e PDF do relatório |

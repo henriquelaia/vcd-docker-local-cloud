@@ -19,6 +19,7 @@
 #          FIO_DIRECT=1      O_DIRECT (como no 1.º projeto)
 #          SKIP_FIO=1        não corre os testes de disco
 #          ONLY_CPU=1        só corre os testes de CPU
+#          ONLY_FIO=1        só corre os testes de disco (comparação de configurações)
 #          T_SYS=10 T_FIO=15 T_RAMP=3   durações (só mudar em testes rápidos)
 #
 #   duração: cerca de 40 minutos (N=10).
@@ -38,6 +39,7 @@ FIO_SIZE=${FIO_SIZE:-4G}
 FIO_DIRECT=${FIO_DIRECT:-1}
 SKIP_FIO=${SKIP_FIO:-0}
 ONLY_CPU=${ONLY_CPU:-0}
+ONLY_FIO=${ONLY_FIO:-0}
 [ "$ONLY_CPU" = 1 ] && SKIP_FIO=1
 
 # fora de um container (referência nativa) pode ser preciso sudo
@@ -101,6 +103,7 @@ SYSBENCH_TESTS=(
   "mem_256m_rnd_r|sysbench memory --threads=$THREADS --memory-block-size=256M --memory-total-size=500G --memory-access-mode=rnd --memory-oper=read --time=$T_SYS run"
 )
 if [ "$ONLY_CPU" = 1 ]; then SYSBENCH_TESTS=("${SYSBENCH_TESTS[@]:0:2}"); fi
+if [ "$ONLY_FIO" = 1 ]; then SYSBENCH_TESTS=(); fi
 
 FIO_FILE="$FIO_DIR/fio_teste.dat"
 FIO_BASE="--ioengine=libaio --direct=$FIO_DIRECT --filename=$FIO_FILE --size=$FIO_SIZE --numjobs=1 --time_based --runtime=$T_FIO --ramp_time=$T_RAMP --group_reporting --output-format=json"
@@ -127,14 +130,14 @@ fi
 
 # --------------------------------------------------------------- aquecimento -
 echo ">> Corrida de aquecimento (descartada)…"
-for t in "${SYSBENCH_TESTS[@]}"; do eval "${t#*|}" >/dev/null; done
+for t in "${SYSBENCH_TESTS[@]+"${SYSBENCH_TESTS[@]}"}"; do eval "${t#*|}" >/dev/null; done
 for t in "${FIO_TESTS[@]+"${FIO_TESTS[@]}"}"; do drop_caches; eval fio $FIO_BASE ${t#*|} >/dev/null; done
 
 # ---------------------------------------------------------------- medições ---
 # em cada repetição correm CPU, memória e disco, por esta ordem
 for i in $(seq 1 "$N"); do
   echo ">> Repetição $i/$N"
-  for t in "${SYSBENCH_TESTS[@]}"; do
+  for t in "${SYSBENCH_TESTS[@]+"${SYSBENCH_TESTS[@]}"}"; do
     name=${t%%|*}; cmd=${t#*|}
     sleep 5
     eval "$cmd" > "$OUT/${name}_$(printf %02d "$i").txt"
