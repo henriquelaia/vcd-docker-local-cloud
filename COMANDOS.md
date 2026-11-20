@@ -152,7 +152,7 @@ Mede o custo do container face ao nativo **no mesmo hardware e à mesma frequên
 3. Num terminal:
    ```bash
    sudo apt update && sudo apt install -y git
-   git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git vcd2   # repositório privado: pede utilizador e token do GitHub && cd vcd2
+   git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git vcd2 && cd vcd2   # privado: pede utilizador e token do GitHub
    sudo bash scripts/linux/docker_nativo.sh live [<utilizador>/vcd-bench:1.0]   # ~50 min; sem imagem, constrói-a do Dockerfile
    lscpu -e        # confirmar MAXMHZ = 2400 (turbo desligado)
    ```
@@ -204,7 +204,7 @@ Em AMD, o script desliga o turbo com `/sys/devices/system/cpu/cpufreq/boost`.
 Pode correr no **Azure Cloud Shell** (<https://shell.azure.com>, modo Bash), que já tem a `az`, o `git` e o `python3`.
 
 ```bash
-git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git vcd2   # repositório privado: pede utilizador e token do GitHub && cd vcd2
+git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git vcd2 && cd vcd2   # privado: pede utilizador e token do GitHub
 export IMAGEM=<utilizador>/vcd-bench:1.0
 export LOC=westeurope            # uma região permitida (Secção 0)
 
