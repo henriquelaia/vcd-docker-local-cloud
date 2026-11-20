@@ -64,6 +64,18 @@ Só nesta máquina os números do Docker ficam **lado a lado, em valor absoluto*
 
 **Regra de ouro:** nunca pôr no mesmo gráfico valores absolutos do Ryzen e do portátil. Do Ryzen só entram comparações internas (Δ%) ou o *overhead* face ao nativo do próprio Ryzen.
 
+### 3.3 Divisão do trabalho no grupo
+
+| | Henrique Laia | Alexandre Santos | Daniel Basílio |
+|---|---|---|---|
+| **Máquina** | Ryzen 7 3800X | portátil i5-9300H (1.º projeto) | qualquer PC (consola da Azure) |
+| **Experiências** | Docker Hub (publicar a imagem e registar o *digest*); configurações Docker `ryzen_*` (disco: volume, camada, *bind*; rede: anfitrião, *bridge*, *host*) — `COMANDOS.md` §5 | `docker_desktop` (CPU, memória, disco, rede) e `nativo_live` + `docker_live` na *live* USB — `COMANDOS.md` §3–4 | conta Azure for Students; ACI (`aci`) e VM com Docker (`vm_nativo`, `vm_docker`); custos — `COMANDOS.md` §6–8 |
+| **Análise** | estatística de todos os cenários (`parse_resultados.py`), gráficos e tabelas finais | comparação containers vs. VMs do 1.º projeto (`resultados/projeto1/`) | comparação local vs. cloud; custo por hora e por corrida |
+| **Relatório** | Configuração Experimental; Resultados — Configurações Docker; integração final do LaTeX | Arquitetura dos Ambientes; Resultados — CPU, memória, disco e rede locais; Containers vs. VMs | Background e Trabalho Relacionado; Resultados — Local vs. cloud e custos; Limitações |
+| **Em conjunto** | Abstract, Introdução e Conclusões; revisão cruzada (cada um revê as secções de outro) | | |
+
+Entregas intermédias: cada membro põe os resultados brutos em `resultados/brutos/` e a configuração em `resultados/configuracao/` (commit ou zip) logo que termina as experiências, para a análise não ficar à espera.
+
 ---
 
 ## 4. Matriz de cenários
