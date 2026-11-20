@@ -23,8 +23,8 @@
 # =============================================================================
 set -euo pipefail
 
-SUF=${1:?"uso: sudo bash docker_nativo.sh <sufixo: live|ryzen> <imagem>"}
-IMAGEM=${2:?"falta a imagem, ex.: utilizador/vcd-bench:1.0"}
+SUF=${1:?"uso: sudo bash docker_nativo.sh <sufixo: live|ryzen> [imagem]"}
+IMAGEM=${2:-vcd-bench:local}   # sem imagem publicada, é construída a partir do docker/Dockerfile
 [ "$(id -u)" -eq 0 ] || { echo "!! correr com sudo"; exit 1; }
 
 AQUI=$(cd "$(dirname "$0")" && pwd)
@@ -78,8 +78,13 @@ INFO="$RES/info_nativo_${SUF}_$(date +%Y%m%d_%H%M).txt"
   echo "== docker info"; docker info
 } > "$INFO" 2>&1
 
-echo ">> A descarregar a imagem $IMAGEM…"
-docker pull "$IMAGEM"
+if ! docker image inspect "$IMAGEM" >/dev/null 2>&1; then
+  echo ">> A descarregar a imagem $IMAGEM…"
+  if ! docker pull "$IMAGEM"; then
+    echo ">> Imagem indisponível no registo: a construir $IMAGEM a partir do docker/Dockerfile…"
+    docker build -f "$REPO/docker/Dockerfile" -t "$IMAGEM" "$REPO"
+  fi
+fi
 docker image inspect --format '{{.Id}} {{join .RepoDigests " "}}' "$IMAGEM" >> "$INFO"
 
 # ---------------------------------------------------------------- 1) nativo
