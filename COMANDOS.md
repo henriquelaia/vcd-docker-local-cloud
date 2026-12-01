@@ -149,16 +149,42 @@ Mede o custo do container face ao nativo **no mesmo hardware e à mesma frequên
 
 1. Arrancar o portátil pela pen com o Ubuntu 26.04.1 Desktop → **Experimentar o Ubuntu**; ligar à Internet e à corrente.
 2. *Definições → Energia → Modo de energia: Desempenho*.
-3. Num terminal:
+3. Num terminal (repositório privado: autenticar com o `gh`, porque o GitHub não aceita a palavra-passe da conta):
    ```bash
-   sudo apt update && sudo apt install -y git
-   git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git vcd2 && cd vcd2   # privado: pede utilizador e token do GitHub
-   sudo bash scripts/linux/docker_nativo.sh live [<utilizador>/vcd-bench:1.0]   # ~50 min; sem imagem, constrói-a do Dockerfile
-   lscpu -e        # confirmar MAXMHZ = 2400 (turbo desligado)
+   sudo apt update && sudo apt install -y git gh
+   gh auth login        # GitHub.com → HTTPS → autenticar o Git: Yes → browser
+   gh repo clone henriquelaia/vcd-docker-local-cloud vcd2 && cd vcd2
    ```
-4. **Copiar** `resultados/brutos/resultados_nativo_live_*`, `resultados_docker_live_*` e `info_nativo_live_*.txt` para outra pen ou para a cloud **antes de desligar**: no *live* USB tudo está em RAM.
+4. Pôr os dados do Docker em `tmpfs`. A raiz do *live* USB já é um `overlayfs` em RAM e o *snapshotter* `overlayfs` do containerd não monta por cima dele (`failed to mount ... err: invalid argument` no `docker build`). Se o Docker ainda não estiver instalado, correr primeiro o script uma vez (instala-o e falha no *build*):
+   ```bash
+   sudo systemctl stop docker docker.socket containerd
+   sudo rm -rf /var/lib/docker /var/lib/containerd
+   sudo mkdir -p /var/lib/docker /var/lib/containerd
+   sudo mount -t tmpfs -o size=4G tmpfs /var/lib/docker
+   sudo mount -t tmpfs -o size=4G tmpfs /var/lib/containerd
+   sudo systemctl start containerd docker
+   sudo docker run --rm ubuntu:26.04 echo ok      # tem de mostrar "ok"
+   ```
+5. Correr os testes:
+   ```bash
+   sudo bash scripts/linux/docker_nativo.sh live [<utilizador>/vcd-bench:1.0]   # ~50 min; sem imagem, constrói-a do Dockerfile
+   cat /sys/devices/system/cpu/intel_pstate/no_turbo   # 1 = turbo desligado (o script desliga-o)
+   lscpu -e                                            # MAXMHZ = 2400
+   ```
+6. **Guardar os resultados antes de desligar** (no *live* USB tudo está em RAM). Sem segunda pen, enviar para o ramo de resultados:
+   ```bash
+   sudo chown -R ubuntu:ubuntu .
+   git config --global user.name "<nome>"; git config --global user.email "<email>"
+   git switch resultados/<nome>-portatil     # ou git switch -c
+   git add resultados/brutos/resultados_nativo_live_* resultados/brutos/resultados_docker_live_* resultados/brutos/info_nativo_live_*.txt
+   git commit -m "Resultados nativo_live e docker_live" && git push
+   ```
+   Com segunda pen: copiar as mesmas pastas para `/media/ubuntu/<pen>/` e correr `sync` antes de desligar.
 
-> No *live* USB a raiz é um *overlay* em RAM e o Docker pode usar o *storage driver* `vfs` (fica registado em `info_nativo_live_*.txt`). Não afeta a CPU nem a memória, e o disco não é medido neste cenário.
+> **Notas do *live* USB (corrida de 1/12/2026):**
+> - Com os dados em `tmpfs`, o Docker 29 usa o *storage driver* `overlayfs` (*snapshotter* do containerd), registado em `info_nativo_live_*.txt`. Não afeta a CPU nem a memória, e o disco não é medido neste cenário.
+> - O script avisa que não consegue limpar a cache de páginas; os testes de CPU e memória do sysbench não dependem dela.
+> - O Docker 29 recusa `{{join .RepoDigests " "}}` no `docker image inspect` (`wrong type for value`); o `docker_nativo.sh` usa agora `{{.RepoDigests}}`.
 
 ---
 

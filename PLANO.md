@@ -109,9 +109,9 @@ Entregas intermédias: cada membro põe os resultados brutos em `resultados/brut
 - [ ] `docker build` + `docker push <utilizador>/vcd-bench:1.0`; registar o *digest*
 
 **Fase 3 — Portátil (Secção 3.1)**
-- [ ] `docker_desktop`: bench + rede + UDP
-- [ ] `nativo_live` + `docker_live` no *live* USB, turbo desligado
-- [ ] Copiar resultados para `resultados/brutos/`
+- [x] `docker_desktop`: bench + rede + UDP (25/11/2026)
+- [x] `nativo_live` + `docker_live` no *live* USB, turbo desligado (1/12/2026; dados do Docker em `tmpfs`, ver `COMANDOS.md` §4)
+- [x] Copiar resultados para `resultados/brutos/` (CSV em `resultados/csv/cpu_mem_portatil`, `disco_portatil`, `rede_portatil`, `cpu_mem_live`)
 
 **Fase 4 — Configurações Docker (Secção 3.2)**
 - [ ] disco: volume / camada / *bind*
