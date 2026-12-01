@@ -141,6 +141,8 @@ Noutra janela:
 ```
 É o mesmo percurso das VMs no 1.º projeto (convidado → anfitrião Windows).
 
+> **Nota (corrida de 25/11/2026):** neste percurso o Docker Desktop deu 129–423 Mbit/s em TCP, contra 2–6 Gbit/s das VMs. O `host.docker.internal` resolve para `192.168.65.254`, o que indica que o tráfego passa pelo *proxy* de rede do Docker Desktop e não por uma interface virtual direta. A hipótese é confirmada (ou não) pela §5.2: se `ryzen_anfitriao` também for baixo e `ryzen_bridge`/`ryzen_host` forem muito mais altos, a perda vem desse *proxy* e não do container.
+
 ---
 
 ## 4. Portátil i5-9300H: Docker CE em Ubuntu nativo (*live* USB)
@@ -192,6 +194,12 @@ Mede o custo do container face ao nativo **no mesmo hardware e à mesma frequên
 
 Comparações **dentro da mesma máquina** (neste trabalho, o Ryzen 7 3800X), com o prefixo `ryzen_`.
 
+### 5.0 Preparar o anfitrião
+As mesmas condições da §3.1 (hipervisor ligado, plano "Elevado desempenho", exclusão do Defender, aplicações fechadas, 10 minutos de espera, atualizações do Docker Desktop desligadas), e registar a máquina:
+```powershell
+.\scripts\windows\info_host.ps1               # regista a configuração do Ryzen em resultados\configuracao\
+```
+
 ### 5.1 Disco: onde ficam os dados do container
 ```powershell
 .\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_volume -Disco volume -Env "ONLY_FIO=1"   # volume Docker (ext4 no WSL2)
@@ -222,6 +230,14 @@ Como na Secção 4, com outro sufixo:
 sudo bash scripts/linux/docker_nativo.sh ryzen <utilizador>/vcd-bench:1.0
 ```
 Em AMD, o script desliga o turbo com `/sys/devices/system/cpu/cpufreq/boost`.
+
+### 5.4 Guardar os resultados no fim de cada sessão
+O Ryzen é um *desktop* que não estará disponível depois: tudo o que for preciso para a análise e o relatório tem de ficar no Git.
+```powershell
+git add resultados/brutos/resultados_ryzen_* resultados/brutos/resultados_rede_ryzen_* resultados/brutos/resultados_rede_udp_ryzen_* resultados/configuracao/
+git commit -m "Resultados ryzen_* (disco e rede)"
+git push
+```
 
 ---
 

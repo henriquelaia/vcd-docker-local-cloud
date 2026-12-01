@@ -98,6 +98,7 @@ Entregas intermédias: cada membro põe os resultados brutos em `resultados/brut
 - [ ] Confirmar grupo e prazo; criar repositório no GitHub e partilhar
 - [ ] Ativar **Azure for Students** (conta UBI) e confirmar as regiões permitidas
 - [ ] Criar conta no Docker Hub
+- [ ] Confirmar com o professor se há apresentação ou demonstração ao vivo e em que máquina (o Ryzen é um *desktop* e não vai à apresentação)
 
 **Fase 1 — Instalação (R1)**
 - [ ] Atualizar o Docker Desktop para a versão mais recente no portátil; registar a versão
@@ -144,6 +145,7 @@ Entregas intermédias: cada membro põe os resultados brutos em `resultados/brut
 | Custos esquecidos a correr | apagar o grupo de recursos no fim de cada sessão; alertas de orçamento |
 | Docker Desktop atualiza a meio dos testes | desligar atualizações automáticas; registar a versão em cada pasta |
 | Fins de linha CRLF partem os scripts *bash* | `.gitattributes` força LF nos `.sh` |
+| As máquinas de teste (Ryzen *desktop*, portátil) não estão disponíveis na apresentação nem depois | resultados brutos e configuração no Git logo após cada sessão (`COMANDOS.md` §5.4); se houver demonstração, `docker pull` da imagem publicada e teste rápido (`COMANDOS.md` §2) num portátil qualquer ou na Azure |
 
 ---
 
