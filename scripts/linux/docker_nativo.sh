@@ -85,7 +85,7 @@ if ! docker image inspect "$IMAGEM" >/dev/null 2>&1; then
     docker build -f "$REPO/docker/Dockerfile" -t "$IMAGEM" "$REPO"
   fi
 fi
-docker image inspect --format '{{.Id}} {{join .RepoDigests " "}}' "$IMAGEM" >> "$INFO"
+docker image inspect --format '{{.Id}} {{.RepoDigests}}' "$IMAGEM" >> "$INFO"
 
 # ---------------------------------------------------------------- 1) nativo
 echo ">> [1/2] Nativo (etiqueta nativo_$SUF)"

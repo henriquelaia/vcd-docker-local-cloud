@@ -1,0 +1,156 @@
+== etiqueta: docker_live   data: 2026-12-01T17:18:25+00:00   N=10   threads=2   (sysbench 10s, fio 15s+3s, 4G, direct=1)
+== limpeza da cache: INDISPONÍVEL (sem permissão para /proc/sys/vm/drop_caches)
+== uname
+Linux c37b27900e33 7.0.0-30-generic #30-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 31 18:22:54 UTC 2026 x86_64 GNU/Linux
+== os-release
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+== container
+sim (/.dockerenv)
+== cgroup
+0::/
+== limites cgroup (v2 e v1)
+cpu.max: max 100000
+memory.max: 4294967296
+memory.swap.max: 0
+cpuset.cpus.effective: 0-1
+== CPUs visíveis (nproc / afinidade)
+2
+pid 1's current affinity list: 0,1
+== lscpu
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Core(TM) i5-9300H CPU @ 2.40GHz
+CPU family:                              6
+Model:                                   158
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                10
+CPU(s) scaling MHz:                      100%
+CPU max MHz:                             2400.0000
+CPU min MHz:                             800.0000
+BogoMIPS:                                4800.00
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb pti ssbd ibrs ibpb stibp tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp vnmi md_clear flush_l1d arch_capabilities
+Virtualization:                          VT-x
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                1 MiB (4 instances)
+L3 cache:                                8 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Vulnerable
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             KVM: Mitigation: Split huge pages
+Vulnerability L1tf:                      Mitigation; PTE Inversion; VMX conditional cache flushes, SMT vulnerable
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT vulnerable
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT vulnerable
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected
+Vulnerability Srbds:                     Mitigation; Microcode
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Mitigation; IBPB before exit to userspace
+== lscpu -e
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE    MAXMHZ   MINMHZ       MHZ
+  0    0      0    0 0:0:0:0          yes 2400.0000 800.0000 2399.9961
+  1    0      0    1 1:1:1:0          yes 2400.0000 800.0000 2399.0110
+  2    0      0    2 2:2:2:0          yes 2400.0000 800.0000 2400.1541
+  3    0      0    3 3:3:3:0          yes 2400.0000 800.0000 2402.9080
+  4    0      0    0 0:0:0:0          yes 2400.0000 800.0000 2400.0310
+  5    0      0    1 1:1:1:0          yes 2400.0000 800.0000 2400.0120
+  6    0      0    2 2:2:2:0          yes 2400.0000 800.0000  800.0000
+  7    0      0    3 3:3:3:0          yes 2400.0000 800.0000 2400.4771
+== memoria
+               total        used        free      shared  buff/cache   available
+Mem:           15862        2754       12845        1192        1744       13108
+Swap:              0           0           0
+== discos
+NAME          SIZE TYPE FSTYPE MOUNTPOINT ROTA MODEL
+loop0         3.2G loop                      1 
+loop1       562.7M loop                      1 
+loop2       756.4M loop                      1 
+loop3          20M loop                      0 
+loop4        66.8M loop                      0 
+loop5           4K loop                      0 
+loop6       260.3M loop                      0 
+loop7        16.5M loop                      0 
+loop8       614.5M loop                      0 
+loop9        18.8M loop                      0 
+loop10       91.7M loop                      0 
+loop11        1.5M loop                      0 
+loop12        402M loop                      0 
+loop13       11.8M loop                      0 
+loop14       50.1M loop                      0 
+loop15        828K loop                      0 
+loop16      111.4M loop                      0 
+loop17      221.1M loop                      0 
+sda          28.6G disk                      1  SanDisk 3.2Gen1
+├─sda1          6G part                      1 
+├─sda2          5M part                      1 
+├─sda3        300K part                      1 
+└─sda4       22.6G part                      1 
+nvme0n1     953.9G disk                      0 SAMSUNG MZVLB1T0HALR-000H1              
+├─nvme0n1p1   260M part                      0 
+├─nvme0n1p2    16M part                      0 
+├─nvme0n1p3 952.6G part                      0 
+└─nvme0n1p4  1023M part                      0 
+== fs do teste fio
+Filesystem     Type    1K-blocks   Used Available Use% Mounted on
+overlay        overlay   4194304 306416   3887888   8% /
+TARGET SOURCE  FSTYPE  OPTIONS
+/      overlay overlay rw,relatime,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/32/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/22/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/18/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/14/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/11/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/2/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/33/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/33/work,nouserxattr
+== escalonador I/O
+/sys/block/loop0/queue/scheduler: [none] mq-deadline 
+/sys/block/loop1/queue/scheduler: [none] mq-deadline 
+/sys/block/loop10/queue/scheduler: [none] mq-deadline 
+/sys/block/loop11/queue/scheduler: [none] mq-deadline 
+/sys/block/loop12/queue/scheduler: [none] mq-deadline 
+/sys/block/loop13/queue/scheduler: [none] mq-deadline 
+/sys/block/loop14/queue/scheduler: [none] mq-deadline 
+/sys/block/loop15/queue/scheduler: [none] mq-deadline 
+/sys/block/loop16/queue/scheduler: [none] mq-deadline 
+/sys/block/loop17/queue/scheduler: [none] mq-deadline 
+/sys/block/loop18/queue/scheduler: [none] mq-deadline 
+/sys/block/loop2/queue/scheduler: [none] mq-deadline 
+/sys/block/loop3/queue/scheduler: [none] mq-deadline 
+/sys/block/loop4/queue/scheduler: [none] mq-deadline 
+/sys/block/loop5/queue/scheduler: [none] mq-deadline 
+/sys/block/loop6/queue/scheduler: [none] mq-deadline 
+/sys/block/loop7/queue/scheduler: [none] mq-deadline 
+/sys/block/loop8/queue/scheduler: [none] mq-deadline 
+/sys/block/loop9/queue/scheduler: [none] mq-deadline 
+/sys/block/nvme0n1/queue/scheduler: [none] mq-deadline 
+/sys/block/sda/queue/scheduler: none [mq-deadline] 
+== governor CPU
+powersave
+== versoes
+sysbench 1.0.20
+fio-3.41
+inicio_epoch: 1796145505
+fim: 2026-12-01T17:34:33+00:00
+fim_epoch: 1796146473
+duracao_s: 968
