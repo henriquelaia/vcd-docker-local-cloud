@@ -371,9 +371,7 @@ python3 $A -o resultados/csv/rede_portatil     $P1/resultados_rede_anfitriao_* $
                                                $P1/resultados_rede_hyperv_* $P1/resultados_rede_vmware_* $P1/resultados_rede_udp_hyperv_* $P1/resultados_rede_udp_vmware_*
 # os ambientes virtualizados do portátil entre si, face ao Hyper-V (-r escolhe a referência pela etiqueta);
 # é aqui que estão o ping e o UDP, que a referência em loopback não tem
-VIRT="$B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*"
-python3 $A -r hyperv -o resultados/csv/cpu_mem_portatil_virt $VIRT
-python3 $A -r hyperv -o resultados/csv/disco_portatil_virt   $VIRT
+python3 $A -r hyperv -o resultados/csv/bench_portatil_virt   $B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*    # CPU, memória e disco
 python3 $A -r hyperv -o resultados/csv/rede_portatil_virt    $B/resultados_rede_docker_desktop_* $B/resultados_rede_udp_docker_desktop_* \
                                                $P1/resultados_rede_hyperv_* $P1/resultados_rede_vmware_* $P1/resultados_rede_udp_hyperv_* $P1/resultados_rede_udp_vmware_*
 # configurações Docker (Ryzen)
