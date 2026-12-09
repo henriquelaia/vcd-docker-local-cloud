@@ -14,20 +14,95 @@ parse_resultados.py — converte as pastas criadas pelo bench.sh em CSV.
   Escolher a pasta dos CSV (por omissão, a pasta atual):
     python3 parse_resultados.py -o resultados/csv/cpu_mem resultados/brutos/resultados_nativo_live_* ...
 
+  Escolher a referência pela etiqueta (em vez da primeira pasta), por exemplo para
+  comparar os ambientes virtualizados entre si nos testes que a referência não tem:
+    python3 parse_resultados.py -r hyperv -o resultados/csv/rede_portatil_virt ...
+
 Gera:
   corridas.csv     — um valor por corrida
-  resumo.csv       — média, desvio-padrão amostral, IC95% (t de Student), CV%
-  comparacao.csv   — Δ% de cada etiqueta face à primeira pasta indicada
+  resumo.csv       — média, desvio-padrão amostral, IC95% (t de Student), CV%,
+                     mediana, mínimo e máximo
+  comparacao.csv   — Δ% de cada etiqueta face à referência, com o IC95% do Δ%
+                     (método delta sobre a razão das médias), o valor-p do teste t
+                     de Welch (bilateral) e se a diferença é significativa (p < 0,05)
+
+Como ler o comparacao.csv:
+  - "significativo = nao" quer dizer que as N repetições não distinguem os dois
+    ambientes: o Δ% não deve ser apresentado como perda nem como ganho.
+  - As repetições são feitas numa única sessão; o IC95% mede a variação dentro
+    da sessão, não entre arranques ou dias diferentes.
+  - As latências máximas (lat_max_*) dependem de um único evento por corrida e
+    têm CV muito elevado: não servem para conclusões.
 Só usa a biblioteca padrão do Python.
 """
-import csv, json, re, statistics as st, sys
+import argparse, csv, json, math, os, re, statistics as st, sys
 from pathlib import Path
 
-T975 = {1:12.706,2:4.303,3:3.182,4:2.776,5:2.571,6:2.447,7:2.365,8:2.306,9:2.262,
-        10:2.228,11:2.201,12:2.179,13:2.160,14:2.145,15:2.131,19:2.093,29:2.045}
+# ------------------------------------------------------------- estatística ---
+def _betacf(a, b, x):
+    """Fração contínua da função beta incompleta (método de Lentz)."""
+    tiny = 1e-300
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 400):
+        m2 = 2 * m
+        for aa in (m * (b - m) * x / ((qam + m2) * (a + m2)),
+                   -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))):
+            d = 1.0 + aa * d
+            d = 1.0 / (d if abs(d) > tiny else tiny)
+            c = 1.0 + aa / c
+            c = c if abs(c) > tiny else tiny
+            delta = d * c
+            h *= delta
+        if abs(delta - 1.0) < 1e-14:
+            break
+    return h
+
+def _betai(a, b, x):
+    """Função beta incompleta regularizada I_x(a, b)."""
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    ln = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1.0 - x)
+    if x < (a + 1.0) / (a + b + 2.0):
+        return math.exp(ln) * _betacf(a, b, x) / a
+    return 1.0 - math.exp(ln) * _betacf(b, a, 1.0 - x) / b
+
+def p_bilateral(t, df):
+    """Valor-p bilateral da distribuição t de Student com df graus de liberdade."""
+    return _betai(df / 2.0, 0.5, df / (df + t * t))
 
 def t975(df):
-    return T975.get(df) or T975[min(T975, key=lambda k: abs(k - df))]
+    """Quantil 0,975 da t de Student (df pode não ser inteiro: Welch)."""
+    lo, hi = 0.0, 1000.0
+    for _ in range(200):
+        mid = (lo + hi) / 2.0
+        if p_bilateral(mid, df) > 0.05:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+def welch(xa, xr):
+    """Compara as amostras xa (alvo) e xr (referência).
+    Devolve (meia-largura do IC95% do Δ%, valor-p), ou (None, None) se não for calculável."""
+    na, nr = len(xa), len(xr)
+    if na < 2 or nr < 2:
+        return None, None
+    ma, mr = st.mean(xa), st.mean(xr)
+    va, vr = st.variance(xa) / na, st.variance(xr) / nr
+    if va + vr == 0 or mr == 0:
+        return None, None
+    df = (va + vr) ** 2 / ((va ** 2 / (na - 1) if va else 0.0) + (vr ** 2 / (nr - 1) if vr else 0.0))
+    p = p_bilateral((ma - mr) / math.sqrt(va + vr), df)
+    ic = None
+    if ma != 0:
+        razao = ma / mr
+        ic = 100.0 * t975(df) * abs(razao) * math.sqrt(va / ma ** 2 + vr / mr ** 2)
+    return ic, p
 
 def parse_sysbench(txt):
     m = {}
@@ -97,9 +172,11 @@ def tag_of(d):
     mm = re.match(r"resultados_(?:rede_udp_|rede_)?(.+?)_\d{8}_\d{4}$", Path(d).name)
     return mm[1] if mm else Path(d).name.split("_")[1]
 
-def main(dirs):
+def main(dirs, ref=None):
     rows = []
     dirs = [d for d in dirs if Path(d).is_dir()]
+    if not dirs:
+        sys.exit("!! nenhuma das pastas indicadas existe")
     for d in map(Path, dirs):
         tag = tag_of(d)
         for f in sorted(d.iterdir()):
@@ -107,14 +184,20 @@ def main(dirs):
             if not mm:
                 continue
             test, run = mm[1], int(mm[2])
-            if f.suffix == ".json":
-                vals = parse_json(f)
-            elif test.startswith("net_ping"):
-                vals = parse_ping(f.read_text())
-            else:
-                vals = parse_sysbench(f.read_text())
+            try:
+                if f.suffix == ".json":
+                    vals = parse_json(f)
+                elif test.startswith("net_ping"):
+                    vals = parse_ping(f.read_text())
+                else:
+                    vals = parse_sysbench(f.read_text())
+            except (ValueError, KeyError) as e:      # corrida incompleta ou ficheiro vazio
+                print(f"!! ignorado {d.name}/{f.name}: {type(e).__name__}: {e}", file=sys.stderr)
+                continue
             for k, v in vals.items():
                 rows.append(dict(tag=tag, teste=test, metrica=k, corrida=run, valor=v))
+    if not rows:
+        sys.exit("!! não foi lido nenhum valor")
 
     with open("corridas.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
@@ -128,36 +211,42 @@ def main(dirs):
         ic = t975(n - 1) * sd / n ** 0.5 if n > 1 else 0.0
         resumo.append(dict(tag=tag, teste=teste, metrica=met, n=n, media=round(mu, 4),
                            desvio=round(sd, 4), ic95=round(ic, 4),
-                           cv_pct=round(100 * sd / mu, 2) if mu else 0))
+                           cv_pct=round(100 * sd / mu, 2) if mu else 0,
+                           mediana=round(st.median(xs), 4),
+                           minimo=round(min(xs), 4), maximo=round(max(xs), 4)))
     with open("resumo.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=resumo[0].keys()); w.writeheader(); w.writerows(resumo)
 
-    ref = tag_of(dirs[0])
+    ref = ref or tag_of(dirs[0])
+    if not any(tag == ref for tag, _, _ in groups):
+        sys.exit(f"!! a referência '{ref}' não está nas pastas indicadas")
     idx = {(r["tag"], r["teste"], r["metrica"]): r for r in resumo}
     comp = []
     for (tag, teste, met), r in idx.items():
         if tag == ref or (ref, teste, met) not in idx:
             continue
         b = idx[(ref, teste, met)]
+        ic, p = welch(groups[(tag, teste, met)], groups[(ref, teste, met)])
         comp.append(dict(teste=teste, metrica=met, referencia=ref, media_ref=b["media"],
                          alvo=tag, media_alvo=r["media"],
                          delta_pct=(round(100 * (r["media"] - b["media"]) / b["media"], 2)
-                                    if b["media"] else "")))
+                                    if b["media"] else ""),
+                         ic95_delta_pct="" if ic is None or not b["media"] else round(ic, 2),
+                         p_welch="" if p is None else float(f"{p:.3g}"),
+                         significativo="" if p is None else ("sim" if p < 0.05 else "nao")))
     if comp:
         with open("comparacao.csv", "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=comp[0].keys()); w.writeheader(); w.writerows(comp)
-    print(f"{len(rows)} valores -> corridas.csv, resumo.csv" + (", comparacao.csv" if comp else ""))
+    print(f"{len(rows)} valores -> corridas.csv, resumo.csv" + (f", comparacao.csv (referência: {ref})" if comp else ""))
 
 if __name__ == "__main__":
-    import os
-    args = sys.argv[1:]
-    saida = None
-    if len(args) >= 2 and args[0] in ("-o", "--saida"):
-        saida, args = args[1], args[2:]
-    if not args:
-        sys.exit(__doc__)
-    args = [str(Path(a).resolve()) for a in args]
-    if saida:
-        Path(saida).mkdir(parents=True, exist_ok=True)
-        os.chdir(saida)
-    main(args)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("-o", "--saida", help="pasta onde ficam os CSV (por omissão, a pasta atual)")
+    ap.add_argument("-r", "--referencia", help="etiqueta de referência (por omissão, a da primeira pasta)")
+    ap.add_argument("pastas", nargs="+", help="pastas resultados_<etiqueta>_<data>")
+    a = ap.parse_args()
+    pastas = [str(Path(x).resolve()) for x in a.pastas]
+    if a.saida:
+        Path(a.saida).mkdir(parents=True, exist_ok=True)
+        os.chdir(a.saida)
+    main(pastas, a.referencia)

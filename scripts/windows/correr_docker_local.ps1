@@ -36,6 +36,7 @@ param(
   [string[]]$Env = @()
 )
 $ErrorActionPreference = 'Continue'
+$env:WSL_UTF8 = '1'   # sem isto o 'wsl --version' escreve em UTF-16 e estraga o ficheiro de configuração
 
 $repo   = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $brutos = Join-Path $repo 'resultados\brutos'
@@ -84,8 +85,16 @@ if ($CpuSet -eq 'auto') {
     if (-not $vistos.ContainsKey($core)) { $vistos[$core] = $true; $escolha += $cpu }
     if ($escolha.Count -eq 2) { break }
   }
+  if ($escolha.Count -lt 2) {
+    # a VM do WSL2 só mostra um núcleo (por exemplo, .wslconfig com processors=2): usar os dois primeiros CPUs
+    $escolha = @($linhas | Select-Object -First 2 | ForEach-Object { $_.Split(',')[0] })
+    Write-Host "Aviso: a VM do Docker não mostra 2 núcleos diferentes; são usados os CPUs $($escolha -join ',')." -ForegroundColor Yellow
+  }
+  if ($escolha.Count -lt 2) { Write-Host "A VM do Docker só tem 1 CPU: são precisos 2 (ver .wslconfig)." -ForegroundColor Red; exit 1 }
   $CpuSet = $escolha -join ','
-  Write-Host "CPUs escolhidos (núcleos físicos diferentes): $CpuSet" -ForegroundColor Cyan
+  # No Docker Desktop a topologia é a da VM do WSL2: o hipervisor não prende estes
+  # CPUs virtuais a núcleos físicos. Só no Linux nativo (docker_nativo.sh) isso é garantido.
+  Write-Host "CPUs escolhidos (núcleos diferentes na topologia que o Docker vê): $CpuSet" -ForegroundColor Cyan
 }
 
 # --------------------------------------------------- registo da configuração
@@ -99,6 +108,11 @@ $ficheiroCfg = Join-Path $cfg "docker_${Teste}_${Etiqueta}_$data.txt"
   "== wsl --version";  wsl --version
   "== .wslconfig";     if (Test-Path "$env:USERPROFILE\.wslconfig") { Get-Content "$env:USERPROFILE\.wslconfig" } else { "(não existe)" }
   "== plano de energia"; powercfg /getactivescheme
+  "== turbo (PERFBOOSTMODE: 0 = desligado) e estado máximo do processador"
+  powercfg /qh SCHEME_CURRENT SUB_PROCESSOR PERFBOOSTMODE | Select-String 'PERFBOOSTMODE|Current|atual'
+  powercfg /qh SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX | Select-String 'PROCTHROTTLEMAX|Current|atual'
+  "== recursos da VM do Docker (CPUs e memória que o WSL2 dá ao Docker)"
+  docker info --format 'CPUs: {{.NCPU}}   memória: {{.MemTotal}} bytes   kernel: {{.KernelVersion}}   driver: {{.Driver}}'
 } *>&1 | Out-File -Encoding utf8 $ficheiroCfg
 
 # ------------------------------------------------------------- docker run ---

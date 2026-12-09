@@ -15,7 +15,7 @@ Materiais do 2.º Projeto Laboratorial de **Virtualização e Centros de Dados**
 | [`scripts/windows/`](scripts/windows) | `correr_docker_local.ps1` (Docker Desktop com os limites das VMs), `servidor_rede.ps1`, `info_host.ps1` |
 | [`scripts/linux/`](scripts/linux) | `docker_nativo.sh`: nativo vs. Docker CE na mesma sessão (*live* USB, turbo desligado) |
 | [`scripts/cloud/`](scripts/cloud) | `azure_aci.sh` (ACI), `azure_vm.sh` + `cloud-init-docker.yaml` (VM com Docker Engine), `custos_azure.py` (preços oficiais) |
-| [`scripts/analise/`](scripts/analise) | `parse_resultados.py`: média, desvio, IC95, CV e Δ% face a uma referência |
+| [`scripts/analise/`](scripts/analise) | `parse_resultados.py`: média, desvio, IC95, CV, mediana e Δ% face a uma referência, com teste t de Welch |
 | [`resultados/`](resultados) | `brutos/` (saídas originais), `csv/`, `configuracao/` e `projeto1/` (dados do 1.º projeto, para comparação) |
 | [`relatorio/`](relatorio) | relatório (formato IEEE conferência) |
 

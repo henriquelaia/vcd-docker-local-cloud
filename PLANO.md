@@ -59,7 +59,7 @@ Só nesta máquina os números do Docker ficam **lado a lado, em valor absoluto*
 | Publicar a imagem no Docker Hub (R4) | `docker push`; registar o *digest* |
 | **Toda a parte de cloud** (R3, R5) | o PC é só a consola; também dá pelo Azure Cloud Shell no browser |
 | Comparação entre configurações Docker (R7): disco em volume vs. camada do container vs. *bind mount* do Windows; rede para o anfitrião vs. *bridge* entre containers vs. `--network host` | são comparações **relativas, dentro da mesma máquina**; etiquetas com o prefixo `ryzen_` |
-| (opcional) *overhead* Docker vs. nativo no Ryzen, com *live* USB e turbo desligado (`nativo_ryzen`, `docker_ryzen`) | segunda máquina para confirmar que as conclusões não dependem do hardware (só em %) |
+| Custo do container face ao nativo no Ryzen, com *live* USB e turbo desligado (`nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host`) | única medição que isola o container em **rede** (e em disco, com um disco real); segunda máquina para CPU e memória (só em %) |
 | Tratamento estatístico, gráficos, custos e relatório | `parse_resultados.py` |
 
 **Regra de ouro:** nunca pôr no mesmo gráfico valores absolutos do Ryzen e do portátil. Do Ryzen só entram comparações internas (Δ%) ou o *overhead* face ao nativo do próprio Ryzen.
@@ -84,18 +84,30 @@ Entregas intermédias: cada membro põe os resultados brutos em `resultados/brut
 |---|---|---|---|---|---|---|
 | `hyperv`, `vmware`, `nativo_semturbo`, `anfitriao` | portátil | 1.º projeto (já medidos) | ✔ | ✔ | ✔ | — |
 | `docker_desktop` | portátil | Docker Desktop / WSL2 | ✔ | ✔ volume | ✔ → Windows | `nativo_semturbo`, `anfitriao` |
-| `nativo_live`, `docker_live` | portátil | Ubuntu *live* USB / Docker CE | ✔ | — | — | `nativo_live` |
+| `docker_desktop_2cpu` | portátil | Docker Desktop com a VM do WSL2 limitada a 2 CPUs / 4 GB | ✔ | ✔ volume | ✔ → Windows | `hyperv` |
+| `anfitriao_dez` | portátil | Windows atual (controlo da referência de outubro) | — | ✔ | ✔ *loopback* | `anfitriao` |
+| `nativo_live`, `docker_live` | portátil | Ubuntu *live* USB / Docker CE | ✔ | — | (opcional) | `nativo_live` |
 | `ryzen_volume`, `ryzen_camada`, `ryzen_bind` | Ryzen | Docker Desktop | — | ✔ | — | `ryzen_volume` |
-| `ryzen_anfitriao`, `ryzen_bridge`, `ryzen_host` | Ryzen | Docker Desktop | — | — | ✔ | `ryzen_anfitriao` |
-| `aci` | Azure | Container Instances, 2 vCPU / 4 GB | ✔ | ✔ camada | ✔ ACI → ACI (VNet) | `vm_nativo` |
-| `vm_nativo`, `vm_docker` | Azure | VM D2s_v5 (2 vCPU, não *burstable*) com Docker Engine | ✔ | ✔ | ✔ → servidor ACI | `vm_nativo` |
+| `ryzen_bridge`, `ryzen_host`, `ryzen_anfitriao`, `ryzen_lan` | Ryzen | Docker Desktop | — | — | ✔ | `ryzen_bridge` |
+| `nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host` | Ryzen | Ubuntu *live* USB / Docker CE | ✔ | (com disco real) | ✔ *loopback*, *bridge*, *host* | `nativo_ryzen` |
+| `aci` | Azure | Container Instances, 2 vCPU / 4 GB | ✔ | ✔ camada | ✔ ACI → ACI (VNet) | — (produto diferente) |
+| `vm_nativo`, `vm_docker`, `vm_nativo2` | Azure | VM D2s_v5 (2 vCPU, não *burstable*) com Docker Engine; `vm_nativo2` é o controlo do disco | ✔ | ✔ | ✔ → servidor ACI | `vm_nativo` |
+
+**O que cada grupo de cenários responde** (revisão de 9/12/2026):
+- *Quanto custa um container?* → `docker_live` e `docker_ryzen*` face ao nativo, em Linux, na mesma sessão. É a única comparação que isola o container.
+- *Docker no Windows face a uma VM?* → `docker_desktop` (e `docker_desktop_2cpu`) face a `hyperv` e `vmware`. O Docker Desktop é um container **dentro de uma VM** (WSL2 sobre Hyper-V): mede-se a pilha toda.
+- *Que configuração Docker escolher?* → `ryzen_*`, só em Δ% dentro do Ryzen.
+- *E na cloud?* → `vm_docker` face a `vm_nativo`; `aci` descrito em valor absoluto e em custo.
+
+As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.1.
 
 ---
 
 ## 5. Fases e lista de verificação
 
 **Fase 0 — Organização**
-- [ ] Confirmar grupo e prazo; criar repositório no GitHub e partilhar
+- [x] Criar repositório no GitHub e partilhar
+- [ ] Confirmar o prazo de entrega
 - [ ] Ativar **Azure for Students** (conta UBI) e confirmar as regiões permitidas
 - [ ] Criar conta no Docker Hub
 - [ ] Confirmar com o professor se há apresentação ou demonstração ao vivo e em que máquina (o Ryzen é um *desktop* e não vai à apresentação)
@@ -107,27 +119,36 @@ Entregas intermédias: cada membro põe os resultados brutos em `resultados/brut
 **Fase 2 — Imagem (R4)**
 - [x] `docker/Dockerfile` e scripts em `scripts/container/`
 - [x] Teste rápido local (N=1)
-- [ ] `docker build` + `docker push <utilizador>/vcd-bench:1.0`; registar o *digest*
+- [x] A construção falha se as versões das ferramentas não forem as do 1.º projeto (9/12/2026)
+- [ ] `docker build` + `docker push <utilizador>/vcd-bench:1.0`; registar o *digest*. As corridas de 25/11 e 1/12 usaram imagens construídas em cada máquina a partir do mesmo `Dockerfile` (versões das ferramentas iguais, *digests* diferentes): dizê-lo no relatório. A partir daqui, todos usam a imagem publicada.
 
 **Fase 3 — Portátil (Secção 3.1)**
 - [x] `docker_desktop`: bench + rede + UDP (25/11/2026)
 - [x] `nativo_live` + `docker_live` no *live* USB, turbo desligado (1/12/2026; dados do Docker em `tmpfs`, ver `COMANDOS.md` §4)
 - [x] Copiar resultados para `resultados/brutos/` (CSV em `resultados/csv/cpu_mem_portatil`, `disco_portatil`, `rede_portatil`, `cpu_mem_live`)
 
-**Fase 4 — Configurações Docker (Secção 3.2)**
-- [ ] disco: volume / camada / *bind*
-- [ ] rede: anfitrião / *bridge* / *host*
+- [ ] Controlo: `anfitriao_dez` (fio e *loopback* no Windows atual) e `info_host.ps1` como Administrador (`COMANDOS.md` §3.4)
+- [ ] `docker_desktop_2cpu`: VM do WSL2 limitada a 2 CPUs / 4 GB (`COMANDOS.md` §3.4)
+- [ ] (opcional) rede no *live* USB: `SEM_BENCH=1` (`COMANDOS.md` §4)
+
+**Fase 4 — Configurações Docker e custo do container no Ryzen (Secção 3.2)**
+- [ ] `info_host.ps1` como Administrador; plano "Elevado desempenho"
+- [ ] disco: volume / camada / *bind* (e o par com cache, se o *bind* não aceitar O_DIRECT)
+- [ ] rede: *bridge* / *host* / anfitrião / IP da rede local, TCP e UDP
+- [ ] *live* USB: `nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host` (`COMANDOS.md` §5.3)
 
 **Fase 5 — Cloud (R3, R5)**
 - [ ] ACI: `bench` e rede (servidor + cliente na mesma VNet)
-- [ ] VM D2s_v5: nativo e Docker Engine; rede até ao servidor ACI
-- [ ] Registar a duração de cada corrida (`duracao_s` no `ambiente.txt`) e calcular custos
+- [ ] VM D2s_v5: nativo, Docker Engine e controlo do disco (`vm_nativo2`); rede até ao servidor ACI
+- [ ] Anotar a hora de criação e de eliminação da VM e do servidor ACI; custo de lista e custo real (*Cost Management*)
 - [ ] **Apagar o grupo de recursos no fim** (`az group delete`)
 
 **Fase 6 — Análise (R6, R7)**
-- [ ] `parse_resultados.py` por subsistema, com a referência como primeira pasta
-- [ ] Tabela de *overhead*: Hyper-V / VMware / Docker Desktop / Docker CE / ACI / VM-cloud face ao nativo
-- [ ] Testes t de Welch nas diferenças importantes; gráficos
+- [x] `parse_resultados.py` com mediana, IC95 do Δ%, teste t de Welch e coluna `significativo` (9/12/2026)
+- [x] CSV do portátil regenerados; ambientes virtualizados entre si em `*_portatil_virt` (9/12/2026)
+- [ ] CSV das configurações Docker, do nativo no Ryzen e da cloud
+- [ ] Tabela de *overhead*: Hyper-V / VMware / Docker Desktop / Docker CE / VM-cloud face à respetiva referência, só com diferenças significativas
+- [ ] Gráficos (valores absolutos com IC95 na rede; Δ% com IC95 no resto)
 
 **Fase 7 — Relatório (R8)**: ver Secção 7.
 

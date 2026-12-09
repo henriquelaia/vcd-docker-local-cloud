@@ -88,6 +88,18 @@ echo ">> A recolher informação do ambiente…"
   echo "== fs do teste fio";    df -T "$FIO_DIR"; findmnt -T "$FIO_DIR" 2>/dev/null || true
   echo "== escalonador I/O";    for f in /sys/block/*/queue/scheduler; do [ -e "$f" ] && echo "$f: $(cat "$f")"; done; true
   echo "== governor CPU";       cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo "n/a"
+  # o que distingue os kernels dos vários ambientes (Ubuntu, WSL2, cloud) e explica
+  # diferenças de memória e de latência que não vêm do container nem do hipervisor
+  echo "== páginas grandes (THP)"
+  for f in enabled defrag shmem_enabled; do
+    printf '%s: %s\n' "$f" "$(cat /sys/kernel/mm/transparent_hugepage/$f 2>/dev/null || echo n/a)"
+  done
+  grep -E 'AnonHugePages|HugePages_Total|Hugepagesize' /proc/meminfo 2>/dev/null || true
+  echo "== linha de comandos do kernel"; cat /proc/cmdline 2>/dev/null || echo "n/a"
+  echo "== fonte de relógio";   cat /sys/devices/system/clocksource/clocksource0/current_clocksource 2>/dev/null || echo "n/a"
+  echo "== turbo";              printf 'intel_pstate/no_turbo: %s\n' "$(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || echo n/a)"
+                                printf 'cpufreq/boost: %s\n' "$(cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null || echo n/a)"
+  echo "== carga no arranque (loadavg)"; cat /proc/loadavg 2>/dev/null || true
   echo "== versoes";            sysbench --version; fio --version
   echo "inicio_epoch: $INICIO"
 } > "$OUT/ambiente.txt" 2>&1

@@ -26,6 +26,13 @@ RUN apt-get update \
         iputils-ping iproute2 procps util-linux ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
+# A construção falha se as versões deixarem de ser as do 1.º projeto (o apt instala
+# sempre a mais recente do repositório): assim nenhuma máquina mede com outra versão.
+RUN sysbench --version | grep -qF '1.0.20' \
+ && fio --version      | grep -qF 'fio-3.41' \
+ && iperf3 --version   | grep -qF 'iperf 3.20' \
+ && grep -qF 'VERSION_ID="26.04"' /etc/os-release
+
 COPY scripts/container/ /opt/vcd/
 RUN chmod +x /opt/vcd/*.sh \
  && mkdir -p /resultados /fio
