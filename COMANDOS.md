@@ -2,7 +2,7 @@
 
 Todos os passos e comandos do 2.º Projeto Laboratorial de **Virtualização e Centros de Dados** (UBI), pela ordem em que são executados. O porquê de cada passo e a divisão entre máquinas estão no [`PLANO.md`](PLANO.md).
 
-Convenções: `<utilizador>` é o utilizador do Docker Hub; os comandos PowerShell correm na **raiz do repositório**; o `bash` corre no Linux, no WSL ou no Azure Cloud Shell.
+Convenções: a imagem publicada é `henriquelaia/vcd-bench:1.0` (Docker Hub, pública); os comandos PowerShell correm na **raiz do repositório**; o `bash` corre no Linux, no WSL ou no Azure Cloud Shell.
 
 ---
 
@@ -85,13 +85,20 @@ docker run --rm vcd-bench:local                       # mostra a ajuda
 docker run --rm vcd-bench:local bash -c "sysbench --version; fio --version; iperf3 --version | head -1; grep PRETTY /etc/os-release"
 
 # publicar no Docker Hub
-docker login -u <utilizador>
-docker tag vcd-bench:local <utilizador>/vcd-bench:1.0
-docker push <utilizador>/vcd-bench:1.0
+docker login -u henriquelaia
+docker tag vcd-bench:local henriquelaia/vcd-bench:1.0
+docker push henriquelaia/vcd-bench:1.0
 
 # registar o digest (vai para o relatório e garante que todos usam a mesma imagem)
-docker image inspect --format "{{join .RepoDigests \" \"}}" <utilizador>/vcd-bench:1.0
+docker image inspect --format "{{join .RepoDigests \" \"}}" henriquelaia/vcd-bench:1.0
 ```
+
+**Imagem publicada a 9/12/2026:** `henriquelaia/vcd-bench:1.0`, *digest* `sha256:45bd72a6bfcb97fce8f5adff252957fee30daedc2c70478c28a044cb5413d28f`. Não é preciso construí-la: os scripts descarregam-na. Para garantir que todas as máquinas medem com a mesma imagem, confirmar o *digest* depois de a descarregar:
+```powershell
+docker pull henriquelaia/vcd-bench:1.0
+docker image inspect --format "{{.RepoDigests}}" henriquelaia/vcd-bench:1.0     # tem de mostrar o digest acima
+```
+Os scripts usam esta imagem por omissão; `-Imagem vcd-bench:local` (ou o 2.º argumento do `docker_nativo.sh`) serve para testar uma imagem construída localmente.
 
 Teste rápido (≈ 3 min) antes das corridas a sério:
 ```powershell
@@ -119,7 +126,7 @@ Depois: ligado à corrente, aplicações fechadas, OneDrive e Windows Update em 
 ### 3.2 CPU, memória e disco (~40 min)
 
 ```powershell
-.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta docker_desktop -Imagem <utilizador>/vcd-bench:1.0
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta docker_desktop -Imagem henriquelaia/vcd-bench:1.0
 ```
 O script:
 - escolhe 2 CPUs em **núcleos físicos diferentes** (`--cpuset-cpus`, como as VMs sem SMT);
@@ -136,8 +143,8 @@ Numa janela de PowerShell **como Administrador** (fica aberta):
 ```
 Noutra janela:
 ```powershell
-.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta docker_desktop -Servidor host.docker.internal -Imagem <utilizador>/vcd-bench:1.0
-.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta docker_desktop -Servidor host.docker.internal -Imagem <utilizador>/vcd-bench:1.0
+.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta docker_desktop -Servidor host.docker.internal -Imagem henriquelaia/vcd-bench:1.0
+.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta docker_desktop -Servidor host.docker.internal -Imagem henriquelaia/vcd-bench:1.0
 ```
 É o mesmo percurso das VMs no 1.º projeto (convidado → anfitrião Windows).
 
@@ -192,7 +199,7 @@ Mede o custo do container face ao nativo **no mesmo hardware e à mesma frequên
    ```
 5. Correr os testes:
    ```bash
-   sudo bash scripts/linux/docker_nativo.sh live [<utilizador>/vcd-bench:1.0]   # ~50 min; sem imagem, constrói-a do Dockerfile
+   sudo bash scripts/linux/docker_nativo.sh live [henriquelaia/vcd-bench:1.0]   # ~50 min; sem imagem, constrói-a do Dockerfile
    cat /sys/devices/system/cpu/intel_pstate/no_turbo   # 1 = turbo desligado (o script desliga-o)
    lscpu -e                                            # MAXMHZ = 2400
    ```
@@ -266,9 +273,9 @@ Notas:
 ### 5.3 Custo do container face ao nativo no Ryzen (Linux, sem Windows nem WSL2)
 É a medição que isola o container: Ubuntu 26.04.1 em *live* USB, como na Secção 4 (incluindo o passo do `tmpfs`), com outro sufixo. Dá CPU, memória e rede (nativo, *bridge*, *host*) em ≈ 1 h 40:
 ```bash
-sudo bash scripts/linux/docker_nativo.sh ryzen <utilizador>/vcd-bench:1.0
+sudo bash scripts/linux/docker_nativo.sh ryzen henriquelaia/vcd-bench:1.0
 # com um disco real montado (partição ext4 livre), mede também o disco (+1 h):
-sudo DISCO=/mnt/x bash scripts/linux/docker_nativo.sh ryzen <utilizador>/vcd-bench:1.0
+sudo DISCO=/mnt/x bash scripts/linux/docker_nativo.sh ryzen henriquelaia/vcd-bench:1.0
 ```
 Em AMD, o script desliga o turbo com `/sys/devices/system/cpu/cpufreq/boost`. As etiquetas ficam `nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host` (e `docker_ryzen_camada` se os dados do Docker estiverem num disco real).
 
@@ -288,7 +295,7 @@ Pode correr no **Azure Cloud Shell** (<https://shell.azure.com>, modo Bash), que
 
 ```bash
 git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git vcd2 && cd vcd2   # privado: pede utilizador e token do GitHub
-export IMAGEM=<utilizador>/vcd-bench:1.0
+export IMAGEM=henriquelaia/vcd-bench:1.0
 export LOC=westeurope            # uma região permitida (Secção 0)
 
 bash scripts/cloud/azure_aci.sh criar       # fornecedores, grupo vcd2-rg, VNet, Azure Files
@@ -302,7 +309,7 @@ Notas:
 - O disco é a camada do container (`FIO_DIR=/fio`). No ACI não é possível limpar a cache de páginas; o fio usa O_DIRECT e o facto fica registado no `ambiente.txt`.
 - O processador físico não é escolhido pelo utilizador: o `lscpu` de cada corrida fica no `ambiente.txt`. Se houver tempo, repetir o `bench` noutra hora do dia (`ETIQ=aci_noite`) para ver a variabilidade.
 - Se o ping não responder, o `rede.sh` faz só os testes TCP e regista o facto.
-- Se o *pull* falhar por limite do Docker Hub: `export DOCKERHUB_USER=<utilizador> DOCKERHUB_TOKEN=<token>` e repetir.
+- Se o *pull* falhar por limite do Docker Hub: `export DOCKERHUB_USER=<utilizador do Docker Hub> DOCKERHUB_TOKEN=<token>` e repetir.
 
 ---
 

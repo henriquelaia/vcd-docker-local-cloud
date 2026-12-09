@@ -39,7 +39,7 @@ docker build -f docker/Dockerfile -t vcd-bench:local .
 .\scripts\windows\correr_docker_local.ps1 -Teste rede  -Etiqueta docker_desktop -Servidor host.docker.internal
 ```
 ```bash
-export IMAGEM=<utilizador>/vcd-bench:1.0
+export IMAGEM=henriquelaia/vcd-bench:1.0
 bash scripts/cloud/azure_aci.sh criar && bash scripts/cloud/azure_aci.sh bench
 python3 scripts/analise/parse_resultados.py -o resultados/csv/cloud resultados/brutos/resultados_vm_nativo_* resultados/brutos/resultados_aci_*
 bash scripts/cloud/azure_aci.sh apagar

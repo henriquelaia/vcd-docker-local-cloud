@@ -10,7 +10,7 @@
 # Pode correr no Azure Cloud Shell (bash), no WSL ou em Linux, com a CLI 'az'
 # autenticada (az login) e a subscrição certa (az account set -s <id>).
 #
-#   uso:  export IMAGEM=<utilizador>/vcd-bench:1.0
+#   uso:  export IMAGEM=henriquelaia/vcd-bench:1.0
 #         bash scripts/cloud/azure_aci.sh criar      # grupo, VNet, Azure Files
 #         bash scripts/cloud/azure_aci.sh bench      # CPU, memória, disco (~45 min)
 #         bash scripts/cloud/azure_aci.sh servidor   # servidor iperf3 (fica a correr)
@@ -59,7 +59,7 @@ volume() {
 # cria um container group na VNet:  criar_ct <nome> <linha de comando> [com_volume]
 criar_ct() {
   local nome=$1 cmd=$2
-  : "${IMAGEM:?defina IMAGEM=<utilizador>/vcd-bench:1.0}"
+  : "${IMAGEM:?defina IMAGEM=henriquelaia/vcd-bench:1.0}"
   registo
   VOL=(); [ "${3:-}" = com_volume ] && volume
   az container delete -g "$RG" -n "$nome" --yes -o none 2>/dev/null || true

@@ -18,7 +18,7 @@
 #           -Teste parar_servidor
 #   info:   -Teste info   (mostra lscpu -e e os sistemas de ficheiros dentro do container)
 #
-# Outros parâmetros: -Imagem (omissão vcd-bench:local) -CpuSet auto|"0,2" -Memoria 4g -N 10
+# Outros parâmetros: -Imagem (omissão henriquelaia/vcd-bench:1.0) -CpuSet auto|"0,2" -Memoria 4g -N 10
 #                    -Env "T_SYS=2","FIO_SIZE=256M"   (variáveis extra; só para testes rápidos)
 # =============================================================================
 param(
@@ -26,7 +26,7 @@ param(
   [ValidateSet('bench', 'rede', 'rede_udp', 'servidor', 'parar_servidor', 'info')]
   [string]$Teste,
   [string]$Etiqueta = "docker_desktop",
-  [string]$Imagem = "vcd-bench:local",
+  [string]$Imagem = "henriquelaia/vcd-bench:1.0",
   [string]$Servidor = "host.docker.internal",
   [string]$CpuSet = "auto",
   [string]$Memoria = "4g",

@@ -109,7 +109,7 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 - [x] Criar repositório no GitHub e partilhar
 - [ ] Confirmar o prazo de entrega
 - [ ] Ativar **Azure for Students** (conta UBI) e confirmar as regiões permitidas
-- [ ] Criar conta no Docker Hub
+- [x] Criar conta no Docker Hub
 - [ ] Confirmar com o professor se há apresentação ou demonstração ao vivo e em que máquina (o Ryzen é um *desktop* e não vai à apresentação)
 
 **Fase 1 — Instalação (R1)**
@@ -120,7 +120,7 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 - [x] `docker/Dockerfile` e scripts em `scripts/container/`
 - [x] Teste rápido local (N=1)
 - [x] A construção falha se as versões das ferramentas não forem as do 1.º projeto (9/12/2026)
-- [ ] `docker build` + `docker push <utilizador>/vcd-bench:1.0`; registar o *digest*. As corridas de 25/11 e 1/12 usaram imagens construídas em cada máquina a partir do mesmo `Dockerfile` (versões das ferramentas iguais, *digests* diferentes): dizê-lo no relatório. A partir daqui, todos usam a imagem publicada.
+- [x] Imagem publicada no Docker Hub: `henriquelaia/vcd-bench:1.0`, *digest* `sha256:45bd72a6bfcb97fce8f5adff252957fee30daedc2c70478c28a044cb5413d28f` (9/12/2026). As corridas de 25/11 e 1/12 usaram imagens construídas em cada máquina a partir do mesmo `Dockerfile` (versões das ferramentas iguais, *digests* diferentes): dizê-lo no relatório. A partir daqui, todos usam a imagem publicada.
 
 **Fase 3 — Portátil (Secção 3.1)**
 - [x] `docker_desktop`: bench + rede + UDP (25/11/2026)

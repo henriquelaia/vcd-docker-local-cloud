@@ -6,9 +6,9 @@
 #     sysbench 1.0.20 · fio 3.41 · iperf3 3.20
 #
 # Construir (na raiz do repositório):
-#     docker build -f docker/Dockerfile -t <utilizador>/vcd-bench:1.0 .
+#     docker build -f docker/Dockerfile -t henriquelaia/vcd-bench:1.0 .
 # Publicar no Docker Hub:
-#     docker push <utilizador>/vcd-bench:1.0
+#     docker push henriquelaia/vcd-bench:1.0
 # =============================================================================
 FROM ubuntu:26.04
 

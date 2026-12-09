@@ -9,7 +9,7 @@
 #
 # Pré-requisitos: azure_aci.sh criar  e  azure_aci.sh servidor
 #
-#   uso:  export IMAGEM=<utilizador>/vcd-bench:1.0
+#   uso:  export IMAGEM=henriquelaia/vcd-bench:1.0
 #         bash scripts/cloud/azure_vm.sh criar      # ~5 min
 #         bash scripts/cloud/azure_vm.sh correr     # lança tudo em segundo plano (~2 h)
 #         bash scripts/cloud/azure_vm.sh estado     # últimas linhas do registo
@@ -63,7 +63,7 @@ criar() {
 }
 
 correr() {
-  : "${IMAGEM:?defina IMAGEM=<utilizador>/vcd-bench:1.0}"
+  : "${IMAGEM:?defina IMAGEM=henriquelaia/vcd-bench:1.0}"
   local IP SRV
   IP=$(ip_vm); SRV=$(ip_servidor)
   [ -n "$SRV" ] || { echo "!! Primeiro: azure_aci.sh servidor"; exit 1; }
