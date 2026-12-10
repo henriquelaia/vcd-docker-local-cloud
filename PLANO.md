@@ -8,6 +8,46 @@
 
 ---
 
+## 0. Ponto de situação (10/12/2026)
+
+**Feito**
+
+- Repositório, imagem `henriquelaia/vcd-bench:1.0` publicada no Docker Hub (pública, *digest* na Fase 2) e usada por omissão em todos os scripts.
+- Portátil do 1.º projeto: `docker_desktop` (CPU, memória, disco, rede TCP e UDP, 25/11) e `nativo_live` + `docker_live` na *live* USB (CPU e memória, 1/12).
+- Análise: `parse_resultados.py` com mediana, IC95 do Δ% e teste t de Welch; CSV do portátil em `resultados/csv/`.
+- Scripts revistos a 9/12: rede face ao nativo no `docker_nativo.sh`, controlo A-B-A do disco no `azure_vm.sh`, registo do turbo e do estado do anfitrião. **Ainda não foram corridos** numa máquina Linux real nem na Azure: a primeira corrida de cada um serve também de teste.
+
+**Por fazer, por pessoa**
+
+| Quem | O quê | Onde | Comandos |
+|---|---|---|---|
+| Henrique | plano "Elevado desempenho" e `info_host.ps1` como Administrador; disco (`ryzen_volume`, `ryzen_camada`, `ryzen_bind`); rede (`ryzen_bridge`, `ryzen_host`, `ryzen_anfitriao`, `ryzen_lan`, TCP e UDP) | Ryzen, Docker Desktop | `COMANDOS.md` §5.0–5.2 |
+| Henrique | `nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host` | Ryzen, *live* USB | `COMANDOS.md` §5.3 |
+| Alexandre | `anfitriao_dez` e `docker_desktop_2cpu`; opcionalmente a rede na *live* USB | portátil i5-9300H | `COMANDOS.md` §3.4 e §4 |
+| Daniel | conta Azure for Students; `aci`; `vm_nativo` → `vm_docker` → `vm_nativo2`; custos; apagar o grupo de recursos | Azure | `COMANDOS.md` §6–8 |
+| Todos | CSV em falta, tabela de *overhead*, gráficos e relatório (`relatorio/relatorio_vcd2.tex` ainda é só o esqueleto) | — | `COMANDOS.md` §9 |
+
+Por confirmar: prazo de entrega e se há apresentação ou demonstração ao vivo (Fase 0).
+
+**O que os dados já mostram** (portátil, N = 10; "n. s." = diferença não significativa a 5 %)
+
+| Comparação | Resultado | CSV |
+|---|---|---|
+| Docker CE face ao nativo, em Linux (`docker_live` / `nativo_live`) | CPU e memória iguais ao nativo: todas as diferenças abaixo de 1,2 % ou n. s. | `cpu_mem_live` |
+| Docker Desktop face ao Hyper-V, CPU | 1 *thread* −3,3 %; 2 *threads* −3,5 % n. s. | `bench_portatil_virt` |
+| Docker Desktop face ao Hyper-V, memória | sequencial 1 KiB e leitura 1 MiB n. s.; escrita 1 MiB −13 %; leitura aleatória 256 MiB −38 % | `bench_portatil_virt` |
+| Docker Desktop face ao Hyper-V, disco | aleatório 4 KiB QD1 −15 % a −26 %; misto QD32 −64 %; escrita sequencial −31 %; leitura sequencial **+26 %** | `bench_portatil_virt` |
+| Docker Desktop face ao Hyper-V, rede até ao anfitrião | TCP −88 % a −98 % (129–423 Mbit/s contra 3,5–6,2 Gbit/s); ping 1,32 ms contra 0,46 ms; UDP a 1 Gbit/s com 39 % de perdas | `rede_portatil_virt` |
+
+Leitura a confirmar com as corridas em falta:
+
+- O container em si não custa nada mensurável em CPU e memória. O que se perde no Docker Desktop vem da VM do WSL2 e não do container; o `docker_desktop_2cpu` verifica se a diferença de recursos dessa VM (8 vCPU / 7,7 GB contra 2 vCPU / 4 GB das VMs) explica parte do resultado.
+- A rede para `host.docker.internal` passa por um *proxy* do Docker Desktop. Não mede a rede de containers: essa resposta vem de `ryzen_bridge`, `ryzen_host` e `docker_ryzen_*`.
+- As VMs foram medidas a 22–24/10 e o Docker a 25/11, com versões diferentes do Windows. O `anfitriao_dez` diz se a referência de outubro ainda é válida.
+- `mem_1k_seq_w` tem CV de 19 % no nativo: não tirar conclusões desse teste.
+
+---
+
 ## 1. O que o enunciado pede (e onde é cumprido)
 
 | # | Requisito do enunciado | Como é cumprido | Fase |
@@ -56,7 +96,7 @@ Só nesta máquina os números do Docker ficam **lado a lado, em valor absoluto*
 | Tarefa | Notas |
 |---|---|
 | Repositório, `Dockerfile`, construção e teste rápido da imagem | já feito e testado no Ryzen |
-| Publicar a imagem no Docker Hub (R4) | `docker push`; registar o *digest* |
+| Publicar a imagem no Docker Hub (R4) | feito a 9/12/2026: `henriquelaia/vcd-bench:1.0` |
 | **Toda a parte de cloud** (R3, R5) | o PC é só a consola; também dá pelo Azure Cloud Shell no browser |
 | Comparação entre configurações Docker (R7): disco em volume vs. camada do container vs. *bind mount* do Windows; rede para o anfitrião vs. *bridge* entre containers vs. `--network host` | são comparações **relativas, dentro da mesma máquina**; etiquetas com o prefixo `ryzen_` |
 | Custo do container face ao nativo no Ryzen, com *live* USB e turbo desligado (`nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host`) | única medição que isola o container em **rede** (e em disco, com um disco real); segunda máquina para CPU e memória (só em %) |

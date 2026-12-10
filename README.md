@@ -24,17 +24,21 @@ Materiais do 2.º Projeto Laboratorial de **Virtualização e Centros de Dados**
 | Etiqueta | Onde | O quê |
 |---|---|---|
 | `docker_desktop` | portátil do 1.º projeto (i5-9300H) | Docker Desktop (WSL2): CPU, memória, disco, rede |
+| `docker_desktop_2cpu`, `anfitriao_dez` | portátil | controlos: VM do WSL2 limitada a 2 CPUs / 4 GB e referência do Windows atual |
 | `nativo_live`, `docker_live` | portátil, Ubuntu *live* USB | nativo vs. Docker CE, mesma sessão e frequência |
-| `ryzen_*` | outro PC (Ryzen 7 3800X) | configurações Docker: disco (volume/camada/*bind*) e rede (anfitrião/*bridge*/*host*) |
+| `ryzen_*` | outro PC (Ryzen 7 3800X) | configurações Docker: disco (volume/camada/*bind*) e rede (anfitrião/*bridge*/*host*/rede local) |
+| `nativo_ryzen`, `docker_ryzen*` | Ryzen, Ubuntu *live* USB | nativo vs. Docker CE: CPU, memória e rede (*loopback*, *bridge*, *host*) |
 | `aci` | Azure Container Instances | 2 vCPU / 4 GB |
-| `vm_nativo`, `vm_docker` | VM Azure D2s_v5 | nativo vs. Docker Engine na mesma VM |
+| `vm_nativo`, `vm_docker`, `vm_nativo2` | VM Azure D2s_v5 | nativo vs. Docker Engine na mesma VM, com controlo do disco |
 
 Todos os containers têm os limites das VMs do 1.º projeto: **2 CPUs em núcleos físicos diferentes e 4 GB sem swap**.
+
+O que já está medido e o que falta está no [`PLANO.md`](PLANO.md), secção 0.
 
 ## Replicação rápida
 
 ```powershell
-docker build -f docker/Dockerfile -t vcd-bench:local .
+docker pull henriquelaia/vcd-bench:1.0                                                        # imagem publicada, usada por omissão
 .\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta docker_desktop              # ~40 min
 .\scripts\windows\correr_docker_local.ps1 -Teste rede  -Etiqueta docker_desktop -Servidor host.docker.internal
 ```
