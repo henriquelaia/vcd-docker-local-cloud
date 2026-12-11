@@ -1,0 +1,13 @@
+== etiqueta: aci   servidor: 10.20.1.143   N=10   T=10s   data: 2026-12-11T19:37:14+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             10.20.1.9/24 fe80::215:5dff:fe3a:8645/64 
+== driver (eth0)
+/sys/bus/vmbus/drivers/hv_netvsc
+== MTU
+1450
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797017834
+fim_epoch: 1797018200
+duracao_s: 366

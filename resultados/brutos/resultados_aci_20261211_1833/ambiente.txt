@@ -1,0 +1,162 @@
+== etiqueta: aci   data: 2026-12-11T18:33:35+00:00   N=10   threads=2   (sysbench 10s, fio 15s+3s, 4G, direct=1)
+== limpeza da cache: INDISPONÍVEL (sem permissão para /proc/sys/vm/drop_caches)
+== uname
+Linux SandboxHost-639326107844024363 6.1.158.2-microsoft-standard #1 SMP Tue Nov 25 00:36:57 UTC 2025 x86_64 GNU/Linux
+== os-release
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+== container
+não detetado
+== cgroup
+14:misc:/
+13:rdma:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+12:pids:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+11:hugetlb:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+10:net_prio:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+9:perf_event:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+8:net_cls:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+7:freezer:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+6:devices:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+5:memory:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+4:blkio:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+3:cpuacct:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+2:cpu:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+1:cpuset:/containers/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3
+== limites cgroup (v2 e v1)
+cpu/cpu.cfs_quota_us: 190476
+cpu/cpu.cfs_period_us: 100000
+memory/memory.limit_in_bytes: 4294967296
+cpuset/cpuset.effective_cpus: 0-1
+== CPUs visíveis (nproc / afinidade)
+2
+pid 57's current affinity list: 0,1
+== lscpu
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           46 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   106
+Thread(s) per core:                      2
+Core(s) per socket:                      1
+Socket(s):                               1
+Stepping:                                6
+BogoMIPS:                                5586.87
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm arch_capabilities
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               48 KiB (1 instance)
+L1i cache:                               32 KiB (1 instance)
+L2 cache:                                1.3 MiB (1 instance)
+L3 cache:                                48 MiB (1 instance)
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Indirect target selection: Vulnerable
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Vulnerable
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Retpoline
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+== lscpu -e
+CPU SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0      0    0 0:0:0:0          yes
+  1      0    0 0:0:0:0          yes
+== memoria
+               total        used        free      shared  buff/cache   available
+Mem:            3937         219        3805           0          50        3718
+Swap:              0           0           0
+== discos
+NAME   SIZE TYPE FSTYPE MOUNTPOINT ROTA MODEL
+sda   77.4M disk                      1 Virtual Disk    
+sdb    784K disk                      1 Virtual Disk    
+sdc     50G disk        /etc/hosts    1 Virtual Disk    
+sdd    2.7M disk                      1 Virtual Disk    
+sde    2.7M disk                      1 Virtual Disk    
+sdf      3M disk                      1 Virtual Disk    
+sdg     56K disk                      1 Virtual Disk    
+sdh    4.4M disk                      1 Virtual Disk    
+sdi     64K disk                      1 Virtual Disk    
+sdj    6.1M disk                      1 Virtual Disk    
+sdk     92K disk                      1 Virtual Disk    
+sdl     56K disk                      1 Virtual Disk    
+sdm  113.1M disk                      1 Virtual Disk    
+sdn     64K disk                      1 Virtual Disk    
+sdo    113M disk                      1 Virtual Disk    
+== fs do teste fio
+Filesystem     Type    1K-blocks  Used Available Use% Mounted on
+overlay        overlay  51606304   164  48968316   1% /
+TARGET SOURCE  FSTYPE  OPTIONS
+/      overlay overlay rw,relatime,lowerdir=/run/mounts/scsi/m5:/run/mounts/scsi/m7:/run/mounts/scsi/m9:/run/mounts/scsi/m10:/run/mounts/scsi/m11:/run/mounts/scsi/m12:/run/mounts/scsi/m13,upperdir=/run/gcs/c/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3/scratch/e0736d6cea7c2f4c159e7987eddef24c3029926f0187e05bac916f7c865feaa3/upper,workdir=/run/gcs/c/c5c315cb82e4f1d4a6e9b185eef69869cbf9db377a1fbe09394102bd15ee0cf3/scratch/e0736d6cea7c2f4c159e7987eddef24c3029926f0187e05bac916f7c865feaa3/work
+== escalonador I/O
+/sys/block/loop0/queue/scheduler: [none] bfq 
+/sys/block/loop1/queue/scheduler: [none] bfq 
+/sys/block/loop2/queue/scheduler: [none] bfq 
+/sys/block/loop3/queue/scheduler: [none] bfq 
+/sys/block/loop4/queue/scheduler: [none] bfq 
+/sys/block/loop5/queue/scheduler: [none] bfq 
+/sys/block/loop6/queue/scheduler: [none] bfq 
+/sys/block/loop7/queue/scheduler: [none] bfq 
+/sys/block/sda/queue/scheduler: [none] bfq 
+/sys/block/sdb/queue/scheduler: [none] bfq 
+/sys/block/sdc/queue/scheduler: [none] bfq 
+/sys/block/sdd/queue/scheduler: [none] bfq 
+/sys/block/sde/queue/scheduler: [none] bfq 
+/sys/block/sdf/queue/scheduler: [none] bfq 
+/sys/block/sdg/queue/scheduler: [none] bfq 
+/sys/block/sdh/queue/scheduler: [none] bfq 
+/sys/block/sdi/queue/scheduler: [none] bfq 
+/sys/block/sdj/queue/scheduler: [none] bfq 
+/sys/block/sdk/queue/scheduler: [none] bfq 
+/sys/block/sdl/queue/scheduler: [none] bfq 
+/sys/block/sdm/queue/scheduler: [none] bfq 
+/sys/block/sdn/queue/scheduler: [none] bfq 
+/sys/block/sdo/queue/scheduler: [none] bfq 
+== governor CPU
+n/a
+== páginas grandes (THP)
+enabled: [always] madvise never
+defrag: always defer defer+madvise [madvise] never
+shmem_enabled: always within_size advise [never] deny force
+AnonHugePages:      6144 kB
+HugePages_Total:       0
+Hugepagesize:       2048 kB
+== linha de comandos do kernel
+root=/dev/sda ro rootwait init=/init 8250_core.nr_uarts=0 panic=-1 quiet pci=off nr_cpus=2 brd.rd_nr=0 pmtmr=0 -- -e 1 /bin/vsockexec -e 109 /bin/gcs -v4 -log-format json -loglevel debug -scrub-logs
+== fonte de relógio
+tsc
+== turbo
+intel_pstate/no_turbo: n/a
+cpufreq/boost: n/a
+== carga no arranque (loadavg)
+0.00 0.00 0.00 1/104 123
+== versoes
+sysbench 1.0.20
+fio-3.41
+inicio_epoch: 1797014015
+fim: 2026-12-11T19:14:11+00:00
+fim_epoch: 1797016451
+duracao_s: 2436
