@@ -8,24 +8,25 @@
 
 ---
 
-## 0. Ponto de situação (10/12/2026)
+## 0. Ponto de situação (11/12/2026)
 
 **Feito**
 
 - Repositório, imagem `henriquelaia/vcd-bench:1.0` publicada no Docker Hub (pública, *digest* na Fase 2) e usada por omissão em todos os scripts.
 - Portátil do 1.º projeto: `docker_desktop` (CPU, memória, disco, rede TCP e UDP, 25/11) e `nativo_live` + `docker_live` na *live* USB (CPU e memória, 1/12).
-- Análise: `parse_resultados.py` com mediana, IC95 do Δ% e teste t de Welch; CSV do portátil em `resultados/csv/`.
+- Ryzen, Docker Desktop (10–11/12): disco (`ryzen_volume`, `ryzen_camada`, `ryzen_bind` e o controlo `ryzen_volume2`) e rede (`ryzen_bridge`, `ryzen_host`, `ryzen_anfitriao`, `ryzen_lan`, TCP e UDP), N = 10, todas as corridas completas. Antes das medições atualizou-se o WSL (2.4.13 → 3.0.5, kernel 6.18.58) e o Docker Desktop (4.99.0 → 4.102.0, Engine 29.10.1), para cumprir a "última versão" do enunciado.
+- Análise: `parse_resultados.py` com mediana, IC95 do Δ% e teste t de Welch; `tabela_overhead.py` junta as comparações numa só tabela (`resultados/csv/overhead/`); CSV do portátil e das configurações Docker em `resultados/csv/`.
+- Relatório: Configuração Experimental e Resultados — Configurações Docker redigidos em `relatorio/relatorio_vcd2.tex` (compila; o resto é esqueleto).
 - Scripts revistos a 9/12: rede face ao nativo no `docker_nativo.sh`, controlo A-B-A do disco no `azure_vm.sh`, registo do turbo e do estado do anfitrião. **Ainda não foram corridos** numa máquina Linux real nem na Azure: a primeira corrida de cada um serve também de teste.
 
 **Por fazer, por pessoa**
 
 | Quem | O quê | Onde | Comandos |
 |---|---|---|---|
-| Henrique | plano "Elevado desempenho" e `info_host.ps1` como Administrador; disco (`ryzen_volume`, `ryzen_camada`, `ryzen_bind`); rede (`ryzen_bridge`, `ryzen_host`, `ryzen_anfitriao`, `ryzen_lan`, TCP e UDP) | Ryzen, Docker Desktop | `COMANDOS.md` §5.0–5.2 |
 | Henrique | `nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host` | Ryzen, *live* USB | `COMANDOS.md` §5.3 |
-| Alexandre | `anfitriao_dez` e `docker_desktop_2cpu`; opcionalmente a rede na *live* USB | portátil i5-9300H | `COMANDOS.md` §3.4 e §4 |
+| Alexandre | **atualizar primeiro o Docker Desktop e o WSL** (`wsl --update`); depois `anfitriao_dez` e `docker_desktop_2cpu`; opcionalmente a rede na *live* USB | portátil i5-9300H | `COMANDOS.md` §3.4 e §4 |
 | Daniel | conta Azure for Students; `aci`; `vm_nativo` → `vm_docker` → `vm_nativo2`; custos; apagar o grupo de recursos | Azure | `COMANDOS.md` §6–8 |
-| Todos | CSV em falta, tabela de *overhead*, gráficos e relatório (`relatorio/relatorio_vcd2.tex` ainda é só o esqueleto) | — | `COMANDOS.md` §9 |
+| Todos | secções do relatório de cada um (Secção 3.3), CSV dos cenários que faltam e gráficos | — | `COMANDOS.md` §9 |
 
 Por confirmar: prazo de entrega e se há apresentação ou demonstração ao vivo (Fase 0).
 
@@ -38,11 +39,16 @@ Por confirmar: prazo de entrega e se há apresentação ou demonstração ao viv
 | Docker Desktop face ao Hyper-V, memória | sequencial 1 KiB e leitura 1 MiB n. s.; escrita 1 MiB −13 %; leitura aleatória 256 MiB −38 % | `bench_portatil_virt` |
 | Docker Desktop face ao Hyper-V, disco | aleatório 4 KiB QD1 −15 % a −26 %; misto QD32 −64 %; escrita sequencial −31 %; leitura sequencial **+26 %** | `bench_portatil_virt` |
 | Docker Desktop face ao Hyper-V, rede até ao anfitrião | TCP −88 % a −98 % (129–423 Mbit/s contra 3,5–6,2 Gbit/s); ping 1,32 ms contra 0,46 ms; UDP a 1 Gbit/s com 39 % de perdas | `rede_portatil_virt` |
+| Ryzen: camada de escrita face ao volume | sem diferença mensurável: as variações (−19 % a +17 %) ficam dentro das do controlo `ryzen_volume2` (até 20 % em dois testes) | `disco_config` |
+| Ryzen: *bind mount* NTFS (9P) face ao volume | −31 % (leitura aleatória QD1) a −95 % (misto QD32); o 9P não escala com a fila (2 794 → 4 290 IOPS de QD1 para QD32, contra 7 371 → 80 093 no volume) | `disco_config` |
+| Ryzen: rede `host` face à *bridge*, entre containers | TCP +2 % a +6 %; ping 0,047 ms contra 0,072 ms; UDP a 1 Gbit/s: a *bridge* só envia 496 Mbit/s | `rede_config` |
+| Ryzen: container → Windows (`host.docker.internal` e IP da rede local) | 1,07 Gbit/s no envio e 0,19 Gbit/s na receção, contra 17 Gbit/s entre containers; ping 0,74 ms e 1,10 ms; os dois percursos dão o mesmo débito | `rede_config` |
 
 Leitura a confirmar com as corridas em falta:
 
 - O container em si não custa nada mensurável em CPU e memória. O que se perde no Docker Desktop vem da VM do WSL2 e não do container; o `docker_desktop_2cpu` verifica se a diferença de recursos dessa VM (8 vCPU / 7,7 GB contra 2 vCPU / 4 GB das VMs) explica parte do resultado.
-- A rede para `host.docker.internal` passa por um *proxy* do Docker Desktop. Não mede a rede de containers: essa resposta vem de `ryzen_bridge`, `ryzen_host` e `docker_ryzen_*`.
+- A rede para `host.docker.internal` passa pela ligação em espaço de utilizador do Docker Desktop e não mede a rede de containers. **Confirmado no Ryzen**: entre containers o TCP é 16 a 90 vezes mais rápido do que até ao Windows, e a assimetria envio/receção repete-se nas duas máquinas. Falta o `docker_ryzen_*` para ter a rede de containers face ao nativo.
+- As corridas do Ryzen são de uma só sessão e o controlo do volume varia até 20 % entre o início e o fim: no disco só se tiram conclusões de diferenças acima disso (o *bind* passa, a camada não).
 - As VMs foram medidas a 22–24/10 e o Docker a 25/11, com versões diferentes do Windows. O `anfitriao_dez` diz se a referência de outubro ainda é válida.
 - `mem_1k_seq_w` tem CV de 19 % no nativo: não tirar conclusões desse teste.
 
@@ -127,7 +133,7 @@ Entregas intermédias: cada membro põe os resultados brutos em `resultados/brut
 | `docker_desktop_2cpu` | portátil | Docker Desktop com a VM do WSL2 limitada a 2 CPUs / 4 GB | ✔ | ✔ volume | ✔ → Windows | `hyperv` |
 | `anfitriao_dez` | portátil | Windows atual (controlo da referência de outubro) | — | ✔ | ✔ *loopback* | `anfitriao` |
 | `nativo_live`, `docker_live` | portátil | Ubuntu *live* USB / Docker CE | ✔ | — | (opcional) | `nativo_live` |
-| `ryzen_volume`, `ryzen_camada`, `ryzen_bind` | Ryzen | Docker Desktop | — | ✔ | — | `ryzen_volume` |
+| `ryzen_volume`, `ryzen_camada`, `ryzen_bind`, `ryzen_volume2` (controlo) | Ryzen | Docker Desktop | — | ✔ | — | `ryzen_volume` |
 | `ryzen_bridge`, `ryzen_host`, `ryzen_anfitriao`, `ryzen_lan` | Ryzen | Docker Desktop | — | — | ✔ | `ryzen_bridge` |
 | `nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host` | Ryzen | Ubuntu *live* USB / Docker CE | ✔ | (com disco real) | ✔ *loopback*, *bridge*, *host* | `nativo_ryzen` |
 | `aci` | Azure | Container Instances, 2 vCPU / 4 GB | ✔ | ✔ camada | ✔ ACI → ACI (VNet) | — (produto diferente) |
@@ -153,7 +159,8 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 - [ ] Confirmar com o professor se há apresentação ou demonstração ao vivo e em que máquina (o Ryzen é um *desktop* e não vai à apresentação)
 
 **Fase 1 — Instalação (R1)**
-- [ ] Atualizar o Docker Desktop para a versão mais recente no portátil; registar a versão
+- [x] Ryzen: WSL 3.0.5 e Docker Desktop 4.102.0 (Engine 29.10.1), atualizados a 10/12/2026
+- [ ] Atualizar o Docker Desktop para a versão mais recente no portátil antes das corridas que faltam; registar a versão (as corridas de 25/11 usaram a 4.100.1)
 - [ ] `docker run hello-world`; documentar o WSL2 (`wsl --version`)
 
 **Fase 2 — Imagem (R4)**
@@ -172,9 +179,9 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 - [ ] (opcional) rede no *live* USB: `SEM_BENCH=1` (`COMANDOS.md` §4)
 
 **Fase 4 — Configurações Docker e custo do container no Ryzen (Secção 3.2)**
-- [ ] `info_host.ps1` como Administrador; plano "Elevado desempenho"
-- [ ] disco: volume / camada / *bind* (e o par com cache, se o *bind* não aceitar O_DIRECT)
-- [ ] rede: *bridge* / *host* / anfitrião / IP da rede local, TCP e UDP
+- [x] `info_host.ps1` como Administrador; plano "Elevado desempenho" (10/12/2026)
+- [x] disco: volume / camada / *bind* e controlo `ryzen_volume2` (10/12/2026; o *bind* aceita O_DIRECT, por isso o par com cache não foi preciso)
+- [x] rede: *bridge* / *host* / anfitrião / IP da rede local, TCP e UDP (11/12/2026)
 - [ ] *live* USB: `nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host` (`COMANDOS.md` §5.3)
 
 **Fase 5 — Cloud (R3, R5)**
@@ -186,8 +193,9 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 **Fase 6 — Análise (R6, R7)**
 - [x] `parse_resultados.py` com mediana, IC95 do Δ%, teste t de Welch e coluna `significativo` (9/12/2026)
 - [x] CSV do portátil regenerados; ambientes virtualizados entre si em `*_portatil_virt` (9/12/2026)
-- [ ] CSV das configurações Docker, do nativo no Ryzen e da cloud
-- [ ] Tabela de *overhead*: Hyper-V / VMware / Docker Desktop / Docker CE / VM-cloud face à respetiva referência, só com diferenças significativas
+- [x] CSV das configurações Docker: `disco_config` e `rede_config` (11/12/2026)
+- [ ] CSV do nativo no Ryzen e da cloud
+- [x] Tabela de *overhead* (`tabela_overhead.py` → `resultados/csv/overhead/`), só com diferenças significativas; falta juntar-lhe o Docker CE no Ryzen e a VM na cloud
 - [ ] Gráficos (valores absolutos com IC95 na rede; Δ% com IC95 no resto)
 
 **Fase 7 — Relatório (R8)**: ver Secção 7.
@@ -235,7 +243,7 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 | `scripts/windows/` | execução local no Docker Desktop e servidor de rede |
 | `scripts/linux/` | Docker CE e referência nativa em *live* USB |
 | `scripts/cloud/` | Azure Container Instances, VM com Docker Engine, custos |
-| `scripts/analise/` | `parse_resultados.py` |
+| `scripts/analise/` | `parse_resultados.py`, `tabela_overhead.py` |
 | `COMANDOS.md` | todos os comandos, passo a passo |
 | `resultados/` | `brutos/`, `csv/`, `configuracao/`, `projeto1/` |
 | `relatorio/` | fonte e PDF do relatório |

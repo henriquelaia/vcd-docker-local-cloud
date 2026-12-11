@@ -235,8 +235,10 @@ As mesmas condições da §3.1 (hipervisor ligado, plano "Elevado desempenho", e
 .\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_volume -Disco volume -Env "ONLY_FIO=1"   # volume Docker (ext4 no WSL2)
 .\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_camada -Disco camada -Env "ONLY_FIO=1"   # camada gravável (overlay2)
 .\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_bind   -Disco bind   -Env "ONLY_FIO=1"   # pasta do Windows (NTFS via WSL2)
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_volume2 -Disco volume -Env "ONLY_FIO=1"  # controlo: o volume outra vez, no fim
 ```
-Se o fio falhar no `bind` por falta de suporte a O_DIRECT, o `bind` só pode ser medido com a cache de páginas (`FIO_DIRECT=0`). Nesse caso mede-se **também o volume com a cache**, para comparar igual com igual (um teste com O_DIRECT e outro sem não são comparáveis):
+O `ryzen_volume2` diz quanto varia a mesma configuração entre o início e o fim da sessão: a 10/12 variou até 20 % em dois testes, e é esse o limiar abaixo do qual uma diferença entre configurações não conta.
+No Ryzen (10/12, Docker Desktop 4.102.0) o `bind` aparece dentro do container como `9p` e aceita O_DIRECT, por isso o passo seguinte não foi preciso. Se o fio falhar no `bind` por falta de suporte a O_DIRECT, o `bind` só pode ser medido com a cache de páginas (`FIO_DIRECT=0`). Nesse caso mede-se **também o volume com a cache**, para comparar igual com igual (um teste com O_DIRECT e outro sem não são comparáveis):
 ```powershell
 .\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_bind_cache   -Disco bind   -Env "ONLY_FIO=1","FIO_DIRECT=0"
 .\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_volume_cache -Disco volume -Env "ONLY_FIO=1","FIO_DIRECT=0"
@@ -268,7 +270,9 @@ A `camada` depende do *storage driver* (`overlay2` ou, com o *image store* do co
 ```
 Notas:
 - No Docker Desktop, `--network host` é a rede **da VM do WSL2**, não a do Windows, e só funciona com *Settings → Resources → Network → Enable host networking* ligado. Em c) os dois containers falam por `127.0.0.1` dentro dessa VM.
-- O que se quer saber com a), b), c) e d): se o débito baixo do portátil (129–423 Mbit/s para `host.docker.internal`) vem do percurso até ao Windows (a) e d) baixos, b) e c) altos) ou do container (tudo baixo). Num ensaio rápido de 9/12 no Ryzen (N=1, 1 s, sem valor estatístico) a *bridge* deu ≈ 20 Gbit/s, o que aponta para o percurso.
+- O que se quer saber com a), b), c) e d): se o débito baixo do portátil (129–423 Mbit/s para `host.docker.internal`) vem do percurso até ao Windows (a) e d) baixos, b) e c) altos) ou do container (tudo baixo). Resultado de 11/12 no Ryzen (N = 10): b) e c) dão 17–18 Gbit/s, a) e d) dão 1,07 Gbit/s no envio e 0,19 Gbit/s na receção. Vem do percurso.
+- Em a) e d) o servidor no Windows foi o `iperf3` 3.22 (a versão do 1.º projeto), com regras de entrada na firewall para o `iperf3` (TCP e UDP, porta 5201) e para o ICMP. Sem a regra do ICMP o `ping` pelo IP da rede local não responde.
+- As corridas foram feitas pela ordem b), c), a), d), com 60 s de pausa entre elas.
 
 ### 5.3 Custo do container face ao nativo no Ryzen (Linux, sem Windows nem WSL2)
 É a medição que isola o container: Ubuntu 26.04.1 em *live* USB, como na Secção 4 (incluindo o passo do `tmpfs`), com outro sufixo. Dá CPU, memória e rede (nativo, *bridge*, *host*) em ≈ 1 h 40:
@@ -382,7 +386,7 @@ python3 $A -r hyperv -o resultados/csv/bench_portatil_virt   $B/resultados_docke
 python3 $A -r hyperv -o resultados/csv/rede_portatil_virt    $B/resultados_rede_docker_desktop_* $B/resultados_rede_udp_docker_desktop_* \
                                                $P1/resultados_rede_hyperv_* $P1/resultados_rede_vmware_* $P1/resultados_rede_udp_hyperv_* $P1/resultados_rede_udp_vmware_*
 # configurações Docker (Ryzen)
-python3 $A -o resultados/csv/disco_config      $B/resultados_ryzen_volume_2* $B/resultados_ryzen_camada_* $B/resultados_ryzen_bind_2*
+python3 $A -o resultados/csv/disco_config      $B/resultados_ryzen_volume_2* $B/resultados_ryzen_camada_* $B/resultados_ryzen_bind_2* $B/resultados_ryzen_volume2_*
 python3 $A -o resultados/csv/rede_config       $B/resultados_rede_ryzen_bridge_* $B/resultados_rede_ryzen_host_* $B/resultados_rede_ryzen_anfitriao_* $B/resultados_rede_ryzen_lan_* $B/resultados_rede_udp_ryzen_*
 # container face ao nativo em Linux (Ryzen e, se for repetido, portátil): CPU, memória, rede e disco
 python3 $A -o resultados/csv/nativo_ryzen      $B/resultados_nativo_ryzen_* $B/resultados_docker_ryzen_* \
@@ -392,12 +396,20 @@ python3 $A -o resultados/csv/cloud             $B/resultados_vm_nativo_* $B/resu
                                                $B/resultados_rede_vm_nativo_* $B/resultados_rede_vm_docker_* $B/resultados_rede_aci_* \
                                                $B/resultados_rede_udp_vm_nativo_* $B/resultados_rede_udp_vm_docker_* $B/resultados_rede_udp_aci_*
 ```
-(No Windows, `python` em vez de `python3`, numa consola *bash*.) A referência de `rede_config` é a *bridge* entre containers, que é o percurso normal de um container.
+(No Windows, `python` em vez de `python3`, numa consola *bash*. Se existirem os `.tar.gz` ao lado das pastas, acabar os padrões em `*[0-9]` para só apanhar as pastas, e definir `PYTHONIOENCODING=utf-8` se a consola não mostrar o `Δ`.) A referência de `rede_config` é a *bridge* entre containers, que é o percurso normal de um container.
 
 Cada pasta gerada tem:
 - `corridas.csv`: um valor por corrida;
 - `resumo.csv`: média, desvio, IC95, CV, mediana, mínimo e máximo;
 - `comparacao.csv`: Δ% face à referência, IC95 do Δ%, valor-p do teste t de Welch e a coluna `significativo` (p < 0,05).
+
+Para o relatório, o `tabela_overhead.py` junta os `comparacao.csv` de várias análises numa só tabela, com a métrica principal de cada teste e "n. s." onde a diferença não é significativa:
+```bash
+python3 scripts/analise/tabela_overhead.py -o resultados/csv/overhead \
+    resultados/csv/cpu_mem_portatil resultados/csv/cpu_mem_live resultados/csv/disco_portatil \
+    resultados/csv/bench_portatil_virt resultados/csv/rede_portatil_virt resultados/csv/disco_config resultados/csv/rede_config
+```
+Gera `overhead.csv` e `overhead.md`. Acrescentar `nativo_ryzen` e `cloud` à lista quando existirem.
 
 ### 9.1 Regras para ler e escrever os resultados
 
@@ -407,7 +419,8 @@ Cada pasta gerada tem:
 4. **Disco acima do nativo é cache, não desempenho.** O `O_DIRECT` no convidado não atravessa o disco virtual: o anfitrião pode responder da sua cache (Hyper-V +38% em `randrw` Q32, Docker Desktop +34% em leitura sequencial face ao anfitrião). Apresentar como artefacto do disco virtual.
 5. **`mem_1k_seq_w` e as latências máximas não entram nas conclusões.** O primeiro tem CV até 19% no nativo e põe as VMs "à frente" do hardware; as segundas dependem de um único evento por corrida.
 6. **Docker Desktop não é "um container": é um container dentro de uma VM (WSL2 sobre Hyper-V).** As diferenças face à VM Hyper-V do 1.º projeto vêm também do kernel (WSL2 6.18 da Microsoft, Ubuntu 7.0 nas VMs), das páginas grandes (registadas no `ambiente.txt` desde 9/12) e dos recursos da VM do WSL2. O custo do container propriamente dito é o do `docker_live`/`docker_ryzen` face ao nativo.
-7. **Nunca misturar máquinas em valor absoluto**, e na cloud só comparar dentro do mesmo recurso (Secção 7).
+7. **Uma diferença só conta se for maior do que a do controlo.** Onde há uma repetição de controlo (`ryzen_volume2`, `vm_nativo2`, `anfitriao_dez`), a variação entre a referência e o controlo é o ruído da sessão. No Ryzen foi até 20 %: a camada de escrita (−19 % a +17 % face ao volume, com p < 0,05 em quatro testes) fica dentro dele e escreve-se "sem diferença mensurável".
+8. **Nunca misturar máquinas em valor absoluto**, e na cloud só comparar dentro do mesmo recurso (Secção 7).
 
 ---
 
