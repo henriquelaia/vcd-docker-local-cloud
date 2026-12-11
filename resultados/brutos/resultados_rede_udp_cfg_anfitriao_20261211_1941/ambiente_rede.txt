@@ -1,0 +1,13 @@
+== etiqueta: cfg_anfitriao   servidor: host.docker.internal   N=10   T=10s   data: 2026-12-11T19:41:18+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if49        UP             172.17.0.2/16 
+== driver (eth0)
+sem driver físico (veth/virtual)
+== MTU
+1500
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797018078
+fim_epoch: 1797018445
+duracao_s: 367

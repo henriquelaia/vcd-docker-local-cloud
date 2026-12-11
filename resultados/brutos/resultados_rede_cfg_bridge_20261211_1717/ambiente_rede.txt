@@ -1,0 +1,25 @@
+== etiqueta: cfg_bridge   servidor: vcd-srv   N=10   T=10s   data: 2026-12-11T17:17:20+00:00
+== ping: disponível
+== container
+sim
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if30        UP             172.19.0.3/16 
+== rotas
+default via 172.19.0.1 dev eth0 
+172.19.0.0/16 dev eth0 proto kernel scope link src 172.19.0.3 
+== resolução do servidor
+172.19.0.2      vcd-srv
+== driver (eth0)
+sem driver físico (veth/virtual)
+== MTU
+1500
+== limites cgroup
+cpu.max: max 100000
+memory.max: 4294967296
+cpuset.cpus.effective: 0,2
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797009438
+fim_epoch: 1797009927
+duracao_s: 489

@@ -288,6 +288,8 @@ Pela ordem b), c), a), d), com cerca de 60 s de pausa entre corridas (≈ 8 min 
 ```
 Notas:
 - No Docker Desktop, `--network host` é a rede **da VM do WSL2**, não a do Windows, e só funciona com *Enable host networking* ligado (§5.0). Em c) os dois containers falam por `127.0.0.1` dentro dessa VM. Se o `cfg_host` falhar logo na primeira ligação, é essa opção que está desligada.
+- **UDP em c): usar o IP da VM em vez de `127.0.0.1`** (corrida de 11/12/2026, Docker Desktop 4.102.0). Com o *host networking* ligado, o UDP para `127.0.0.1` não arranca (`unable to read from stream socket`), embora o TCP funcione. O IP da VM é o de `eth0` no `ambiente_rede.txt` (`192.168.65.3`):
+  `.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta cfg_host -Rede host -Servidor 192.168.65.3`
 - O que se quer saber com a), b), c) e d): se o débito baixo de 25/11 (129–423 Mbit/s para `host.docker.internal`) vem do percurso até ao Windows (a) e d) baixos, b) e c) altos) ou do container (tudo baixo).
 - Em a) e d) o servidor no Windows é o `iperf3` do 1.º projeto. O `servidor_rede.ps1` cria as regras de entrada na firewall para o `iperf3` (TCP e UDP, porta 5201) e para o ICMP; sem a regra do ICMP o `ping` pelo IP da rede local não responde.
 - O `cfg_anfitriao` repete o percurso do `docker_desktop` de 25/11 com a versão atual do Docker Desktop: a diferença entre os dois mostra o efeito da atualização.

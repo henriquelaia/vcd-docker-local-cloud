@@ -1,0 +1,13 @@
+== etiqueta: cfg_bridge   servidor: vcd-srv   N=10   T=10s   data: 2026-12-11T17:26:31+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if34        UP             172.19.0.3/16 
+== driver (eth0)
+sem driver físico (veth/virtual)
+== MTU
+1500
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797009991
+fim_epoch: 1797010357
+duracao_s: 366

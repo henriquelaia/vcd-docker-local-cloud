@@ -20,6 +20,12 @@
 
 **Alteração de 11/12/2026: todas as medições com Docker passam para o portátil do 1.º projeto.** Por indicação do docente, o que é medido em local tem de ser medido na máquina usada no 1.º projeto. As configurações Docker (disco e rede) tinham sido medidas a 10–11/12 noutro PC (Ryzen 7 3800X, etiquetas `ryzen_*`): esses resultados, os CSV e o texto do relatório que os usava foram retirados (ficam no histórico do Git, até ao commit `a4952e5`) e as corridas repetem-se no portátil com as etiquetas `cfg_*`. As corridas previstas para a *live* USB do Ryzen deixam de existir: a rede de containers face ao nativo mede-se na *live* USB do portátil.
 
+**Sessão `cfg_*` no portátil (11/12/2026, Alexandre): desvios ao procedimento**
+
+- Docker Desktop 4.102.0 (Engine 29.10.1), WSL 3.0.5, *Enable host networking* ligado, atualizações automáticas desligadas, sem `.wslconfig`; `info_host.ps1` como Administrador (`info_host_RUIVO_20261211_1536.txt`).
+- **`cfg_host` UDP pelo IP da VM do WSL2 (`192.168.65.3`) em vez de `127.0.0.1`.** Com o *host networking* do Docker Desktop, o UDP para `127.0.0.1` não arranca em nenhuma porta (`iperf3: error - unable to read from stream socket: Resource temporarily unavailable`); o TCP para `127.0.0.1` funciona. A primeira corrida (17:42) falhou na verificação de ligação, sem dados, e foi apagada. Para o IP da própria VM o tráfego continua local (no Linux, um IP local é entregue pelo *loopback*), por isso o percurso é o mesmo do TCP. O `cfg_host` TCP foi medido para `127.0.0.1`, como no `COMANDOS.md`.
+- Durante as corridas, um script fechou as aplicações que se abriam (Discord, Steam, Spotify, Teams, OneDrive, EA, Chrome, Xbox); o NVIDIA Share e o WidgetService são relançados pelo Windows e ficaram abertos.
+
 **Por fazer, por pessoa**
 
 | Quem | O quê | Onde | Comandos |

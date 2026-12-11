@@ -1,0 +1,5 @@
+PING vcd-srv (172.19.0.2) 56(84) bytes of data.
+
+--- vcd-srv ping statistics ---
+50 packets transmitted, 50 received, 0% packet loss, time 10022ms
+rtt min/avg/max/mdev = 0.061/0.081/0.139/0.016 ms

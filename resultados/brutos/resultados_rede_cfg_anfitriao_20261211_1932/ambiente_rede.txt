@@ -1,0 +1,25 @@
+== etiqueta: cfg_anfitriao   servidor: host.docker.internal   N=10   T=10s   data: 2026-12-11T19:32:05+00:00
+== ping: disponível
+== container
+sim
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if45        UP             172.17.0.2/16 
+== rotas
+default via 172.17.0.1 dev eth0 
+172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.2 
+== resolução do servidor
+fdc4:f303:9324::254 host.docker.internal
+== driver (eth0)
+sem driver físico (veth/virtual)
+== MTU
+1500
+== limites cgroup
+cpu.max: max 100000
+memory.max: 4294967296
+cpuset.cpus.effective: 0,2
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797017523
+fim_epoch: 1797018014
+duracao_s: 491

@@ -1,0 +1,13 @@
+== etiqueta: cfg_lan   servidor: 192.168.1.84   N=10   T=10s   data: 2026-12-11T19:57:44+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if57        UP             172.17.0.2/16 
+== driver (eth0)
+sem driver físico (veth/virtual)
+== MTU
+1500
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797019064
+fim_epoch: 1797019430
+duracao_s: 366
