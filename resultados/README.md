@@ -17,14 +17,19 @@
 | `rede_portatil` | `hyperv`, `vmware`, `docker_desktop` (TCP) | `anfitriao` (*loopback*) |
 | `bench_portatil_virt` | `docker_desktop`, `vmware` (CPU, memória e disco) | `hyperv` |
 | `rede_portatil_virt` | `docker_desktop`, `vmware` (TCP, UDP e ping) | `hyperv` |
-| `disco_config` | `ryzen_camada`, `ryzen_bind`, `ryzen_volume2` (fio, Ryzen) | `ryzen_volume` |
-| `rede_config` | `ryzen_host`, `ryzen_anfitriao`, `ryzen_lan` (TCP, UDP e ping, Ryzen) | `ryzen_bridge` |
 | `overhead` | tabela única (`overhead.csv`, `overhead.md`) com a métrica principal de cada teste das análises acima, gerada pelo `tabela_overhead.py` | a de cada análise |
 
 O `comparacao.csv` tem o Δ% face à referência, o IC95 desse Δ%, o valor p do teste t de Welch e a coluna `significativo`. As regras de leitura estão no `COMANDOS.md`, §9.1: o *loopback* não serve de base percentual para a rede e o disco acima do anfitrião é efeito de cache.
 
-No `disco_config`, o `ryzen_volume2` é o controlo (o volume medido outra vez no fim da sessão): a sua diferença face ao `ryzen_volume` é o ruído da sessão.
+Por gerar, quando houver dados (comandos no `COMANDOS.md`, §9):
 
-Por gerar, quando houver dados: `nativo_ryzen` e `cloud`.
+| Subpasta | Cenários | Referência |
+|---|---|---|
+| `disco_config` | `cfg_camada`, `cfg_bind`, `cfg_volume2` (fio, portátil) | `cfg_volume` |
+| `rede_config` | `cfg_host`, `cfg_anfitriao`, `cfg_lan` (TCP, UDP e ping, portátil) | `cfg_bridge` |
+| `rede_live` | `docker_live_bridge`, `docker_live_host` (TCP, UDP e ping, *live* USB) | `nativo_live` |
+| `cloud` | `vm_docker`, `vm_nativo2`, `aci` | `vm_nativo` |
+
+No `disco_config`, o `cfg_volume2` é o controlo (o volume medido outra vez no fim da sessão): a sua diferença face ao `cfg_volume` é o ruído da sessão.
 
 Os `.tar.gz` criados pelos scripts não vão para o repositório (cópia das pastas).

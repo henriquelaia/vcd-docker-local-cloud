@@ -61,25 +61,20 @@ Docker, containers, virtualização, benchmarking, cloud computing, Azure
 % benchmarks e parâmetros; procedimento (aquecimento, N=10, IC95);
 % referência nativa e cálculo do overhead; custos (preços e duração).
 
-\subsection{Máquinas}
-Foram usadas duas máquinas locais (Tabela~\ref{tab:maquinas}). O portátil é o do primeiro trabalho~\cite{projeto1}: é nele que estão as máquinas virtuais e a referência nativa, por isso só os valores aí medidos são comparados, em valor absoluto, com os do Hyper-V e do VMware Workstation. O computador de secretária serve para comparar configurações Docker entre si e para repetir, noutro hardware, a medição do custo do container face ao sistema nativo. Valores absolutos das duas máquinas nunca aparecem na mesma tabela ou figura: entre máquinas só se comparam variações percentuais face à referência de cada uma.
+\subsection{Máquina}
+Todas as medições locais foram feitas no portátil do primeiro trabalho~\cite{projeto1} (Tabela~\ref{tab:maquinas}). É nele que estão as máquinas virtuais e a referência nativa, por isso os valores dos containers são comparados, em valor absoluto, com os do Hyper-V e do VMware Workstation, e as configurações Docker são comparadas entre si no mesmo hardware.
 
 \begin{table}[t]
-\caption{Máquinas locais}
+\caption{Máquina local}
 \label{tab:maquinas}
 \centering
 \footnotesize
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}ll@{}}
 \toprule
- & \textbf{Portátil} & \textbf{Secretária} \\
-\midrule
-Processador & Intel Core i5-9300H & AMD Ryzen 7 3800X \\
- & 4 núcleos / 8 \textit{threads} & 8 núcleos / 16 \textit{threads} \\
-Memória & 16 GB DDR4-2666 & 32 GB DDR4-3200 \\
-Disco & NVMe Samsung PM981 & NVMe WD\_BLACK SN7100 \\
-Sistema & Windows 11 Home & Windows 11 Pro \\
- & \textit{build} 26300 & \textit{build} 26300 \\
-Papel & containers vs. VMs & configurações Docker \\
+Processador & Intel Core i5-9300H, 4 núcleos / 8 \textit{threads} \\
+Memória & 16 GB DDR4-2666 \\
+Disco & NVMe Samsung PM981 \\
+Sistema & Windows 11 Home, \textit{build} 26300 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -96,25 +91,23 @@ A Tabela~\ref{tab:ambientes} resume os ambientes locais. No Windows, o Docker De
 \toprule
 \textbf{Ambiente} & \textbf{Docker} & \textbf{Kernel} & \textbf{Imagens} \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Portátil}} \\
 Docker Desktop 4.100.1 & 29.9.3 & 6.18.58 (WSL 3.0.5) & overlay2 \\
 Docker CE, Ubuntu \textit{live} & 29.1.3 & 7.0.0-30 & overlayfs \\
-\midrule
-\multicolumn{4}{@{}l}{\textit{Secretária}} \\
-Docker Desktop 4.102.0 & 29.10.1 & 6.18.58 (WSL 3.0.5) & overlayfs \\
-% Docker CE, Ubuntu live & (por medir) & (por medir) & (por medir) \\
+% TODO: linha do Docker Desktop atualizado, usado nas configurações Docker e nos controlos
+% (versão, Engine, kernel e storage driver em resultados/configuracao/docker_bench_cfg_*.txt).
 \bottomrule
 \end{tabular}
 \end{table}
 
-Em cada máquina instalou-se a versão do Docker mais recente à data das medições, por isso as versões diferem entre o portátil (novembro) e o computador de secretária (dezembro). A coluna ``Imagens'' indica o \textit{storage driver}: \texttt{overlay2} no portátil e, no computador de secretária, o \textit{image store} do containerd, com o \textit{snapshotter} \texttt{overlayfs}. Os dois sobrepõem as camadas da imagem com o OverlayFS do kernel.
+Em cada sessão usou-se a versão do Docker mais recente à data. A coluna ``Imagens'' indica o \textit{storage driver}: \texttt{overlay2} no Docker Desktop e, no Docker CE, o \textit{image store} do containerd, com o \textit{snapshotter} \texttt{overlayfs}. Os dois sobrepõem as camadas da imagem com o OverlayFS do kernel.
+% TODO: se as configurações Docker forem medidas com outra versão do Docker Desktop, dizê-lo aqui.
 
 % TODO (Daniel): ambientes na cloud (ACI e VM D2s_v5 com Docker Engine), região e versões.
 
 \subsection{Imagem e limites de recursos}
-Todos os testes usam a mesma imagem, \texttt{henriquelaia/vcd-bench:1.0}, publicada no Docker Hub~\cite{repo}. Parte de \texttt{ubuntu:26.04}, o sistema dos convidados do primeiro trabalho, e contém o \texttt{sysbench}~1.0.20, o \texttt{fio}~3.41 e o \texttt{iperf3}~3.20, as versões usadas nas máquinas virtuais; a construção falha se alguma for diferente. As corridas no portátil são anteriores à publicação e usaram a imagem construída localmente a partir do mesmo \texttt{Dockerfile}: as ferramentas são as mesmas, mas o \textit{digest} é outro.
+Todos os testes usam a mesma imagem, \texttt{henriquelaia/vcd-bench:1.0}, publicada no Docker Hub~\cite{repo}. Parte de \texttt{ubuntu:26.04}, o sistema dos convidados do primeiro trabalho, e contém o \texttt{sysbench}~1.0.20, o \texttt{fio}~3.41 e o \texttt{iperf3}~3.20, as versões usadas nas máquinas virtuais; a construção falha se alguma for diferente. As corridas de 25 de novembro e de 1 de dezembro são anteriores à publicação e usaram a imagem construída localmente a partir do mesmo \texttt{Dockerfile}: as ferramentas são as mesmas, mas o \textit{digest} é outro.
 
-Cada container é limitado aos recursos das máquinas virtuais do primeiro trabalho (2~vCPU sem SMT e 4096~MB): dois processadores lógicos em núcleos diferentes (\texttt{-{}-cpuset-cpus}) e 4~GB sem \textit{swap} (\texttt{-{}-memory=4g -{}-memory-swap=4g}). No Linux nativo, os dois processadores são núcleos físicos distintos. No Docker Desktop, são dois processadores da máquina virtual do WSL~2, que o hipervisor não prende a núcleos físicos. Essa máquina virtual tinha 8 processadores e 7,7~GiB no portátil e 16 processadores e 9,7~GiB no computador de secretária.
+Cada container é limitado aos recursos das máquinas virtuais do primeiro trabalho (2~vCPU sem SMT e 4096~MB): dois processadores lógicos em núcleos diferentes (\texttt{-{}-cpuset-cpus}) e 4~GB sem \textit{swap} (\texttt{-{}-memory=4g -{}-memory-swap=4g}). No Linux nativo, os dois processadores são núcleos físicos distintos. No Docker Desktop, são dois processadores da máquina virtual do WSL~2, que o hipervisor não prende a núcleos físicos. Essa máquina virtual tinha 8 processadores e 7,7~GiB.
 
 \subsection{Cargas de trabalho e procedimento}
 As cargas são as do primeiro trabalho~\cite{projeto1}, sem alterar parâmetros: \texttt{sysbench} para o processador (primos até 20\,000, com 1 e 2 \textit{threads}) e para a memória (escrita sequencial com blocos de 1~KiB, escrita e leitura sequenciais com blocos de 1~MiB e leitura aleatória num \textit{buffer} de 256~MiB); \texttt{fio} com \texttt{libaio} e E/S direta num ficheiro de 4~GiB (leitura, escrita e mistura aleatórias de 4~KiB com $Q=1$, mistura com $Q=32$, e leitura e escrita sequenciais de 1~MiB com $Q=16$); \texttt{iperf3} em TCP (envio, sentido inverso e 4 ligações) e em UDP (1~Mbit/s, 100~Mbit/s e 1~Gbit/s); e \texttt{ping} para a latência.
@@ -126,11 +119,11 @@ Cada bateria começa com uma corrida de aquecimento, que é descartada, seguida 
 com o intervalo de confiança a 95\% obtido pelo método delta sobre a razão das médias. Uma diferença só é apresentada como perda ou ganho se o teste $t$ de Welch der $p < 0{,}05$; caso contrário, é indicada como não significativa (n.~s.).
 
 \subsection{Configurações Docker comparadas}
-No computador de secretária compararam-se três locais para os dados do container e quatro percursos de rede, sempre com a mesma imagem e os mesmos limites.
+Compararam-se três locais para os dados do container e quatro percursos de rede, sempre com a mesma imagem e os mesmos limites.
 
 \textbf{Disco.} (i)~Um \textit{volume} Docker, guardado em \texttt{ext4} no disco virtual do WSL~2; (ii)~a camada de escrita do próprio container, sobre o OverlayFS; (iii)~um \textit{bind mount} de uma pasta do Windows (NTFS), que a máquina virtual do WSL~2 acede através do protocolo 9P. O volume foi medido duas vezes, no início e no fim da sessão, para confirmar que a ordem das corridas não altera os resultados.
 
-\textbf{Rede.} (i)~Dois containers numa rede \textit{bridge} definida pelo utilizador; (ii)~dois containers com \texttt{-{}-network host}, que no Docker Desktop é a rede da máquina virtual do WSL~2 e não a do Windows; (iii)~um container para um servidor \texttt{iperf3} no Windows anfitrião, pelo nome \texttt{host.docker.internal}; (iv)~o mesmo servidor, pelo endereço IP da rede local. O percurso~(iii) é o que foi medido no portátil, por ser o equivalente ao tráfego convidado$\rightarrow$anfitrião das máquinas virtuais.
+\textbf{Rede.} (i)~Dois containers numa rede \textit{bridge} definida pelo utilizador; (ii)~dois containers com \texttt{-{}-network host}, que no Docker Desktop é a rede da máquina virtual do WSL~2 e não a do Windows; (iii)~um container para um servidor \texttt{iperf3} no Windows anfitrião, pelo nome \texttt{host.docker.internal}; (iv)~o mesmo servidor, pelo endereço IP da rede local. O percurso~(iii) é o equivalente ao tráfego convidado$\rightarrow$anfitrião das máquinas virtuais.
 
 Antes de cada sessão, o anfitrião foi preparado como no primeiro trabalho: hipervisor ligado, plano de energia ``Elevado desempenho'' e pasta de dados do Docker excluída da análise do Microsoft Defender. Os comandos, os \textit{scripts} e os dados brutos estão no repositório do trabalho~\cite{repo}.
 
@@ -142,69 +135,40 @@ Antes de cada sessão, o anfitrião foi preparado como no primeiro trabalho: hip
 \subsection{Rede}
 \subsection{Containers vs. máquinas virtuais (1.º projeto)}
 \subsection{Configurações Docker}
-Estas medições são do computador de secretária e só se comparam entre si.
-
-\textbf{Disco.} A Tabela~\ref{tab:discoconfig} mostra o volume em valor absoluto e as outras configurações em variação face a ele. A última coluna é o controlo: o mesmo volume, medido outra vez no fim da sessão, afasta-se da primeira medição até 20\% em dois dos seis testes. Esse é o ruído entre corridas nesta máquina, e as diferenças da camada de escrita (entre $-19$\% e $+17$\%) ficam todas dentro dele. Não se mediu, portanto, diferença entre o volume e a camada de escrita. O resultado é o esperado para esta carga: o OverlayFS só intervém quando se abre um ficheiro ou quando se altera um ficheiro que vem da imagem (\textit{copy-up}); um ficheiro novo é criado diretamente na camada superior, que está no mesmo disco virtual \texttt{ext4} dos volumes. A razão para preferir volumes é a persistência dos dados, que a camada de escrita perde quando o container é removido, e não o débito.
-
-\begin{table}[t]
-\caption{Disco: configurações Docker face ao volume (secretária)}
-\label{tab:discoconfig}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-\textbf{Teste} & \textbf{Volume} & \textbf{Camada} & \textbf{\textit{Bind}} & \textbf{Volume} \\
- & & & \textbf{(NTFS)} & \textbf{(fim)} \\
-\midrule
-Leitura aleat. 4k, $Q=1$ & 7\,116 IOPS & $+8{,}5$\% & $-31{,}2$\% & $+14{,}7$\% \\
-Escrita aleat. 4k, $Q=1$ & 9\,681 IOPS & $+16{,}7$\% & $-78{,}4$\% & n.~s. \\
-Mista aleat. 4k, $Q=1$ & 7\,371 IOPS & $+12{,}5$\% & $-62{,}1$\% & n.~s. \\
-Mista aleat. 4k, $Q=32$ & 80\,093 IOPS & n.~s. & $-94{,}6$\% & n.~s. \\
-Leitura seq. 1M, $Q=16$ & 1\,986 MiB/s & n.~s. & $-87{,}4$\% & n.~s. \\
-Escrita seq. 1M, $Q=16$ & 2\,094 MiB/s & $-18{,}7$\% & $-82{,}0$\% & $-20{,}5$\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-O \textit{bind mount} de uma pasta do Windows é outro caso: perde entre 31\% e 95\%, muito acima do ruído. Cada operação sai da máquina virtual do WSL~2 como um pedido 9P a um servidor de ficheiros no Windows, e esse canal não escala com a profundidade da fila: a mistura aleatória passa de 2\,794 para 4\,290 operações por segundo entre $Q=1$ e $Q=32$, enquanto no volume passa de 7\,371 para 80\,093. Na prática, os dados que um container lê e escreve com frequência devem ficar num volume, e não numa pasta do Windows.
-
-\textbf{Rede.} A Tabela~\ref{tab:redeconfig} mostra os quatro percursos em valor absoluto. Entre dois containers, a rede \textit{bridge} custa pouco em TCP: a rede \texttt{host} é 2\% a 6\% mais rápida e tem menos 25~$\mu$s de latência ($-35$\%). O custo é o do par de interfaces virtuais, da \textit{bridge} e das regras de filtragem que cada pacote atravessa. Em TCP esse custo dilui-se, porque o kernel agrupa os dados em segmentos grandes; em UDP paga-se por datagrama, e a 1~Gbit/s o emissor só atingiu 496~Mbit/s pela \textit{bridge}, contra o débito pedido pela rede \texttt{host}.
-
-\begin{table}[t]
-\caption{Rede: percursos de um container (secretária)}
-\label{tab:redeconfig}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
- & \multicolumn{2}{c}{\textbf{Entre containers}} & \multicolumn{2}{c}{\textbf{Até ao Windows}} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-\textbf{Métrica} & \textbf{\textit{bridge}} & \textbf{\texttt{host}} & \textbf{nome} & \textbf{IP local} \\
-\midrule
-TCP, envio (Gbit/s) & 16,87 & 17,74 & 1,07 & 1,07 \\
-TCP, receção (Gbit/s) & 17,47 & 17,88 & 0,19 & 0,19 \\
-TCP, 4 ligações (Gbit/s) & 31,45 & 33,37 & 1,35 & 1,34 \\
-Latência média (ms) & 0,072 & 0,047 & 0,745 & 1,101 \\
-UDP 1~Gbit/s: débito (Mbit/s) & 496 & 1\,000 & 774 & 770 \\
-UDP 1~Gbit/s: perdas (\%) & 0,02 & 0,00 & 9,2 & 9,6 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-A diferença grande está em sair da máquina virtual. Do container para o Windows, o TCP cai para 1,07~Gbit/s no envio e 0,19~Gbit/s na receção, 16 e 90 vezes menos do que entre containers, e a latência sobe dez vezes. Usar o nome \texttt{host.docker.internal} ou o endereço IP da rede local dá o mesmo débito, o que indica que os dois seguem o mesmo percurso: a rede em espaço de utilizador com que o Docker Desktop liga a máquina virtual ao Windows. A assimetria entre envio e receção repete-se no portátil, com outra versão do Docker Desktop. Os valores do percurso container$\rightarrow$anfitrião medem, por isso, esta ligação do Docker Desktop e não a rede de containers, e é com esta reserva que devem ser lidos ao lado dos das máquinas virtuais.
+% TODO (Henrique): escrever com os dados do portátil (etiquetas cfg_*), depois de gerar
+% resultados/csv/disco_config e resultados/csv/rede_config (COMANDOS.md, secção 9).
+%
+% Disco -- Tabela: o volume em valor absoluto; camada, bind (NTFS) e volume (fim) em
+%   variação face ao volume, com "n. s." onde p >= 0,05. Seis linhas: leitura, escrita e
+%   mista aleatórias 4k com Q=1; mista 4k com Q=32; leitura e escrita sequenciais 1M com Q=16.
+%   - O volume medido no fim da sessão (cfg_volume2) dá o ruído entre corridas; só contam
+%     as diferenças acima dele.
+%   - Camada de escrita: o OverlayFS só intervém ao abrir um ficheiro ou ao alterar um
+%     ficheiro que vem da imagem (copy-up); um ficheiro novo é criado na camada superior,
+%     no mesmo disco virtual ext4 dos volumes. Confirmar com os dados se há diferença.
+%   - Bind mount: cada operação sai da máquina virtual do WSL 2 como um pedido 9P a um
+%     servidor de ficheiros no Windows. Ver se o débito escala entre Q=1 e Q=32.
+%
+% Rede -- Tabela: os quatro percursos em valor absoluto (bridge, host, nome, IP local):
+%   TCP envio, receção e 4 ligações; latência média; UDP a 1 Gbit/s (débito e perdas).
+%   - Bridge face a host: custo do par de interfaces virtuais, da bridge e das regras de
+%     filtragem; em UDP paga-se por datagrama.
+%   - Entre containers face a container -> Windows: se o segundo for muito mais lento, o
+%     débito de 25/11 para host.docker.internal mede a ligação do Docker Desktop ao
+%     Windows e não a rede de containers.
+%   - Rede na live USB (resultados/csv/rede_live): bridge e host face ao loopback nativo.
 
 \subsection{Local vs. cloud e custos}
 \subsection{Limitações}
-% (Henrique) Pontos das medições no computador de secretária, a integrar nesta subsecção:
+% (Henrique) Pontos das configurações Docker a verificar com os dados do portátil e a
+% integrar nesta subsecção:
 % - As N=10 repetições de cada configuração são de uma única sessão; o controlo do volume
-%   (início e fim) mostra variações até 20% entre corridas, por isso só se tiram conclusões
-%   de diferenças acima desse valor.
-% - A primeira corrida do volume tem dispersão maior (CV de 9% a 25%) do que as seguintes.
-% - No bind mount, a E/S direta pedida pelo fio é aceite pelo 9P, mas não garante que o
-%   Windows não use a sua cache.
-% - O débito UDP pela bridge é limitado no emissor; não se mediu a utilização de CPU do emissor.
+%   (início e fim) dá a variação entre corridas, e só se tiram conclusões de diferenças
+%   acima desse valor.
+% - No bind mount, a E/S direta pedida pelo fio pode ser aceite pelo 9P, mas não garante
+%   que o Windows não use a sua cache.
+% - Se o débito UDP pela bridge ficar limitado no emissor: não se mediu a utilização de
+%   CPU do emissor.
 
 % -----------------------------------------------------------------------------
 \section{Conclusões}

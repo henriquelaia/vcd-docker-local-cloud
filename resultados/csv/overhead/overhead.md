@@ -63,26 +63,3 @@
 | `net_udp_100m` | Mbit/s | 99.9928 | -0,02 % ± 0,02 | -0,01 % ± 0,01 |
 | `net_udp_1g` | Mbit/s | 977.0769 | -78,2 % ± 0,7 | -69,4 % ± 0,8 |
 | `net_udp_1m` | Mbit/s | 1.0493 | -0,01 % ± 0,00 | n. s. |
-
-## disco_config (referência: `ryzen_volume`)
-
-| Teste | Unidade | ryzen_volume | ryzen_camada | ryzen_bind | ryzen_volume2 |
-|---|---|---:|---:|---:|---:|
-| `fio_randread_4k_qd1` | IOPS | 7115.559 | +8,5 % ± 7,5 | -31,2 % ± 5,2 | +14,7 % ± 7,9 |
-| `fio_randrw_4k_qd1` | IOPS | 7370.502 | +12,5 % ± 13,0 | -62,1 % ± 4,5 | n. s. |
-| `fio_randrw_4k_qd32` | IOPS | 80093.4892 | n. s. | -94,6 % ± 0,8 | n. s. |
-| `fio_randwrite_4k_qd1` | IOPS | 9680.774 | +16,7 % ± 15,4 | -78,4 % ± 2,9 | n. s. |
-| `fio_seqread_1m_qd16` | MiB/s | 1985.5041 | n. s. | -87,4 % ± 2,3 | n. s. |
-| `fio_seqwrite_1m_qd16` | MiB/s | 2093.9694 | -18,7 % ± 10,8 | -82,0 % ± 2,6 | -20,5 % ± 10,4 |
-
-## rede_config (referência: `ryzen_bridge`)
-
-| Teste | Unidade | ryzen_bridge | ryzen_host | ryzen_anfitriao | ryzen_lan |
-|---|---|---:|---:|---:|---:|
-| `net_ping` | ms | 0.0724 | -35,1 % ± 2,1 | +928,6 % ± 27,3 | +1420,0 % ± 35,4 |
-| `net_tcp_down` | Mbit/s | 17473.8825 | +2,3 % ± 2,0 | -98,9 % ± 0,0 | -98,9 % ± 0,0 |
-| `net_tcp_up` | Mbit/s | 16865.6092 | +5,2 % ± 1,6 | -93,7 % ± 0,1 | -93,6 % ± 0,1 |
-| `net_tcp_up_p4` | Mbit/s | 31451.7622 | +6,1 % ± 1,8 | -95,7 % ± 0,1 | -95,7 % ± 0,1 |
-| `net_udp_100m` | Mbit/s | 99.9967 | +0,02 % ± 0,00 | -0,01 % ± 0,00 | n. s. |
-| `net_udp_1g` | Mbit/s | 496.3793 | +101,5 % ± 6,4 | +56,0 % ± 5,0 | +55,1 % ± 4,9 |
-| `net_udp_1m` | Mbit/s | 1.0494 | +2,4 % ± 0,0 | -0,01 % ± 0,00 | n. s. |

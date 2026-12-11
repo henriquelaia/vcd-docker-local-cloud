@@ -13,7 +13,7 @@ Convenções: a imagem publicada é `henriquelaia/vcd-bench:1.0` (Docker Hub, p�
 2. [Imagem `vcd-bench`](#2-imagem-vcd-bench)
 3. [Portátil i5-9300H: Docker Desktop](#3-portátil-i5-9300h-docker-desktop)
 4. [Portátil i5-9300H: Docker CE em Ubuntu nativo (*live* USB)](#4-portátil-i5-9300h-docker-ce-em-ubuntu-nativo-live-usb)
-5. [Configurações Docker (qualquer PC)](#5-configurações-docker-qualquer-pc)
+5. [Portátil i5-9300H: configurações Docker](#5-portátil-i5-9300h-configurações-docker)
 6. [Cloud: Azure Container Instances](#6-cloud-azure-container-instances)
 7. [Cloud: VM Azure com Docker Engine](#7-cloud-vm-azure-com-docker-engine)
 8. [Custos](#8-custos)
@@ -148,7 +148,7 @@ Noutra janela:
 ```
 É o mesmo percurso das VMs no 1.º projeto (convidado → anfitrião Windows).
 
-> **Nota (corrida de 25/11/2026):** neste percurso o Docker Desktop deu 129–423 Mbit/s em TCP, contra 2–6 Gbit/s das VMs. O `host.docker.internal` resolve para `192.168.65.254`, o que indica que o tráfego passa pelo *proxy* de rede do Docker Desktop e não por uma interface virtual direta. A hipótese é confirmada (ou não) pela §5.2: se `ryzen_anfitriao` também for baixo e `ryzen_bridge`/`ryzen_host` forem muito mais altos, a perda vem desse *proxy* e não do container.
+> **Nota (corrida de 25/11/2026):** neste percurso o Docker Desktop deu 129–423 Mbit/s em TCP, contra 2–6 Gbit/s das VMs. O `host.docker.internal` resolve para `192.168.65.254`, o que indica que o tráfego passa pelo *proxy* de rede do Docker Desktop e não por uma interface virtual direta. A hipótese é confirmada (ou não) pela §5.2: se `cfg_anfitriao` também for baixo e `cfg_bridge`/`cfg_host` forem muito mais altos, a perda vem desse *proxy* e não do container.
 
 ### 3.4 Repetições de controlo (depois da revisão de 9/12/2026)
 
@@ -177,7 +177,7 @@ O `-Memoria 3g` deixa 1 GB para o kernel e o Docker dentro da VM de 4 GB (as VMs
 
 Mede o custo do container face ao nativo **no mesmo hardware e à mesma frequência** (turbo desligado, 2,4 GHz) que a referência `nativo_semturbo` do 1.º projeto.
 
-> **Desde 9/12/2026 o script mede também a rede** (nativo em *loopback*, *bridge* entre containers e `--network host`), que é onde um container tem custo real; em CPU e memória o custo é nulo por construção. No portátil, a CPU e a memória já estão medidas: para fazer só a rede (~50 min) usar `sudo SEM_BENCH=1 bash scripts/linux/docker_nativo.sh live`. Com um disco real disponível (partição ext4 de uma pen ou disco externo montado em `/mnt/x`), acrescentar `DISCO=/mnt/x` para medir também o disco nativo, em *bind mount* e na camada do container.
+> **Desde 9/12/2026 o script mede também a rede** (nativo em *loopback*, *bridge* entre containers e `--network host`), que é onde um container tem custo real; em CPU e memória o custo é nulo por construção. A CPU e a memória já estão medidas (1/12): **falta a rede**, que é a única medição do trabalho que isola a rede de containers do Docker Desktop. Para fazer só a rede (~50 min), no passo 5 usar `sudo SEM_BENCH=1 bash scripts/linux/docker_nativo.sh live henriquelaia/vcd-bench:1.0`; as etiquetas ficam `nativo_live`, `docker_live_bridge` e `docker_live_host`. Com um disco real disponível (partição ext4 de uma pen ou disco externo montado em `/mnt/x`), acrescentar `DISCO=/mnt/x` para medir também o disco nativo, em *bind mount* e na camada do container (+1 h). No passo 6, juntar ao `git add` as pastas `resultados/brutos/resultados_rede_*live*` e `resultados_rede_udp_*live*`.
 
 1. Arrancar o portátil pela pen com o Ubuntu 26.04.1 Desktop → **Experimentar o Ubuntu**; ligar à Internet e à corrente.
 2. *Definições → Energia → Modo de energia: Desempenho*.
@@ -220,76 +220,87 @@ Mede o custo do container face ao nativo **no mesmo hardware e à mesma frequên
 
 ---
 
-## 5. Configurações Docker (qualquer PC)
+## 5. Portátil i5-9300H: configurações Docker
 
-Comparações **dentro da mesma máquina** (neste trabalho, o Ryzen 7 3800X), com o prefixo `ryzen_`.
+Comparação das configurações Docker entre si (requisito R7), **no portátil do 1.º projeto**, com o prefixo `cfg_`. Até 11/12/2026 estas corridas estavam previstas para outro PC; por indicação do docente passaram para a máquina das restantes medições locais.
 
-### 5.0 Preparar o anfitrião
-As mesmas condições da §3.1 (hipervisor ligado, plano "Elevado desempenho", exclusão do Defender, aplicações fechadas, 10 minutos de espera, atualizações do Docker Desktop desligadas), e registar a máquina:
-```powershell
-.\scripts\windows\info_host.ps1               # regista a configuração do Ryzen em resultados\configuracao\
-```
+### 5.0 Ordem da sessão e preparação
+
+Ordem recomendada do que falta fazer no portátil (≈ 6–7 h no total; a *live* USB pode ficar para outro dia):
+
+| # | O quê | Secção | Duração |
+|---|---|---|---|
+| 1 | atualizar o Docker Desktop e o WSL (`wsl --update`), reiniciar, desligar as atualizações automáticas e confirmar o *digest* da imagem | §1.1 e §2 | 20 min |
+| 2 | preparar o anfitrião e correr o `info_host.ps1` **como Administrador** | §3.1 | 15 min |
+| 3 | disco: `cfg_volume`, `cfg_camada`, `cfg_bind`, `cfg_volume2` | §5.1 | ≈ 1 h 45 |
+| 4 | rede: `cfg_bridge`, `cfg_host`, `cfg_anfitriao`, `cfg_lan` (TCP e UDP) | §5.2 | ≈ 1 h 15 |
+| 5 | guardar os resultados no Git | §5.3 | 5 min |
+| 6 | controlos `anfitriao_dez` e `docker_desktop_2cpu` | §3.4 | ≈ 1 h 30 |
+| 7 | rede (e disco, se houver um disco real) na *live* USB | §4 | ≈ 50 min (+1 h) |
+
+Antes de começar:
+- **Não pode existir `%USERPROFILE%\.wslconfig`** durante os passos 3 e 4 (a VM do WSL2 fica com os recursos predefinidos, como a 25/11). O `.wslconfig` só é criado no passo 6, e por isso os controlos ficam para o fim.
+- *Settings → Resources → Network → Enable host networking* ligado (necessário para o `cfg_host`); *Apply & restart*.
+- As mesmas condições da §3.1: hipervisor ligado, plano "Elevado desempenho", ligado à corrente, exclusão do Defender, aplicações fechadas, OneDrive e Windows Update em pausa, 10 minutos de espera após o arranque.
+- Teste rápido da §2 (≈ 3 min) para confirmar que tudo funciona, e apagar a pasta `resultados_teste_*`.
 
 ### 5.1 Disco: onde ficam os dados do container
+Seguidas, pela ordem indicada, sem usar o portátil entretanto (cerca de 25 a 30 min cada):
 ```powershell
-.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_volume -Disco volume -Env "ONLY_FIO=1"   # volume Docker (ext4 no WSL2)
-.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_camada -Disco camada -Env "ONLY_FIO=1"   # camada gravável (overlay2)
-.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_bind   -Disco bind   -Env "ONLY_FIO=1"   # pasta do Windows (NTFS via WSL2)
-.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_volume2 -Disco volume -Env "ONLY_FIO=1"  # controlo: o volume outra vez, no fim
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta cfg_volume  -Disco volume -Env "ONLY_FIO=1"   # volume Docker (ext4 no WSL2)
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta cfg_camada  -Disco camada -Env "ONLY_FIO=1"   # camada gravável do container
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta cfg_bind    -Disco bind   -Env "ONLY_FIO=1"   # pasta do Windows (NTFS via WSL2)
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta cfg_volume2 -Disco volume -Env "ONLY_FIO=1"   # controlo: o volume outra vez, no fim
 ```
-O `ryzen_volume2` diz quanto varia a mesma configuração entre o início e o fim da sessão: a 10/12 variou até 20 % em dois testes, e é esse o limiar abaixo do qual uma diferença entre configurações não conta.
-No Ryzen (10/12, Docker Desktop 4.102.0) o `bind` aparece dentro do container como `9p` e aceita O_DIRECT, por isso o passo seguinte não foi preciso. Se o fio falhar no `bind` por falta de suporte a O_DIRECT, o `bind` só pode ser medido com a cache de páginas (`FIO_DIRECT=0`). Nesse caso mede-se **também o volume com a cache**, para comparar igual com igual (um teste com O_DIRECT e outro sem não são comparáveis):
+O `cfg_volume2` diz quanto varia a mesma configuração entre o início e o fim da sessão: é esse o limiar abaixo do qual uma diferença entre configurações não conta.
+
+No `bind`, a pasta do Windows (`fio_bind\`, na raiz do repositório) aparece dentro do container como `9p`. Se o fio falhar no `bind` por falta de suporte a O_DIRECT, o `bind` só pode ser medido com a cache de páginas (`FIO_DIRECT=0`). Nesse caso mede-se **também o volume com a cache**, para comparar igual com igual (um teste com O_DIRECT e outro sem não são comparáveis):
 ```powershell
-.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_bind_cache   -Disco bind   -Env "ONLY_FIO=1","FIO_DIRECT=0"
-.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta ryzen_volume_cache -Disco volume -Env "ONLY_FIO=1","FIO_DIRECT=0"
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta cfg_bind_cache   -Disco bind   -Env "ONLY_FIO=1","FIO_DIRECT=0"
+.\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta cfg_volume_cache -Disco volume -Env "ONLY_FIO=1","FIO_DIRECT=0"
 ```
-A `camada` depende do *storage driver* (`overlay2` ou, com o *image store* do containerd, `overlayfs`): fica registado em `resultados\configuracao\docker_bench_ryzen_camada_*.txt` e tem de ser dito no relatório.
+A `camada` depende do *storage driver* (`overlay2` ou, com o *image store* do containerd, `overlayfs`): fica registado em `resultados\configuracao\docker_bench_cfg_camada_*.txt` e tem de ser dito no relatório.
 
 ### 5.2 Rede: percurso dos pacotes
+Pela ordem b), c), a), d), com cerca de 60 s de pausa entre corridas (≈ 8 min cada):
 ```powershell
-# a) container -> anfitrião Windows (servidor_rede.ps1 a correr)
-.\scripts\windows\correr_docker_local.ps1 -Teste rede -Etiqueta ryzen_anfitriao -Servidor host.docker.internal
-
 # b) container -> container, bridge definida pelo utilizador
 .\scripts\windows\correr_docker_local.ps1 -Teste servidor -Rede vcd-net
-.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta ryzen_bridge -Rede vcd-net -Servidor vcd-srv
-.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta ryzen_bridge -Rede vcd-net -Servidor vcd-srv
+.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta cfg_bridge -Rede vcd-net -Servidor vcd-srv
+.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta cfg_bridge -Rede vcd-net -Servidor vcd-srv
 
 # c) container -> container, rede do anfitrião (sem NAT nem veth)
 .\scripts\windows\correr_docker_local.ps1 -Teste servidor -Rede host
-.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta ryzen_host -Rede host -Servidor 127.0.0.1
-.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta ryzen_host -Rede host -Servidor 127.0.0.1
+.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta cfg_host -Rede host -Servidor 127.0.0.1
+.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta cfg_host -Rede host -Servidor 127.0.0.1
 .\scripts\windows\correr_docker_local.ps1 -Teste parar_servidor
+
+# a) container -> anfitrião Windows, pelo nome
+#    antes, noutra janela de PowerShell como Administrador (fica aberta):
+#    .\scripts\windows\servidor_rede.ps1 -Iperf "C:\iperf3\iperf3.exe"
+.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta cfg_anfitriao -Servidor host.docker.internal
+.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta cfg_anfitriao -Servidor host.docker.internal
 
 # d) container -> anfitrião Windows pelo IP da rede local (sem o nome host.docker.internal)
 #    o IP é um dos que o servidor_rede.ps1 mostra (Ethernet ou Wi-Fi), por exemplo 192.168.1.20
-.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta ryzen_lan -Servidor <IP do Windows>
-.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta ryzen_lan -Servidor <IP do Windows>
-# e o UDP que faltava em a)
-.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta ryzen_anfitriao -Servidor host.docker.internal
+.\scripts\windows\correr_docker_local.ps1 -Teste rede     -Etiqueta cfg_lan -Servidor <IP do Windows>
+.\scripts\windows\correr_docker_local.ps1 -Teste rede_udp -Etiqueta cfg_lan -Servidor <IP do Windows>
 ```
 Notas:
-- No Docker Desktop, `--network host` é a rede **da VM do WSL2**, não a do Windows, e só funciona com *Settings → Resources → Network → Enable host networking* ligado. Em c) os dois containers falam por `127.0.0.1` dentro dessa VM.
-- O que se quer saber com a), b), c) e d): se o débito baixo do portátil (129–423 Mbit/s para `host.docker.internal`) vem do percurso até ao Windows (a) e d) baixos, b) e c) altos) ou do container (tudo baixo). Resultado de 11/12 no Ryzen (N = 10): b) e c) dão 17–18 Gbit/s, a) e d) dão 1,07 Gbit/s no envio e 0,19 Gbit/s na receção. Vem do percurso.
-- Em a) e d) o servidor no Windows foi o `iperf3` 3.22 (a versão do 1.º projeto), com regras de entrada na firewall para o `iperf3` (TCP e UDP, porta 5201) e para o ICMP. Sem a regra do ICMP o `ping` pelo IP da rede local não responde.
-- As corridas foram feitas pela ordem b), c), a), d), com 60 s de pausa entre elas.
+- No Docker Desktop, `--network host` é a rede **da VM do WSL2**, não a do Windows, e só funciona com *Enable host networking* ligado (§5.0). Em c) os dois containers falam por `127.0.0.1` dentro dessa VM. Se o `cfg_host` falhar logo na primeira ligação, é essa opção que está desligada.
+- O que se quer saber com a), b), c) e d): se o débito baixo de 25/11 (129–423 Mbit/s para `host.docker.internal`) vem do percurso até ao Windows (a) e d) baixos, b) e c) altos) ou do container (tudo baixo).
+- Em a) e d) o servidor no Windows é o `iperf3` do 1.º projeto. O `servidor_rede.ps1` cria as regras de entrada na firewall para o `iperf3` (TCP e UDP, porta 5201) e para o ICMP; sem a regra do ICMP o `ping` pelo IP da rede local não responde.
+- O `cfg_anfitriao` repete o percurso do `docker_desktop` de 25/11 com a versão atual do Docker Desktop: a diferença entre os dois mostra o efeito da atualização.
 
-### 5.3 Custo do container face ao nativo no Ryzen (Linux, sem Windows nem WSL2)
-É a medição que isola o container: Ubuntu 26.04.1 em *live* USB, como na Secção 4 (incluindo o passo do `tmpfs`), com outro sufixo. Dá CPU, memória e rede (nativo, *bridge*, *host*) em ≈ 1 h 40:
-```bash
-sudo bash scripts/linux/docker_nativo.sh ryzen henriquelaia/vcd-bench:1.0
-# com um disco real montado (partição ext4 livre), mede também o disco (+1 h):
-sudo DISCO=/mnt/x bash scripts/linux/docker_nativo.sh ryzen henriquelaia/vcd-bench:1.0
-```
-Em AMD, o script desliga o turbo com `/sys/devices/system/cpu/cpufreq/boost`. As etiquetas ficam `nativo_ryzen`, `docker_ryzen`, `docker_ryzen_bridge`, `docker_ryzen_host` (e `docker_ryzen_camada` se os dados do Docker estiverem num disco real).
-
-### 5.4 Guardar os resultados no fim de cada sessão
-O Ryzen é um *desktop* que não estará disponível depois: tudo o que for preciso para a análise e o relatório tem de ficar no Git.
+### 5.3 Guardar os resultados no fim de cada sessão
+Tudo o que for preciso para a análise e o relatório tem de ficar no Git logo que a sessão acaba:
 ```powershell
-git add resultados/brutos/resultados_ryzen_* resultados/brutos/resultados_rede_ryzen_* resultados/brutos/resultados_rede_udp_ryzen_* resultados/configuracao/
-git commit -m "Resultados ryzen_* (disco e rede)"
+git pull
+git add resultados/brutos/resultados_cfg_* resultados/brutos/resultados_rede_cfg_* resultados/brutos/resultados_rede_udp_cfg_* resultados/configuracao/
+git commit -m "Resultados cfg_* (disco e rede) no portátil"
 git push
 ```
+Os `.tar.gz` que os scripts criam ao lado das pastas não vão para o repositório (estão no `.gitignore`).
 
 ---
 
@@ -374,7 +385,7 @@ A=scripts/analise/parse_resultados.py
 # containers vs. VMs no portátil, face ao nativo do 1.º projeto (CPU e memória)
 python3 $A -o resultados/csv/cpu_mem_portatil  $P1/resultados_nativo_semturbo_* $B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*
 # Docker CE vs. nativo, na mesma sessão do live USB
-python3 $A -o resultados/csv/cpu_mem_live      $B/resultados_nativo_live_* $B/resultados_docker_live_*
+python3 $A -o resultados/csv/cpu_mem_live      $B/resultados_nativo_live_20261201_* $B/resultados_docker_live_20261201_*
 # disco, face ao Windows anfitrião
 python3 $A -o resultados/csv/disco_portatil    $P1/resultados_anfitriao_* $B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*
 # rede, face ao loopback do anfitrião
@@ -385,12 +396,13 @@ python3 $A -o resultados/csv/rede_portatil     $P1/resultados_rede_anfitriao_* $
 python3 $A -r hyperv -o resultados/csv/bench_portatil_virt   $B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*    # CPU, memória e disco
 python3 $A -r hyperv -o resultados/csv/rede_portatil_virt    $B/resultados_rede_docker_desktop_* $B/resultados_rede_udp_docker_desktop_* \
                                                $P1/resultados_rede_hyperv_* $P1/resultados_rede_vmware_* $P1/resultados_rede_udp_hyperv_* $P1/resultados_rede_udp_vmware_*
-# configurações Docker (Ryzen)
-python3 $A -o resultados/csv/disco_config      $B/resultados_ryzen_volume_2* $B/resultados_ryzen_camada_* $B/resultados_ryzen_bind_2* $B/resultados_ryzen_volume2_*
-python3 $A -o resultados/csv/rede_config       $B/resultados_rede_ryzen_bridge_* $B/resultados_rede_ryzen_host_* $B/resultados_rede_ryzen_anfitriao_* $B/resultados_rede_ryzen_lan_* $B/resultados_rede_udp_ryzen_*
-# container face ao nativo em Linux (Ryzen e, se for repetido, portátil): CPU, memória, rede e disco
-python3 $A -o resultados/csv/nativo_ryzen      $B/resultados_nativo_ryzen_* $B/resultados_docker_ryzen_* \
-                                               $B/resultados_rede_nativo_ryzen_* $B/resultados_rede_docker_ryzen_* $B/resultados_rede_udp_nativo_ryzen_* $B/resultados_rede_udp_docker_ryzen_*
+# configurações Docker no portátil
+python3 $A -o resultados/csv/disco_config      $B/resultados_cfg_volume_2* $B/resultados_cfg_camada_* $B/resultados_cfg_bind_2* $B/resultados_cfg_volume2_*
+python3 $A -o resultados/csv/rede_config       $B/resultados_rede_cfg_bridge_* $B/resultados_rede_cfg_host_* $B/resultados_rede_cfg_anfitriao_* $B/resultados_rede_cfg_lan_* $B/resultados_rede_udp_cfg_*
+# rede de containers face ao nativo em Linux (live USB do portátil)
+python3 $A -o resultados/csv/rede_live         $B/resultados_rede_nativo_live_* $B/resultados_rede_docker_live_* $B/resultados_rede_udp_nativo_live_* $B/resultados_rede_udp_docker_live_*
+# disco face ao nativo em Linux, só se a live USB foi corrida com DISCO= (pastas dessa sessão: <data> = AAAAMMDD)
+python3 $A -o resultados/csv/disco_live        $B/resultados_nativo_live_<data>_* $B/resultados_docker_live_<data>_* $B/resultados_docker_live_camada_*
 # cloud, face à VM nativa
 python3 $A -o resultados/csv/cloud             $B/resultados_vm_nativo_* $B/resultados_vm_nativo2_* $B/resultados_vm_docker_* $B/resultados_aci_* \
                                                $B/resultados_rede_vm_nativo_* $B/resultados_rede_vm_docker_* $B/resultados_rede_aci_* \
@@ -407,9 +419,9 @@ Para o relatório, o `tabela_overhead.py` junta os `comparacao.csv` de várias a
 ```bash
 python3 scripts/analise/tabela_overhead.py -o resultados/csv/overhead \
     resultados/csv/cpu_mem_portatil resultados/csv/cpu_mem_live resultados/csv/disco_portatil \
-    resultados/csv/bench_portatil_virt resultados/csv/rede_portatil_virt resultados/csv/disco_config resultados/csv/rede_config
+    resultados/csv/bench_portatil_virt resultados/csv/rede_portatil_virt
 ```
-Gera `overhead.csv` e `overhead.md`. Acrescentar `nativo_ryzen` e `cloud` à lista quando existirem.
+Gera `overhead.csv` e `overhead.md`. Acrescentar `disco_config`, `rede_config`, `rede_live` e `cloud` à lista quando existirem.
 
 ### 9.1 Regras para ler e escrever os resultados
 
@@ -418,8 +430,8 @@ Gera `overhead.csv` e `overhead.md`. Acrescentar `nativo_ryzen` e `cloud` à lis
 3. **A rede não se compara em % com o *loopback*.** O *loopback* do anfitrião (17–45 Gbit/s) só copia memória; "−99%" não é um *overhead*. Mostram-se os valores absolutos e comparam-se os ambientes entre si (`rede_portatil_virt`).
 4. **Disco acima do nativo é cache, não desempenho.** O `O_DIRECT` no convidado não atravessa o disco virtual: o anfitrião pode responder da sua cache (Hyper-V +38% em `randrw` Q32, Docker Desktop +34% em leitura sequencial face ao anfitrião). Apresentar como artefacto do disco virtual.
 5. **`mem_1k_seq_w` e as latências máximas não entram nas conclusões.** O primeiro tem CV até 19% no nativo e põe as VMs "à frente" do hardware; as segundas dependem de um único evento por corrida.
-6. **Docker Desktop não é "um container": é um container dentro de uma VM (WSL2 sobre Hyper-V).** As diferenças face à VM Hyper-V do 1.º projeto vêm também do kernel (WSL2 6.18 da Microsoft, Ubuntu 7.0 nas VMs), das páginas grandes (registadas no `ambiente.txt` desde 9/12) e dos recursos da VM do WSL2. O custo do container propriamente dito é o do `docker_live`/`docker_ryzen` face ao nativo.
-7. **Uma diferença só conta se for maior do que a do controlo.** Onde há uma repetição de controlo (`ryzen_volume2`, `vm_nativo2`, `anfitriao_dez`), a variação entre a referência e o controlo é o ruído da sessão. No Ryzen foi até 20 %: a camada de escrita (−19 % a +17 % face ao volume, com p < 0,05 em quatro testes) fica dentro dele e escreve-se "sem diferença mensurável".
+6. **Docker Desktop não é "um container": é um container dentro de uma VM (WSL2 sobre Hyper-V).** As diferenças face à VM Hyper-V do 1.º projeto vêm também do kernel (WSL2 6.18 da Microsoft, Ubuntu 7.0 nas VMs), das páginas grandes (registadas no `ambiente.txt` desde 9/12) e dos recursos da VM do WSL2. O custo do container propriamente dito é o do `docker_live*` face ao `nativo_live`.
+7. **Uma diferença só conta se for maior do que a do controlo.** Onde há uma repetição de controlo (`cfg_volume2`, `vm_nativo2`, `anfitriao_dez`), a variação entre a referência e o controlo é o ruído da sessão. Uma diferença com p < 0,05 que fique dentro dessa variação escreve-se "sem diferença mensurável".
 8. **Nunca misturar máquinas em valor absoluto**, e na cloud só comparar dentro do mesmo recurso (Secção 7).
 
 ---

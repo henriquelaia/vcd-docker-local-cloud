@@ -17,8 +17,8 @@
 # Tudo corre preso aos MESMOS 2 núcleos físicos diferentes.
 #
 #   uso (na pasta do repositório):
-#     sudo bash scripts/linux/docker_nativo.sh live  henriquelaia/vcd-bench:1.0   # portátil i5-9300H
-#     sudo bash scripts/linux/docker_nativo.sh ryzen henriquelaia/vcd-bench:1.0   # outro PC
+#     sudo bash scripts/linux/docker_nativo.sh live henriquelaia/vcd-bench:1.0               # portátil i5-9300H
+#     sudo SEM_BENCH=1 bash scripts/linux/docker_nativo.sh live henriquelaia/vcd-bench:1.0   # só a rede
 #
 #   antes (ver COMANDOS.md, Secção 4):
 #     - modo de energia "Desempenho"; ligado à corrente
@@ -33,7 +33,7 @@
 # =============================================================================
 set -euo pipefail
 
-SUF=${1:?"uso: sudo bash docker_nativo.sh <sufixo: live|ryzen> [imagem]"}
+SUF=${1:?"uso: sudo bash docker_nativo.sh <sufixo, por exemplo live> [imagem]"}
 IMAGEM=${2:-henriquelaia/vcd-bench:1.0}   # imagem publicada; se não for possível descarregá-la, é construída do docker/Dockerfile
 [ "$(id -u)" -eq 0 ] || { echo "!! correr com sudo"; exit 1; }
 
