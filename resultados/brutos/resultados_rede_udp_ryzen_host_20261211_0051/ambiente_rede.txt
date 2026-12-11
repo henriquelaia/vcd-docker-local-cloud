@@ -1,0 +1,25 @@
+== etiqueta: ryzen_host   servidor: 127.0.0.1   N=10   T=10s   data: 2026-12-11T00:51:05+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+services1@if2    UP             192.168.65.6/32 fdc4:f303:9324::6/128 fe80::50e1:d4ff:fef1:14a/64 
+eth0             UNKNOWN        192.168.65.3/24 fdc4:f303:9324::3/64 fe80::98aa:cbff:fe76:f504/64 
+br-188d300902e4  DOWN           172.26.0.1/16 fe80::b005:a7ff:fe1e:33d8/64 
+br-49c0246f5d03  DOWN           172.19.0.1/16 
+br-5a81462b61bc  DOWN           172.24.0.1/16 
+br-710aa40fcf01  DOWN           172.21.0.1/16 
+br-7a444eff9f04  DOWN           172.22.0.1/16 
+docker0          DOWN           172.17.0.1/16 fe80::5ced:afff:feca:bd59/64 
+br-19250ce962fd  DOWN           172.18.0.1/16 
+br-9178235ba4dd  DOWN           172.20.0.1/16 
+br-b5bb21e42a1a  DOWN           172.23.0.1/16 
+br-c9dc6eb5a62c  DOWN           172.25.0.1/16 
+br-fb401b9064a6  DOWN           172.27.0.1/16 fe80::38be:bcff:fef0:d88/64 
+== driver (eth0)
+sem driver físico (veth/virtual)
+== MTU
+1500
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1796950265
+fim_epoch: 1796950631
+duracao_s: 366

@@ -1,0 +1,13 @@
+== etiqueta: ryzen_lan   servidor: 192.168.0.121   N=10   T=10s   data: 2026-12-11T01:24:51+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if65        UP             172.17.0.2/16 
+== driver (eth0)
+sem driver físico (veth/virtual)
+== MTU
+1500
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1796952291
+fim_epoch: 1796952657
+duracao_s: 366
