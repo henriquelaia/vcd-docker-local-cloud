@@ -1,0 +1,120 @@
+analise,teste,metrica,unidade,referencia,media_ref,alvo,media_alvo,delta_pct,ic95_delta_pct,p_welch,significativo,texto
+cpu_mem_portatil,cpu_t1,eventos_s,eventos/s,nativo_semturbo,300.996,docker_desktop,285.401,-5.18,1.93,0.000181,sim,"-5,2 % ± 1,9"
+cpu_mem_portatil,cpu_t2,eventos_s,eventos/s,nativo_semturbo,602.104,docker_desktop,533.31,-11.43,3.68,6.09e-05,sim,"-11,4 % ± 3,7"
+cpu_mem_portatil,mem_1k_seq_w,mib_s,MiB/s,nativo_semturbo,3632.99,docker_desktop,4140.223,13.96,4.3,2.04e-06,sim,"+14,0 % ± 4,3"
+cpu_mem_portatil,mem_1m_seq_r,mib_s,MiB/s,nativo_semturbo,33198.605,docker_desktop,28495.297,-14.17,2.77,1.03e-06,sim,"-14,2 % ± 2,8"
+cpu_mem_portatil,mem_1m_seq_w,mib_s,MiB/s,nativo_semturbo,27881.644,docker_desktop,19552.369,-29.87,6.16,1.64e-06,sim,"-29,9 % ± 6,2"
+cpu_mem_portatil,mem_256m_rnd_r,mib_s,MiB/s,nativo_semturbo,830.729,docker_desktop,375.887,-54.75,1.87,2.11e-16,sim,"-54,8 % ± 1,9"
+cpu_mem_portatil,cpu_t1,eventos_s,eventos/s,nativo_semturbo,300.996,hyperv,295.212,-1.92,0.68,0.00012,sim,"-1,9 % ± 0,7"
+cpu_mem_portatil,cpu_t2,eventos_s,eventos/s,nativo_semturbo,602.104,hyperv,552.772,-8.19,1.13,4.69e-08,sim,"-8,2 % ± 1,1"
+cpu_mem_portatil,mem_1k_seq_w,mib_s,MiB/s,nativo_semturbo,3632.99,hyperv,4225.663,16.31,6.28,2.75e-05,sim,"+16,3 % ± 6,3"
+cpu_mem_portatil,mem_1m_seq_r,mib_s,MiB/s,nativo_semturbo,33198.605,hyperv,29139.954,-12.23,1.85,1.16e-07,sim,"-12,2 % ± 1,9"
+cpu_mem_portatil,mem_1m_seq_w,mib_s,MiB/s,nativo_semturbo,27881.644,hyperv,22499.154,-19.3,3.03,1.5e-07,sim,"-19,3 % ± 3,0"
+cpu_mem_portatil,mem_256m_rnd_r,mib_s,MiB/s,nativo_semturbo,830.729,hyperv,607.877,-26.83,2.87,9.63e-10,sim,"-26,8 % ± 2,9"
+cpu_mem_portatil,cpu_t1,eventos_s,eventos/s,nativo_semturbo,300.996,vmware,287.865,-4.36,4.36,0.0497,sim,"-4,4 % ± 4,4"
+cpu_mem_portatil,cpu_t2,eventos_s,eventos/s,nativo_semturbo,602.104,vmware,536.497,-10.9,2.65,6.44e-06,sim,"-10,9 % ± 2,6"
+cpu_mem_portatil,mem_1k_seq_w,mib_s,MiB/s,nativo_semturbo,3632.99,vmware,4345.613,19.62,4.98,3.42e-08,sim,"+19,6 % ± 5,0"
+cpu_mem_portatil,mem_1m_seq_r,mib_s,MiB/s,nativo_semturbo,33198.605,vmware,28839.975,-13.13,4.57,0.000112,sim,"-13,1 % ± 4,6"
+cpu_mem_portatil,mem_1m_seq_w,mib_s,MiB/s,nativo_semturbo,27881.644,vmware,22193.857,-20.4,7.27,0.000133,sim,"-20,4 % ± 7,3"
+cpu_mem_portatil,mem_256m_rnd_r,mib_s,MiB/s,nativo_semturbo,830.729,vmware,441.267,-46.88,3.18,1.52e-11,sim,"-46,9 % ± 3,2"
+cpu_mem_live,cpu_t1,eventos_s,eventos/s,nativo_live,300.75,docker_live,300.309,-0.15,0.42,0.447,nao,n. s.
+cpu_mem_live,cpu_t2,eventos_s,eventos/s,nativo_live,601.992,docker_live,602.348,0.06,0.02,4.62e-06,sim,"+0,06 % ± 0,02"
+cpu_mem_live,mem_1k_seq_w,mib_s,MiB/s,nativo_live,3214.477,docker_live,3603.787,12.11,15.7,0.0885,nao,n. s.
+cpu_mem_live,mem_1m_seq_r,mib_s,MiB/s,nativo_live,33189.721,docker_live,33220.214,0.09,0.05,0.000777,sim,"+0,09 % ± 0,05"
+cpu_mem_live,mem_1m_seq_w,mib_s,MiB/s,nativo_live,27848.82,docker_live,27812.014,-0.13,0.65,0.67,nao,n. s.
+cpu_mem_live,mem_256m_rnd_r,mib_s,MiB/s,nativo_live,830.686,docker_live,821.471,-1.11,1.51,0.139,nao,n. s.
+disco_portatil,fio_randread_4k_qd1,read_iops,IOPS,anfitriao,7758.3094,docker_desktop,3399.5067,-56.18,2.64,1.28e-17,sim,"-56,2 % ± 2,6"
+disco_portatil,fio_randrw_4k_qd1,total_iops,IOPS,anfitriao,10259.2361,docker_desktop,3802.1199,-62.94,2.52,1.15e-14,sim,"-62,9 % ± 2,5"
+disco_portatil,fio_randrw_4k_qd32,total_iops,IOPS,anfitriao,54493.9471,docker_desktop,27146.404,-50.18,3.01,1.72e-12,sim,"-50,2 % ± 3,0"
+disco_portatil,fio_randwrite_4k_qd1,write_iops,IOPS,anfitriao,15382.0679,docker_desktop,4008.0195,-73.94,3.15,1.51e-13,sim,"-73,9 % ± 3,1"
+disco_portatil,fio_seqread_1m_qd16,read_mib_s,MiB/s,anfitriao,1218.0439,docker_desktop,1629.0424,33.74,17.85,0.00206,sim,"+33,7 % ± 17,9"
+disco_portatil,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,anfitriao,1909.9992,docker_desktop,1134.7835,-40.59,8.16,9.65e-08,sim,"-40,6 % ± 8,2"
+disco_portatil,fio_randread_4k_qd1,read_iops,IOPS,anfitriao,7758.3094,hyperv,3986.0143,-48.62,2.08,1.82e-15,sim,"-48,6 % ± 2,1"
+disco_portatil,fio_randrw_4k_qd1,total_iops,IOPS,anfitriao,10259.2361,hyperv,4656.0896,-54.62,2.21,3.74e-12,sim,"-54,6 % ± 2,2"
+disco_portatil,fio_randrw_4k_qd32,total_iops,IOPS,anfitriao,54493.9471,hyperv,75398.8201,38.36,3.71,2.63e-10,sim,"+38,4 % ± 3,7"
+disco_portatil,fio_randwrite_4k_qd1,write_iops,IOPS,anfitriao,15382.0679,hyperv,5393.1338,-64.94,1.32,1.33e-21,sim,"-64,9 % ± 1,3"
+disco_portatil,fio_seqread_1m_qd16,read_mib_s,MiB/s,anfitriao,1218.0439,hyperv,1293.1908,6.17,1.83,1.72e-05,sim,"+6,2 % ± 1,8"
+disco_portatil,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,anfitriao,1909.9992,hyperv,1651.2934,-13.54,9.14,0.00808,sim,"-13,5 % ± 9,1"
+disco_portatil,fio_randread_4k_qd1,read_iops,IOPS,anfitriao,7758.3094,vmware,6668.1488,-14.05,9.36,0.00766,sim,"-14,1 % ± 9,4"
+disco_portatil,fio_randrw_4k_qd1,total_iops,IOPS,anfitriao,10259.2361,vmware,6182.9011,-39.73,6.78,1.2e-08,sim,"-39,7 % ± 6,8"
+disco_portatil,fio_randrw_4k_qd32,total_iops,IOPS,anfitriao,54493.9471,vmware,9161.2226,-83.19,1.43,4.11e-23,sim,"-83,2 % ± 1,4"
+disco_portatil,fio_randwrite_4k_qd1,write_iops,IOPS,anfitriao,15382.0679,vmware,6281.6679,-59.16,3.55,6.78e-12,sim,"-59,2 % ± 3,5"
+disco_portatil,fio_seqread_1m_qd16,read_mib_s,MiB/s,anfitriao,1218.0439,vmware,971.5559,-20.24,1.78,1.41e-10,sim,"-20,2 % ± 1,8"
+disco_portatil,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,anfitriao,1909.9992,vmware,797.713,-58.23,7.15,1.18e-10,sim,"-58,2 % ± 7,2"
+bench_portatil_virt,cpu_t1,eventos_s,eventos/s,hyperv,295.212,docker_desktop,285.401,-3.32,2.01,0.00397,sim,"-3,3 % ± 2,0"
+bench_portatil_virt,cpu_t2,eventos_s,eventos/s,hyperv,552.772,docker_desktop,533.31,-3.52,4.08,0.0845,nao,n. s.
+bench_portatil_virt,fio_randread_4k_qd1,read_iops,IOPS,hyperv,3986.0143,docker_desktop,3399.5067,-14.71,5.38,4.68e-05,sim,"-14,7 % ± 5,4"
+bench_portatil_virt,fio_randrw_4k_qd1,total_iops,IOPS,hyperv,4656.0896,docker_desktop,3802.1199,-18.34,5.24,3.28e-06,sim,"-18,3 % ± 5,2"
+bench_portatil_virt,fio_randrw_4k_qd32,total_iops,IOPS,hyperv,75398.8201,docker_desktop,27146.404,-64.0,2.22,2.94e-19,sim,"-64,0 % ± 2,2"
+bench_portatil_virt,fio_randwrite_4k_qd1,write_iops,IOPS,hyperv,5393.1338,docker_desktop,4008.0195,-25.68,9.2,7.24e-05,sim,"-25,7 % ± 9,2"
+bench_portatil_virt,fio_seqread_1m_qd16,read_mib_s,MiB/s,hyperv,1293.1908,docker_desktop,1629.0424,25.97,16.89,0.00675,sim,"+26,0 % ± 16,9"
+bench_portatil_virt,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,hyperv,1651.2934,docker_desktop,1134.7835,-31.28,10.87,7.11e-05,sim,"-31,3 % ± 10,9"
+bench_portatil_virt,mem_1k_seq_w,mib_s,MiB/s,hyperv,4225.663,docker_desktop,4140.223,-2.02,4.59,0.363,nao,n. s.
+bench_portatil_virt,mem_1m_seq_r,mib_s,MiB/s,hyperv,29139.954,docker_desktop,28495.297,-2.21,3.53,0.206,nao,n. s.
+bench_portatil_virt,mem_1m_seq_w,mib_s,MiB/s,hyperv,22499.154,docker_desktop,19552.369,-13.1,7.93,0.00401,sim,"-13,1 % ± 7,9"
+bench_portatil_virt,mem_256m_rnd_r,mib_s,MiB/s,hyperv,607.877,docker_desktop,375.887,-38.16,3.34,5.27e-12,sim,"-38,2 % ± 3,3"
+bench_portatil_virt,cpu_t1,eventos_s,eventos/s,hyperv,295.212,vmware,287.865,-2.49,4.46,0.241,nao,n. s.
+bench_portatil_virt,cpu_t2,eventos_s,eventos/s,hyperv,552.772,vmware,536.497,-2.94,3.0,0.0548,nao,n. s.
+bench_portatil_virt,fio_randread_4k_qd1,read_iops,IOPS,hyperv,3986.0143,vmware,6668.1488,67.29,18.7,1.12e-05,sim,"+67,3 % ± 18,7"
+bench_portatil_virt,fio_randrw_4k_qd1,total_iops,IOPS,hyperv,4656.0896,vmware,6182.9011,32.79,15.3,0.000694,sim,"+32,8 % ± 15,3"
+bench_portatil_virt,fio_randrw_4k_qd32,total_iops,IOPS,hyperv,75398.8201,vmware,9161.2226,-87.85,1.09,2.41e-17,sim,"-87,8 % ± 1,1"
+bench_portatil_virt,fio_randwrite_4k_qd1,write_iops,IOPS,hyperv,5393.1338,vmware,6281.6679,16.48,10.82,0.00546,sim,"+16,5 % ± 10,8"
+bench_portatil_virt,fio_seqread_1m_qd16,read_mib_s,MiB/s,hyperv,1293.1908,vmware,971.5559,-24.87,1.95,5.2e-15,sim,"-24,9 % ± 1,9"
+bench_portatil_virt,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,hyperv,1651.2934,vmware,797.713,-51.69,9.1,6.75e-08,sim,"-51,7 % ± 9,1"
+bench_portatil_virt,mem_1k_seq_w,mib_s,MiB/s,hyperv,4225.663,vmware,4345.613,2.84,5.09,0.244,nao,n. s.
+bench_portatil_virt,mem_1m_seq_r,mib_s,MiB/s,hyperv,29139.954,vmware,28839.975,-1.03,5.41,0.686,nao,n. s.
+bench_portatil_virt,mem_1m_seq_w,mib_s,MiB/s,hyperv,22499.154,vmware,22193.857,-1.36,9.38,0.759,nao,n. s.
+bench_portatil_virt,mem_256m_rnd_r,mib_s,MiB/s,hyperv,607.877,vmware,441.267,-27.41,4.85,4.42e-09,sim,"-27,4 % ± 4,8"
+rede_portatil_virt,net_ping,rtt_media_ms,ms,hyperv,0.4628,docker_desktop,1.3177,184.72,13.7,1.83e-18,sim,"+184,7 % ± 13,7"
+rede_portatil_virt,net_tcp_down,mbit_s,Mbit/s,hyperv,6165.0856,docker_desktop,128.6428,-97.91,0.14,5.65e-11,sim,"-97,9 % ± 0,1"
+rede_portatil_virt,net_tcp_up,mbit_s,Mbit/s,hyperv,3546.1269,docker_desktop,422.9731,-88.07,0.68,1.26e-11,sim,"-88,1 % ± 0,7"
+rede_portatil_virt,net_tcp_up_p4,mbit_s,Mbit/s,hyperv,4583.5772,docker_desktop,392.319,-91.44,1.09,3.21e-08,sim,"-91,4 % ± 1,1"
+rede_portatil_virt,net_udp_100m,mbit_s,Mbit/s,hyperv,99.9928,docker_desktop,99.9684,-0.02,0.02,0.0137,sim,"-0,02 % ± 0,02"
+rede_portatil_virt,net_udp_1g,mbit_s,Mbit/s,hyperv,977.0769,docker_desktop,213.467,-78.15,0.69,7.51e-22,sim,"-78,2 % ± 0,7"
+rede_portatil_virt,net_udp_1m,mbit_s,Mbit/s,hyperv,1.0493,docker_desktop,1.0492,-0.01,0.0,0.000184,sim,"-0,01 % ± 0,00"
+rede_portatil_virt,net_ping,rtt_media_ms,ms,hyperv,0.4628,vmware,0.5074,9.64,19.21,0.287,nao,n. s.
+rede_portatil_virt,net_tcp_down,mbit_s,Mbit/s,hyperv,6165.0856,vmware,2100.1199,-65.94,2.28,1.22e-09,sim,"-65,9 % ± 2,3"
+rede_portatil_virt,net_tcp_up,mbit_s,Mbit/s,hyperv,3546.1269,vmware,2374.4822,-33.04,4.45,8.87e-10,sim,"-33,0 % ± 4,5"
+rede_portatil_virt,net_tcp_up_p4,mbit_s,Mbit/s,hyperv,4583.5772,vmware,2282.1039,-50.21,6.3,3.92e-06,sim,"-50,2 % ± 6,3"
+rede_portatil_virt,net_udp_100m,mbit_s,Mbit/s,hyperv,99.9928,vmware,99.9782,-0.01,0.01,0.00012,sim,"-0,01 % ± 0,01"
+rede_portatil_virt,net_udp_1g,mbit_s,Mbit/s,hyperv,977.0769,vmware,299.419,-69.36,0.76,1.27e-21,sim,"-69,4 % ± 0,8"
+rede_portatil_virt,net_udp_1m,mbit_s,Mbit/s,hyperv,1.0493,vmware,1.0493,0.0,0.0,0.22,nao,n. s.
+disco_config,fio_randread_4k_qd1,read_iops,IOPS,ryzen_volume,7115.559,ryzen_camada,7719.892,8.49,7.51,0.0215,sim,"+8,5 % ± 7,5"
+disco_config,fio_randrw_4k_qd1,total_iops,IOPS,ryzen_volume,7370.502,ryzen_camada,8292.4005,12.51,12.98,0.0369,sim,"+12,5 % ± 13,0"
+disco_config,fio_randrw_4k_qd32,total_iops,IOPS,ryzen_volume,80093.4892,ryzen_camada,80266.9925,0.22,16.54,0.978,nao,n. s.
+disco_config,fio_randwrite_4k_qd1,write_iops,IOPS,ryzen_volume,9680.774,ryzen_camada,11297.5268,16.7,15.45,0.019,sim,"+16,7 % ± 15,4"
+disco_config,fio_seqread_1m_qd16,read_mib_s,MiB/s,ryzen_volume,1985.5041,ryzen_camada,1898.5505,-4.38,18.01,0.619,nao,n. s.
+disco_config,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,ryzen_volume,2093.9694,ryzen_camada,1702.5513,-18.69,10.83,0.00853,sim,"-18,7 % ± 10,8"
+disco_config,fio_randread_4k_qd1,read_iops,IOPS,ryzen_volume,7115.559,ryzen_bind,4896.5469,-31.19,5.16,6.78e-07,sim,"-31,2 % ± 5,2"
+disco_config,fio_randrw_4k_qd1,total_iops,IOPS,ryzen_volume,7370.502,ryzen_bind,2793.7471,-62.1,4.5,5.79e-07,sim,"-62,1 % ± 4,5"
+disco_config,fio_randrw_4k_qd32,total_iops,IOPS,ryzen_volume,80093.4892,ryzen_bind,4290.1288,-94.64,0.84,2.29e-07,sim,"-94,6 % ± 0,8"
+disco_config,fio_randwrite_4k_qd1,write_iops,IOPS,ryzen_volume,9680.774,ryzen_bind,2087.8808,-78.43,2.9,2.81e-07,sim,"-78,4 % ± 2,9"
+disco_config,fio_seqread_1m_qd16,read_mib_s,MiB/s,ryzen_volume,1985.5041,ryzen_bind,250.095,-87.4,2.31,1.67e-06,sim,"-87,4 % ± 2,3"
+disco_config,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,ryzen_volume,2093.9694,ryzen_bind,377.9409,-81.95,2.56,1.07e-07,sim,"-82,0 % ± 2,6"
+disco_config,fio_randread_4k_qd1,read_iops,IOPS,ryzen_volume,7115.559,ryzen_volume2,8160.076,14.68,7.93,0.000709,sim,"+14,7 % ± 7,9"
+disco_config,fio_randrw_4k_qd1,total_iops,IOPS,ryzen_volume,7370.502,ryzen_volume2,7915.6323,7.4,13.25,0.227,nao,n. s.
+disco_config,fio_randrw_4k_qd32,total_iops,IOPS,ryzen_volume,80093.4892,ryzen_volume2,76496.7281,-4.49,24.25,0.705,nao,n. s.
+disco_config,fio_randwrite_4k_qd1,write_iops,IOPS,ryzen_volume,9680.774,ryzen_volume2,10919.2254,12.79,20.82,0.191,nao,n. s.
+disco_config,fio_seqread_1m_qd16,read_mib_s,MiB/s,ryzen_volume,1985.5041,ryzen_volume2,1939.1218,-2.34,25.41,0.85,nao,n. s.
+disco_config,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,ryzen_volume,2093.9694,ryzen_volume2,1665.1281,-20.48,10.43,0.00484,sim,"-20,5 % ± 10,4"
+rede_config,net_ping,rtt_media_ms,ms,ryzen_bridge,0.0724,ryzen_host,0.047,-35.08,2.08,1.54e-15,sim,"-35,1 % ± 2,1"
+rede_config,net_tcp_down,mbit_s,Mbit/s,ryzen_bridge,17473.8825,ryzen_host,17876.364,2.3,2.05,0.0282,sim,"+2,3 % ± 2,0"
+rede_config,net_tcp_up,mbit_s,Mbit/s,ryzen_bridge,16865.6092,ryzen_host,17742.7507,5.2,1.65,4.73e-06,sim,"+5,2 % ± 1,6"
+rede_config,net_tcp_up_p4,mbit_s,Mbit/s,ryzen_bridge,31451.7622,ryzen_host,33369.8571,6.1,1.75,6.38e-07,sim,"+6,1 % ± 1,8"
+rede_config,net_ping,rtt_media_ms,ms,ryzen_bridge,0.0724,ryzen_anfitriao,0.7447,928.59,27.31,6.62e-17,sim,"+928,6 % ± 27,3"
+rede_config,net_tcp_down,mbit_s,Mbit/s,ryzen_bridge,17473.8825,ryzen_anfitriao,194.7495,-98.89,0.03,1.05e-15,sim,"-98,9 % ± 0,0"
+rede_config,net_tcp_up,mbit_s,Mbit/s,ryzen_bridge,16865.6092,ryzen_anfitriao,1071.2067,-93.65,0.11,1.4e-16,sim,"-93,7 % ± 0,1"
+rede_config,net_tcp_up_p4,mbit_s,Mbit/s,ryzen_bridge,31451.7622,ryzen_anfitriao,1345.4494,-95.72,0.06,1.04e-16,sim,"-95,7 % ± 0,1"
+rede_config,net_ping,rtt_media_ms,ms,ryzen_bridge,0.0724,ryzen_lan,1.1005,1420.03,35.38,1.61e-20,sim,"+1420,0 % ± 35,4"
+rede_config,net_tcp_down,mbit_s,Mbit/s,ryzen_bridge,17473.8825,ryzen_lan,187.3607,-98.93,0.04,1.03e-15,sim,"-98,9 % ± 0,0"
+rede_config,net_tcp_up,mbit_s,Mbit/s,ryzen_bridge,16865.6092,ryzen_lan,1072.698,-93.64,0.1,1.54e-16,sim,"-93,6 % ± 0,1"
+rede_config,net_tcp_up_p4,mbit_s,Mbit/s,ryzen_bridge,31451.7622,ryzen_lan,1343.6606,-95.73,0.06,1.03e-16,sim,"-95,7 % ± 0,1"
+rede_config,net_udp_100m,mbit_s,Mbit/s,ryzen_bridge,99.9967,ryzen_anfitriao,99.9892,-0.01,0.0,0.000414,sim,"-0,01 % ± 0,00"
+rede_config,net_udp_1g,mbit_s,Mbit/s,ryzen_bridge,496.3793,ryzen_anfitriao,774.4348,56.02,4.96,6.63e-12,sim,"+56,0 % ± 5,0"
+rede_config,net_udp_1m,mbit_s,Mbit/s,ryzen_bridge,1.0494,ryzen_anfitriao,1.0493,-0.01,0.0,0.00176,sim,"-0,01 % ± 0,00"
+rede_config,net_udp_100m,mbit_s,Mbit/s,ryzen_bridge,99.9967,ryzen_host,100.0177,0.02,0.0,4.83e-06,sim,"+0,02 % ± 0,00"
+rede_config,net_udp_1g,mbit_s,Mbit/s,ryzen_bridge,496.3793,ryzen_host,999.946,101.45,6.43,9.78e-14,sim,"+101,5 % ± 6,4"
+rede_config,net_udp_1m,mbit_s,Mbit/s,ryzen_bridge,1.0494,ryzen_host,1.0746,2.4,0.0,1.2e-26,sim,"+2,4 % ± 0,0"
+rede_config,net_udp_100m,mbit_s,Mbit/s,ryzen_bridge,99.9967,ryzen_lan,99.9947,-0.0,0.01,0.63,nao,n. s.
+rede_config,net_udp_1g,mbit_s,Mbit/s,ryzen_bridge,496.3793,ryzen_lan,770.1262,55.15,4.93,3.55e-13,sim,"+55,1 % ± 4,9"
+rede_config,net_udp_1m,mbit_s,Mbit/s,ryzen_bridge,1.0494,ryzen_lan,1.0493,-0.01,0.01,0.476,nao,n. s.
