@@ -300,7 +300,7 @@ git add resultados/brutos/resultados_cfg_* resultados/brutos/resultados_rede_cfg
 git commit -m "Resultados cfg_* (disco e rede) no portátil"
 git push
 ```
-Os `.tar.gz` que os scripts criam ao lado das pastas não vão para o repositório (estão no `.gitignore`).
+Os `.tar.gz` que os scripts criam ao lado das pastas não vão para o repositório (estão no `.gitignore`). As pastas vão inteiras e sem alterações; as regras estão em [`resultados/README.md`](resultados/README.md).
 
 ---
 
@@ -375,6 +375,14 @@ O script só soma a duração dos testes. O custo real é maior e tem de ser lid
 
 ## 9. Processamento dos resultados
 
+**Tudo de uma vez.** O `regenerar_csv.py` refaz todas as análises com dados e a tabela de *overhead*; é o que se corre depois de chegarem resultados novos e é a forma de confirmar que os CSV do repositório saem dos dados brutos:
+```bash
+python3 scripts/analise/regenerar_csv.py              # refaz resultados/csv/
+python3 scripts/analise/regenerar_csv.py --verificar  # refaz numa pasta temporária e compara com resultados/csv/, sem alterar nada
+python3 scripts/analise/regenerar_csv.py --listar     # análises, referência e pastas de dados brutos de cada uma
+```
+As análises estão definidas na lista `ANALISES` desse script (cenários por etiqueta; o primeiro é a referência). Os comandos seguintes são os mesmos, análise a análise, para quem quiser correr só uma ou comparar uma corrida nova.
+
 A **primeira pasta indicada é a referência**: o `comparacao.csv` dá o Δ% de cada cenário face a ela. A opção `-o` escolhe a pasta dos CSV.
 
 ```bash
@@ -383,18 +391,19 @@ B=resultados/brutos
 A=scripts/analise/parse_resultados.py
 
 # containers vs. VMs no portátil, face ao nativo do 1.º projeto (CPU e memória)
-python3 $A -o resultados/csv/cpu_mem_portatil  $P1/resultados_nativo_semturbo_* $B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*
+python3 $A -o resultados/csv/cpu_mem_portatil  $P1/resultados_nativo_semturbo_* $B/resultados_docker_desktop_20* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*
 # Docker CE vs. nativo, na mesma sessão do live USB
 python3 $A -o resultados/csv/cpu_mem_live      $B/resultados_nativo_live_20261201_* $B/resultados_docker_live_20261201_*
 # disco, face ao Windows anfitrião
-python3 $A -o resultados/csv/disco_portatil    $P1/resultados_anfitriao_* $B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*
+python3 $A -o resultados/csv/disco_portatil    $P1/resultados_anfitriao_* $B/resultados_docker_desktop_20* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*
 # rede, face ao loopback do anfitrião
-python3 $A -o resultados/csv/rede_portatil     $P1/resultados_rede_anfitriao_* $B/resultados_rede_docker_desktop_* $B/resultados_rede_udp_docker_desktop_* \
+python3 $A -o resultados/csv/rede_portatil     $P1/resultados_rede_anfitriao_* $B/resultados_rede_docker_desktop_20* $B/resultados_rede_udp_docker_desktop_20* \
                                                $P1/resultados_rede_hyperv_* $P1/resultados_rede_vmware_* $P1/resultados_rede_udp_hyperv_* $P1/resultados_rede_udp_vmware_*
+# (o "_20*" apanha só as pastas com data, e não as do controlo docker_desktop_2cpu)
 # os ambientes virtualizados do portátil entre si, face ao Hyper-V (-r escolhe a referência pela etiqueta);
 # é aqui que estão o ping e o UDP, que a referência em loopback não tem
-python3 $A -r hyperv -o resultados/csv/bench_portatil_virt   $B/resultados_docker_desktop_2* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*    # CPU, memória e disco
-python3 $A -r hyperv -o resultados/csv/rede_portatil_virt    $B/resultados_rede_docker_desktop_* $B/resultados_rede_udp_docker_desktop_* \
+python3 $A -r hyperv -o resultados/csv/bench_portatil_virt   $B/resultados_docker_desktop_20* $P1/resultados_hyperv_2* $P1/resultados_vmware_2*    # CPU, memória e disco
+python3 $A -r hyperv -o resultados/csv/rede_portatil_virt    $B/resultados_rede_docker_desktop_20* $B/resultados_rede_udp_docker_desktop_20* \
                                                $P1/resultados_rede_hyperv_* $P1/resultados_rede_vmware_* $P1/resultados_rede_udp_hyperv_* $P1/resultados_rede_udp_vmware_*
 # configurações Docker no portátil
 python3 $A -o resultados/csv/disco_config      $B/resultados_cfg_volume_2* $B/resultados_cfg_camada_* $B/resultados_cfg_bind_2* $B/resultados_cfg_volume2_*
@@ -421,7 +430,7 @@ python3 scripts/analise/tabela_overhead.py -o resultados/csv/overhead \
     resultados/csv/cpu_mem_portatil resultados/csv/cpu_mem_live resultados/csv/disco_portatil \
     resultados/csv/bench_portatil_virt resultados/csv/rede_portatil_virt
 ```
-Gera `overhead.csv` e `overhead.md`. Acrescentar `disco_config`, `rede_config`, `rede_live` e `cloud` à lista quando existirem.
+Gera `overhead.csv` e `overhead.md`. O `regenerar_csv.py` acrescenta à lista `disco_config`, `rede_config`, `rede_live` e `cloud` logo que existam.
 
 ### 9.1 Regras para ler e escrever os resultados
 

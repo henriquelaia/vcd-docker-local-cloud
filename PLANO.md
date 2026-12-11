@@ -29,6 +29,8 @@
 | Daniel | conta Azure for Students; `aci`; `vm_nativo` → `vm_docker` → `vm_nativo2`; custos; apagar o grupo de recursos | Azure | `COMANDOS.md` §6–8 |
 | Todos | secções do relatório de cada um (Secção 3.3) e gráficos | — | `COMANDOS.md` §9 |
 
+**O repositório tem de permitir verificar e replicar tudo** (pedido do docente): quem mede segue as regras de [`resultados/README.md`](resultados/README.md) (scripts e etiquetas do `COMANDOS.md`, pasta da corrida inteira e sem alterações, configuração incluída, desvios ao procedimento registados aqui) e, depois de enviar dados novos, corre `python scripts/analise/regenerar_csv.py` e atualiza as tabelas de estado do `README.md` e do `resultados/README.md`.
+
 Por confirmar: prazo de entrega e se há apresentação ou demonstração ao vivo (Fase 0).
 
 **O que os dados já mostram** (portátil, N = 10; "n. s." = diferença não significativa a 5 %)
@@ -189,7 +191,9 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 **Fase 6 — Análise (R6, R7)**
 - [x] `parse_resultados.py` com mediana, IC95 do Δ%, teste t de Welch e coluna `significativo` (9/12/2026)
 - [x] CSV do portátil regenerados; ambientes virtualizados entre si em `*_portatil_virt` (9/12/2026)
-- [ ] CSV das configurações Docker (`disco_config`, `rede_config`), da rede na *live* USB (`rede_live`) e da cloud
+- [x] `regenerar_csv.py`: refaz todas as análises a partir dos dados brutos e, com `--verificar`, confirma que os CSV do repositório coincidem com eles (11/12/2026)
+- [x] Documentação para verificação e replicação: `README.md` (como verificar, caminho de um número até ao ficheiro original, como replicar) e `resultados/README.md` (inventário das corridas e regras para acrescentar resultados)
+- [ ] CSV das configurações Docker (`disco_config`, `rede_config`), da rede na *live* USB (`rede_live`), dos controlos e da cloud
 - [x] Tabela de *overhead* (`tabela_overhead.py` → `resultados/csv/overhead/`), só com diferenças significativas; falta juntar-lhe as configurações Docker, a rede na *live* USB e a VM na cloud
 - [ ] Gráficos (valores absolutos com IC95 na rede; Δ% com IC95 no resto)
 
@@ -238,7 +242,7 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 | `scripts/windows/` | execução local no Docker Desktop e servidor de rede |
 | `scripts/linux/` | Docker CE e referência nativa em *live* USB |
 | `scripts/cloud/` | Azure Container Instances, VM com Docker Engine, custos |
-| `scripts/analise/` | `parse_resultados.py`, `tabela_overhead.py` |
+| `scripts/analise/` | `parse_resultados.py`, `tabela_overhead.py`, `regenerar_csv.py` |
 | `COMANDOS.md` | todos os comandos, passo a passo |
 | `resultados/` | `brutos/`, `csv/`, `configuracao/`, `projeto1/` |
 | `relatorio/` | fonte e PDF do relatório |
