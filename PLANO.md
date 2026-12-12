@@ -60,8 +60,23 @@ Por confirmar: prazo de entrega e se há apresentação ou demonstração ao viv
 | Docker Desktop face ao Hyper-V, memória | sequencial 1 KiB e leitura 1 MiB n. s.; escrita 1 MiB −13 %; leitura aleatória 256 MiB −38 % | `bench_portatil_virt` |
 | Docker Desktop face ao Hyper-V, disco | aleatório 4 KiB QD1 −15 % a −26 %; misto QD32 −64 %; escrita sequencial −31 %; leitura sequencial **+26 %** | `bench_portatil_virt` |
 | Docker Desktop face ao Hyper-V, rede até ao anfitrião | TCP −88 % a −98 % (129–423 Mbit/s contra 3,5–6,2 Gbit/s); ping 1,32 ms contra 0,46 ms; UDP a 1 Gbit/s com 39 % de perdas | `rede_portatil_virt` |
+| Disco no Docker Desktop: camada do container face ao volume | n. s. nos seis testes | `disco_config` |
+| Disco no Docker Desktop: *bind mount* do Windows (9P) face ao volume | −57 % a −93 % em cinco testes; leitura aleatória 4 KiB −25 % (dentro da variação do controlo); QD1 → QD32 escala 1,5× (volume: 6,1×) | `disco_config` |
+| Disco: controlo `cfg_volume2` face a `cfg_volume` | **+18 % a +41 %** em cinco testes (significativo); leitura sequencial n. s. | `disco_config` |
+| Rede no Docker Desktop: entre containers | *bridge* 12,7 Gbit/s; *host* 15,5 Gbit/s (+22 % a +30 %); ping 0,082 e 0,052 ms | `rede_config` |
+| Rede no Docker Desktop: container até ao Windows (nome e IP local) | TCP 268–290 Mbit/s no envio e 74–84 na receção (−98 % a −99 % face à *bridge*); ping 1,5–1,9 ms; UDP a 1 Gbit/s com 36–37 % de perdas | `rede_config` |
+| Rede de containers face ao nativo, em Linux (*live* USB) | *bridge*: TCP −8 % a −10 % (4 ligações −19 %), ping +41 %; *host*: n. s. com uma ligação, −11 % com 4 ligações; UDP sem perdas | `rede_live` |
+| Windows atual face à referência de outubro (`anfitriao_dez` / `anfitriao`) | disco 4 KiB −14 % a −25 %; escrita sequencial −20 %; leitura sequencial +15 %; TCP em *loopback* −8 % a −14 % | `controlo_anfitriao` |
+| WSL2 limitado a 2 CPUs e 4 GB face ao Hyper-V (`docker_desktop_2cpu`) | não aproxima o Docker do Hyper-V: misto QD32 −61 % (−64 % sem limite); 2 *threads* −12 %; leitura aleatória 256 MiB −45 % | `controlo_2cpu` |
 
-Leitura a confirmar com as corridas em falta:
+Leitura depois das corridas de 11 e 12/12:
+
+- A hipótese da rede confirma-se: entre containers a rede é rápida, e o que é lento é o percurso do container até ao Windows.
+- O UDP do `cfg_host` usou datagramas de 32 768 bytes (os outros percursos, 1448): os valores de UDP do *host* não se comparam com os da *bridge*.
+- A variação do controlo do disco (até 41 %) é o limiar: só o *bind mount* o ultrapassa.
+- A referência `anfitriao` de outubro já não descreve o Windows atual; o *overhead* de disco do `docker_desktop` face a ela está sobrestimado.
+
+Leitura feita antes dessas corridas:
 
 - O container em si não custa nada mensurável em CPU e memória. O que se perde no Docker Desktop vem da VM do WSL2 e não do container; o `docker_desktop_2cpu` verifica se a diferença de recursos dessa VM (8 vCPU / 7,7 GB contra 2 vCPU / 4 GB das VMs) explica parte do resultado.
 - A rede para `host.docker.internal` deu 129–423 Mbit/s e deve passar pela ligação em espaço de utilizador do Docker Desktop, sem medir a rede de containers. As corridas `cfg_bridge` e `cfg_host` (entre containers) e `cfg_anfitriao` e `cfg_lan` (até ao Windows) confirmam ou não esta hipótese; a rede na *live* USB dá a rede de containers face ao nativo.
