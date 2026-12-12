@@ -129,8 +129,33 @@ Antes de cada sessão, o anfitrião foi preparado como no primeiro trabalho: hip
 \section{Resultados Experimentais}
 % (1--2 páginas) Figuras e tabelas com interpretação.
 \subsection{Processador e memória}
+% TODO (Alexandre): texto. Valores em resultados/csv/cpu_mem_portatil e cpu_mem_live.
+\begin{figure}[t]
+\centering
+\input{figuras/fig_cpu_mem}
+\caption{Processador e memória face ao Linux nativo ($\Delta\%$ da média, com IC95).}
+\label{fig:cpu_mem}
+\end{figure}
+
 \subsection{Disco}
+% TODO (Alexandre): texto. Valores em resultados/csv/disco_portatil; a referência de outubro
+% mudou (resultados/csv/controlo_anfitriao), o que tem de ser dito ao ler esta figura.
+\begin{figure}[t]
+\centering
+\input{figuras/fig_disco}
+\caption{Disco face ao Windows anfitrião de outubro ($\Delta\%$ da média, com IC95).}
+\label{fig:disco}
+\end{figure}
+
 \subsection{Rede}
+% TODO (Alexandre): texto. Valores em resultados/csv/rede_portatil_virt, rede_config e rede_live.
+\begin{figure}[t]
+\centering
+\input{figuras/fig_rede_tcp}
+\caption{Débito TCP no envio, por percurso (média e IC95; escala logarítmica).}
+\label{fig:rede_tcp}
+\end{figure}
+
 \subsection{Containers vs. máquinas virtuais (1.º projeto)}
 \subsection{Configurações Docker}
 \textbf{Disco.} A Tabela~\ref{tab:disco_config} mostra o volume em valor absoluto e as outras configurações em variação face a ele. A camada de escrita do container não se distingue do volume em nenhum dos seis testes. O ficheiro de teste é novo, por isso é criado na camada superior do OverlayFS, que está no mesmo disco virtual \texttt{ext4} dos volumes; o OverlayFS só teria custo ao alterar um ficheiro que viesse da imagem.
@@ -160,7 +185,7 @@ O \textit{bind mount} de uma pasta do Windows é a única configuração com um 
 
 O volume medido no fim da sessão ficou 18\% a 41\% acima do medido no início em cinco testes, com diferenças significativas. A primeira corrida foi também a mais irregular (coeficiente de variação de 10\% a 23\%, contra 2\% a 5\% na última, exceto com $Q=32$). A variação ao longo da sessão é, portanto, desta ordem, e só se tiram conclusões de diferenças maiores. O \textit{bind mount} fica abaixo das duas medições do volume em todos os testes, mas a perda de 25\% na leitura aleatória está dentro dessa margem.
 
-\textbf{Rede.} A Tabela~\ref{tab:rede_config} mostra os quatro percursos em valor absoluto. Entre containers, a rede é rápida: 12,7~Gbit/s pela \textit{bridge} e 15,5~Gbit/s com \texttt{-{}-network host}. A \textit{bridge} custa 18\% a 23\% do débito TCP do modo \textit{host} e aumenta a latência de 0,052 para 0,082~ms: é o preço do par de interfaces virtuais, da \textit{bridge} e das regras de filtragem.
+\textbf{Rede.} A Tabela~\ref{tab:rede_config} mostra os quatro percursos em valor absoluto, e a Fig.~\ref{fig:rede_tcp} situa-os face ao nativo e às máquinas virtuais. Entre containers, a rede é rápida: 12,7~Gbit/s pela \textit{bridge} e 15,5~Gbit/s com \texttt{-{}-network host}. A \textit{bridge} custa 18\% a 23\% do débito TCP do modo \textit{host} e aumenta a latência de 0,052 para 0,082~ms: é o preço do par de interfaces virtuais, da \textit{bridge} e das regras de filtragem.
 
 \begin{table}[t]
 \caption{Rede no Docker Desktop, por percurso (médias, $N=10$)}

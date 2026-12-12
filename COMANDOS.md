@@ -432,7 +432,7 @@ python3 scripts/analise/tabela_overhead.py -o resultados/csv/overhead \
     resultados/csv/cpu_mem_portatil resultados/csv/cpu_mem_live resultados/csv/disco_portatil \
     resultados/csv/bench_portatil_virt resultados/csv/rede_portatil_virt
 ```
-Gera `overhead.csv` e `overhead.md`. O `regenerar_csv.py` acrescenta à lista `disco_config`, `rede_config`, `rede_live` e `cloud` logo que existam.
+Gera `overhead.csv` e `overhead.md`. As figuras do relatório saem dos mesmos CSV com `python3 scripts/analise/graficos.py`, que escreve `relatorio/figuras/*.tex` (pgfplots); correr depois de regenerar os CSV. O `regenerar_csv.py` acrescenta à lista `disco_config`, `rede_config`, `rede_live` e `cloud` logo que existam.
 
 ### 9.1 Regras para ler e escrever os resultados
 
