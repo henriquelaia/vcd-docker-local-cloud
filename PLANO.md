@@ -26,6 +26,12 @@
 - **`cfg_host` UDP pelo IP da VM do WSL2 (`192.168.65.3`) em vez de `127.0.0.1`.** Com o *host networking* do Docker Desktop, o UDP para `127.0.0.1` não arranca em nenhuma porta (`iperf3: error - unable to read from stream socket: Resource temporarily unavailable`); o TCP para `127.0.0.1` funciona. A primeira corrida (17:42) falhou na verificação de ligação, sem dados, e foi apagada. Para o IP da própria VM o tráfego continua local (no Linux, um IP local é entregue pelo *loopback*), por isso o percurso é o mesmo do TCP. O `cfg_host` TCP foi medido para `127.0.0.1`, como no `COMANDOS.md`.
 - Durante as corridas, um script fechou as aplicações que se abriam (Discord, Steam, Spotify, Teams, OneDrive, EA, Chrome, Xbox); o NVIDIA Share e o WidgetService são relançados pelo Windows e ficaram abertos.
 
+**Controlos da §3.4 no portátil (12/12/2026, Alexandre)**
+
+- `docker_desktop_2cpu` (11:55–12:52): `.wslconfig` com `processors=2` e `memory=4GB`, reinício, `docker info` com 2 CPUs e 4 109 369 344 bytes; bench, rede e rede UDP com `-Memoria 3g` (o script usa os CPUs 0,1 e avisa que não são núcleos diferentes, como previsto); servidor `iperf3 -s` do Windows arrancado sem Administrador (as regras `VCD-*` da firewall já existiam de 11/12). `info_host_RUIVO_20261212_1151.txt` como Administrador, com o `.wslconfig`. No fim o `.wslconfig` foi apagado.
+- `anfitriao_dez` (14:37–15:10): **hipervisor desligado** (`bcdedit /set hypervisorlaunchtype off` e reinício; `hipervisor presente: False`), como a referência `anfitriao` de outubro, que foi medida no modo VMware; `7_fio_anfitriao.ps1` e `9_rede_loopback.ps1` do 1.º projeto (`C:\vcd\vcd-hyperv-vs-vmware\scripts\windows`) com `-Tag anfitriao_dez` e os parâmetros de origem (fio 3.41, iperf3 3.22). Primeira leitura: leitura aleatória 4k −14 %, leitura sequencial 1M +15 %, TCP em *loopback* −8 % a −14 % face a outubro, ou seja, a referência mudou.
+- Durante as corridas foram fechadas as aplicações em segundo plano (Discord, Steam, Spotify, EA, OneDrive, SuperTux, OMEN Light Studio); o NVIDIA Share e o WidgetService são relançados pelo Windows e ficaram abertos, e dois processos da HP OMEN com privilégios de sistema não puderam ser fechados.
+
 **Por fazer, por pessoa**
 
 | Quem | O quê | Onde | Comandos |

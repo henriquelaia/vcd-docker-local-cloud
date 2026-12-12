@@ -1,0 +1,5 @@
+PING host.docker.internal (192.168.65.254) 56(84) bytes of data.
+
+--- host.docker.internal ping statistics ---
+50 packets transmitted, 50 received, 0% packet loss, time 9875ms
+rtt min/avg/max/mdev = 0.755/1.088/3.530/0.462 ms
