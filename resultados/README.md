@@ -36,6 +36,14 @@ Em `configuracao/`, o ficheiro `docker_<teste>_<etiqueta>_<data>_<hora>.txt` é 
 | `resultados_nativo_live_20261201_1702` | `nativo_live`: CPU e memória, sem container | portátil, Ubuntu 26.04.1 *live* USB, turbo desligado | §4 |
 | `resultados_docker_live_20261201_1718` | `docker_live`: CPU e memória, em container | o mesmo, Docker CE 29.1.3, na mesma sessão | §4 |
 | `info_nativo_live_20261201_1702.txt` | configuração dessa sessão (`lscpu`, turbo, `docker version`, `docker info`) | — | §4 |
+| `resultados_cfg_volume_20261211_1539`, `resultados_cfg_camada_20261211_1603`, `resultados_cfg_bind_20261211_1627`, `resultados_cfg_volume2_20261211_1652` | `cfg_*` de disco: volume, camada do container, *bind mount* do Windows e controlo (volume repetido) | portátil, Docker Desktop 4.102.0 (WSL2) | §5.1 |
+| `resultados_rede_cfg_bridge_20261211_1717`, `resultados_rede_cfg_host_20261211_1733`, `resultados_rede_cfg_anfitriao_20261211_1932`, `resultados_rede_cfg_lan_20261211_1948` | `cfg_*` de rede: TCP e ping entre containers (*bridge*, *host*) e até ao Windows (nome, IP local) | o mesmo | §5.2 |
+| `resultados_rede_udp_cfg_bridge_20261211_1726`, `resultados_rede_udp_cfg_host_20261211_1818`, `resultados_rede_udp_cfg_anfitriao_20261211_1941`, `resultados_rede_udp_cfg_lan_20261211_1957` | `cfg_*` de rede: UDP (o `cfg_host` pelo IP da VM, `192.168.65.3`; ver `PLANO.md` §0) | o mesmo | §5.2 |
+| `resultados_docker_desktop_2cpu_20261212_1155`, `resultados_rede_docker_desktop_2cpu_20261212_1236`, `resultados_rede_udp_docker_desktop_2cpu_20261212_1245` | `docker_desktop_2cpu`: controlo com a VM do WSL2 limitada a 2 CPUs e 4 GB | o mesmo, com `.wslconfig` | §3.4 |
+| `resultados_anfitriao_dez_20261212_1437`, `resultados_rede_anfitriao_dez_20261212_1504` | `anfitriao_dez`: fio e iperf3 em *loopback* no Windows atual | portátil, Windows com o hipervisor desligado | §3.4 |
+| `resultados_rede_nativo_live_20261212_1653`, `resultados_rede_udp_nativo_live_20261212_1701` | `nativo_live`: TCP, ping e UDP em *loopback*, sem container | portátil, Ubuntu 26.04.1 *live* USB, turbo desligado | §4 |
+| `resultados_rede_docker_live_bridge_20261212_1707`, `resultados_rede_udp_docker_live_bridge_20261212_1715`, `resultados_rede_docker_live_host_20261212_1721`, `resultados_rede_udp_docker_live_host_20261212_1729` | `docker_live_bridge` e `docker_live_host`: rede entre containers | o mesmo, Docker CE 29.1.3, na mesma sessão | §4 |
+| `info_nativo_live_20261212_1652.txt` | configuração dessa sessão | — | §4 |
 
 ## Dados do 1.º projeto (`projeto1/`)
 
@@ -61,12 +69,12 @@ O que entra em cada análise está definido num só sítio, a lista `ANALISES` d
 | `rede_portatil` | `hyperv`, `vmware`, `docker_desktop` (TCP) | `anfitriao` (*loopback*) | feita |
 | `bench_portatil_virt` | `docker_desktop`, `vmware` (CPU, memória e disco) | `hyperv` | feita |
 | `rede_portatil_virt` | `docker_desktop`, `vmware` (TCP, UDP e ping) | `hyperv` | feita |
-| `overhead` | tabela única (`overhead.csv`, `overhead.md`) com a métrica principal de cada teste das análises acima | a de cada análise | feita |
-| `disco_config` | `cfg_camada`, `cfg_bind`, `cfg_volume2` (fio) | `cfg_volume` | por medir |
-| `rede_config` | `cfg_host`, `cfg_anfitriao`, `cfg_lan` (TCP, UDP e ping) | `cfg_bridge` | por medir |
-| `rede_live` | `docker_live_bridge`, `docker_live_host` (TCP, UDP e ping) | `nativo_live` | por medir |
-| `controlo_anfitriao` | `anfitriao_dez` (fio e *loopback* no Windows atual) | `anfitriao` | por medir |
-| `controlo_2cpu` | `docker_desktop_2cpu`, `docker_desktop` | `hyperv` | por medir |
+| `overhead` | tabela única (`overhead.csv`, `overhead.md`) com a métrica principal de cada teste das análises acima e de `disco_config`, `rede_config` e `rede_live` | a de cada análise | feita |
+| `disco_config` | `cfg_camada`, `cfg_bind`, `cfg_volume2` (fio) | `cfg_volume` | feita |
+| `rede_config` | `cfg_host`, `cfg_anfitriao`, `cfg_lan` (TCP, UDP e ping) | `cfg_bridge` | feita |
+| `rede_live` | `docker_live_bridge`, `docker_live_host` (TCP, UDP e ping) | `nativo_live` | feita |
+| `controlo_anfitriao` | `anfitriao_dez` (fio e *loopback* no Windows atual) | `anfitriao` | feita |
+| `controlo_2cpu` | `docker_desktop_2cpu`, `docker_desktop` | `hyperv` | feita |
 | `cloud` | `vm_docker`, `vm_nativo2`, `aci` | `vm_nativo` | por medir |
 
 Em cada subpasta:

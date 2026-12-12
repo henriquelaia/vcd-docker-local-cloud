@@ -32,12 +32,18 @@
 - `anfitriao_dez` (14:37–15:10): **hipervisor desligado** (`bcdedit /set hypervisorlaunchtype off` e reinício; `hipervisor presente: False`), como a referência `anfitriao` de outubro, que foi medida no modo VMware; `7_fio_anfitriao.ps1` e `9_rede_loopback.ps1` do 1.º projeto (`C:\vcd\vcd-hyperv-vs-vmware\scripts\windows`) com `-Tag anfitriao_dez` e os parâmetros de origem (fio 3.41, iperf3 3.22). Primeira leitura: leitura aleatória 4k −14 %, leitura sequencial 1M +15 %, TCP em *loopback* −8 % a −14 % face a outubro, ou seja, a referência mudou.
 - Durante as corridas foram fechadas as aplicações em segundo plano (Discord, Steam, Spotify, EA, OneDrive, SuperTux, OMEN Light Studio); o NVIDIA Share e o WidgetService são relançados pelo Windows e ficaram abertos, e dois processos da HP OMEN com privilégios de sistema não puderam ser fechados.
 
+**Rede na *live* USB do portátil (12/12/2026, Alexandre)**
+
+- Só a rede (`SEM_BENCH=1`), com início às 16:53: `nativo_live`, `docker_live_bridge` e `docker_live_host`, em TCP, ping e UDP. Ubuntu 26.04.1, kernel 7.0.0-30, Docker CE 29.1.3, turbo desligado (`info_nativo_live_20261212_1652.txt`). O disco não foi medido nesta sessão.
+
+**Estado a 12/12/2026:** tudo o que é medido no portátil está feito e os CSV (`disco_config`, `rede_config`, `rede_live`, `controlo_anfitriao`, `controlo_2cpu`) e a tabela de *overhead* estão gerados. Falta a cloud.
+
 **Por fazer, por pessoa**
 
 | Quem | O quê | Onde | Comandos |
 |---|---|---|---|
-| Alexandre | **atualizar primeiro o Docker Desktop e o WSL** (`wsl --update`); configurações Docker `cfg_*` (disco e rede); `anfitriao_dez` e `docker_desktop_2cpu`; rede (e, se houver disco, disco) na *live* USB | portátil i5-9300H | `COMANDOS.md` §5, §3.4 e §4, por esta ordem (§5.0) |
-| Henrique | CSV e tabela de *overhead* dos cenários novos logo que os dados brutos cheguem; Resultados — Configurações Docker; integração final do LaTeX | qualquer PC | `COMANDOS.md` §9 |
+| Alexandre | medições do portátil concluídas a 12/12 (`cfg_*`, `anfitriao_dez`, `docker_desktop_2cpu`, rede na *live* USB) | portátil i5-9300H | `COMANDOS.md` §5, §3.4 e §4 |
+| Henrique | Resultados — Configurações Docker; CSV da cloud quando os dados chegarem; integração final do LaTeX | qualquer PC | `COMANDOS.md` §9 |
 | Daniel | conta Azure for Students; `aci`; `vm_nativo` → `vm_docker` → `vm_nativo2`; custos; apagar o grupo de recursos | Azure | `COMANDOS.md` §6–8 |
 | Todos | secções do relatório de cada um (Secção 3.3) e gráficos | — | `COMANDOS.md` §9 |
 
@@ -109,7 +115,7 @@ Só nesta máquina os números do Docker ficam **lado a lado, em valor absoluto*
 
 **Condições a repetir exatamente como no 1.º projeto:** plano "Elevado desempenho", ligado à corrente, 10 minutos de espera após o arranque, aplicações fechadas, OneDrive e Windows Update em pausa, pasta do WSL excluída do Defender e **hipervisor ligado** (`bcdedit /set hypervisorlaunchtype auto`; o WSL2 precisa dele). Desligar as atualizações automáticas do Docker Desktop durante os testes.
 
-**Total no portátil:** as corridas de 25/11 e 1/12 já estão feitas; o que falta (configurações, controlos e *live* USB) são ≈ 6–7 h, que podem ser divididas por duas sessões (`COMANDOS.md` §5.0).
+**Total no portátil:** todas as corridas estão feitas (25/11, 1/12, 11/12 e 12/12).
 
 ### 3.2 Em qualquer PC
 

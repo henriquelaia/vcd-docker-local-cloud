@@ -48,7 +48,7 @@ ANALISES = [
     ("rede_portatil_virt", "hyperv", [
         ("B", REDE, "docker_desktop"), ("B", UDP, "docker_desktop"),
         ("P1", REDE, "hyperv"), ("P1", REDE, "vmware"), ("P1", UDP, "hyperv"), ("P1", UDP, "vmware")]),
-    # ---- por medir a 11/12/2026 (COMANDOS.md, secções 3.4, 4, 5, 6 e 7) ----
+    # ---- medidas a 11 e 12/12/2026 (COMANDOS.md, secções 3.4, 4 e 5); a cloud (6 e 7) está por medir ----
     ("disco_config", None, [
         ("B", BENCH, "cfg_volume"), ("B", BENCH, "cfg_camada"),
         ("B", BENCH, "cfg_bind"), ("B", BENCH, "cfg_volume2")]),
