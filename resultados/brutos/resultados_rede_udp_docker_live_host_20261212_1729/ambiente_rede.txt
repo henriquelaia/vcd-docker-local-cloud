@@ -1,0 +1,16 @@
+== etiqueta: docker_live_host   servidor: 127.0.0.1   N=10   T=10s   data: 2026-12-12T17:29:45+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eno1             DOWN           
+wlo1             UP             10.230.217.54/24 fe80::d29e:51be:6d54:5adf/64 
+docker0          DOWN           172.17.0.1/16 fe80::5804:c2ff:fef9:f05d/64 
+br-13677b6a99af  DOWN           172.18.0.1/16 fe80::3057:10ff:fe1e:c90f/64 
+== driver (wlo1)
+/sys/bus/pci/drivers/iwlwifi
+== MTU
+1500
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797096585
+fim_epoch: 1797096950
+duracao_s: 365

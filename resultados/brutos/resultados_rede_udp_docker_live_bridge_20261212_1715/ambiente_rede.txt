@@ -1,0 +1,13 @@
+== etiqueta: docker_live_bridge   servidor: vcd-srv   N=10   T=10s   data: 2026-12-12T17:15:27+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if9         UP             172.18.0.3/16 
+== driver (eth0)
+sem driver físico (veth/virtual)
+== MTU
+1500
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797095727
+fim_epoch: 1797096093
+duracao_s: 366

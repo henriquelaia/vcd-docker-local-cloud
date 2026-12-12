@@ -1,0 +1,14 @@
+== etiqueta: nativo_live   servidor: 127.0.0.1   N=10   T=10s   data: 2026-12-12T17:01:10+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eno1             DOWN           
+wlo1             DOWN           
+docker0          DOWN           172.17.0.1/16 fe80::5804:c2ff:fef9:f05d/64 
+== driver ()
+sem driver físico (veth/virtual)
+== MTU
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797094870
+fim_epoch: 1797095235
+duracao_s: 365

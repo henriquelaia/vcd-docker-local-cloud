@@ -1,0 +1,28 @@
+== etiqueta: nativo_live   servidor: 127.0.0.1   N=10   T=10s   data: 2026-12-12T16:53:03+00:00
+== ping: disponível
+== container
+não detetado
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eno1             DOWN           
+wlo1             UP             10.230.217.54/24 fe80::d29e:51be:6d54:5adf/64 
+docker0          DOWN           172.17.0.1/16 fe80::5804:c2ff:fef9:f05d/64 
+== rotas
+default via 10.230.217.72 dev wlo1 proto dhcp src 10.230.217.54 metric 600 
+10.230.217.0/24 dev wlo1 proto kernel scope link src 10.230.217.54 metric 600 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown 
+== resolução do servidor
+127.0.0.1       localhost
+== driver (wlo1)
+/sys/bus/pci/drivers/iwlwifi
+== MTU
+1500
+== limites cgroup
+cpu.max: n/a
+memory.max: n/a
+cpuset.cpus.effective: 0-7
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797094381
+fim_epoch: 1797094870
+duracao_s: 489
