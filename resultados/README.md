@@ -44,6 +44,10 @@ Em `configuracao/`, o ficheiro `docker_<teste>_<etiqueta>_<data>_<hora>.txt` é 
 | `resultados_rede_nativo_live_20261212_1653`, `resultados_rede_udp_nativo_live_20261212_1701` | `nativo_live`: TCP, ping e UDP em *loopback*, sem container | portátil, Ubuntu 26.04.1 *live* USB, turbo desligado | §4 |
 | `resultados_rede_docker_live_bridge_20261212_1707`, `resultados_rede_udp_docker_live_bridge_20261212_1715`, `resultados_rede_docker_live_host_20261212_1721`, `resultados_rede_udp_docker_live_host_20261212_1729` | `docker_live_bridge` e `docker_live_host`: rede entre containers | o mesmo, Docker CE 29.1.3, na mesma sessão | §4 |
 | `info_nativo_live_20261212_1652.txt` | configuração dessa sessão | — | §4 |
+| `resultados_aci_20261211_1833`, `resultados_rede_aci_20261211_1929`, `resultados_rede_udp_aci_20261211_1937` | `aci`: bench, TCP, ping e UDP entre dois grupos de containers na mesma VNet | Azure Container Instances, 2 vCPU / 4 GB, `spaincentral` | §6 |
+| `resultados_vm_nativo_20261213_0013`, `resultados_vm_docker_20261213_0055`, `resultados_vm_nativo2_20261213_0135` | `vm_nativo`, `vm_docker` e controlo do disco `vm_nativo2`, na mesma VM | VM Azure `Standard_D2s_v4`, `spaincentral`, Ubuntu 26.04.1, Docker Engine 29.10.2 | §7 |
+| `resultados_rede_vm_nativo_20261213_0200`, `resultados_rede_udp_vm_nativo_20261213_0208`, `resultados_rede_vm_docker_20261213_0214`, `resultados_rede_udp_vm_docker_20261213_0222` | rede da VM até ao servidor iperf3 no ACI, nativo e em container | o mesmo | §7 |
+| `info_vm_20261213_0228.txt` | configuração do Docker na VM | — | §7 |
 
 ## Dados do 1.º projeto (`projeto1/`)
 

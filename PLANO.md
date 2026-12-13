@@ -42,7 +42,7 @@
 - Nova sessão a 12/12, 22:03–00:30, com o **Windows Update em pausa** (até 19/12), as 4 corridas de disco seguidas e depois o `docker_desktop_2cpu`. Uma primeira tentativa (18:07) foi interrompida pela suspensão do portátil (tampa fechada às 18:42) e apagada. A sessão das 22:03 começou depois de o portátil sair da suspensão, e não de um arranque limpo; o script impediu a suspensão automática durante as corridas. Para o `docker_desktop_2cpu`, a VM do WSL2 foi reiniciada com `wsl --shutdown` e o Docker Desktop (como no `COMANDOS.md` §3.4), com 10 min de espera antes do bench.
 - Resultado: no disco o volume no início e no fim da sessão difere agora no máximo ~11 % (CV abaixo de 5 % na maioria dos testes).
 
-**Estado a 13/12/2026:** tudo o que é medido no portátil está feito (o disco `cfg_*` e o bench `docker_desktop_2cpu` na repetição de 12/12 à noite) e os CSV (`disco_config`, `rede_config`, `rede_live`, `controlo_anfitriao`, `controlo_2cpu`), a tabela de *overhead* e as figuras estão gerados. Falta a cloud.
+**Estado a 13/12/2026:** tudo o que é medido no portátil está feito (o disco `cfg_*` e o bench `docker_desktop_2cpu` na repetição de 12/12 à noite) e os CSV (`disco_config`, `rede_config`, `rede_live`, `controlo_anfitriao`, `controlo_2cpu`), a tabela de *overhead* e as figuras estão gerados. A cloud também está medida (ACI a 11/12 e VM `Standard_D2s_v4` a 13/12, as duas em `spaincentral`), com o CSV `cloud` e a figura feitos; da cloud faltam a nota desta secção, os custos e a confirmação de que o grupo de recursos foi apagado (Daniel). O que resta é a escrita do relatório.
 
 
 **Por fazer, por pessoa**
@@ -50,9 +50,11 @@
 | Quem | O quê | Onde | Comandos |
 |---|---|---|---|
 | Alexandre | medições do portátil concluídas a 12/12 (`cfg_*`, `anfitriao_dez`, `docker_desktop_2cpu`, rede na *live* USB) | portátil i5-9300H | `COMANDOS.md` §5, §3.4 e §4 |
-| Henrique | Resultados — Configurações Docker; CSV da cloud quando os dados chegarem; integração final do LaTeX | qualquer PC | `COMANDOS.md` §9 |
-| Daniel | conta Azure for Students; `aci`; `vm_nativo` → `vm_docker` → `vm_nativo2`; custos; apagar o grupo de recursos | Azure | `COMANDOS.md` §6–8 |
-| Todos | secções do relatório de cada um (Secção 3.3) e gráficos | — | `COMANDOS.md` §9 |
+| Henrique | secções dele escritas (Configuração Experimental, Configurações Docker, a parte dele das Limitações); CSV e figuras feitos; falta a integração final do LaTeX | qualquer PC | `COMANDOS.md` §9 |
+| Daniel | medições da cloud concluídas a 13/12; falta: nota nesta secção, custos de lista e reais, confirmar que o grupo de recursos foi apagado | Azure | `COMANDOS.md` §6–8 |
+| Alexandre | Arquitetura dos Ambientes; Resultados de processador e memória, disco e rede; Containers vs. máquinas virtuais; confirmar a nota da *live* USB acima | — | Secção 3.3 |
+| Daniel | Background e Trabalho Relacionado; Local vs. cloud e custos; a parte dele das Limitações; confirmar o parágrafo e as linhas da cloud na Configuração Experimental | — | Secção 3.3 |
+| Todos | Abstract, Introdução, Conclusões e revisão cruzada | — | Secção 3.3 |
 
 **O repositório tem de permitir verificar e replicar tudo** (pedido do docente): quem mede segue as regras de [`resultados/README.md`](resultados/README.md) (scripts e etiquetas do `COMANDOS.md`, pasta da corrida inteira e sem alterações, configuração incluída, desvios ao procedimento registados aqui) e, depois de enviar dados novos, corre `python scripts/analise/regenerar_csv.py` e atualiza as tabelas de estado do `README.md` e do `resultados/README.md`.
 
@@ -75,6 +77,9 @@ Por confirmar: prazo de entrega e se há apresentação ou demonstração ao viv
 | Rede de containers face ao nativo, em Linux (*live* USB) | *bridge*: TCP −8 % a −10 % (4 ligações −19 %), ping +41 %; *host*: n. s. com uma ligação, −11 % com 4 ligações; UDP sem perdas | `rede_live` |
 | Windows atual face à referência de outubro (`anfitriao_dez` / `anfitriao`) | disco 4 KiB −14 % a −25 %; escrita sequencial −20 %; leitura sequencial +15 %; TCP em *loopback* −8 % a −14 % | `controlo_anfitriao` |
 | WSL2 limitado a 2 CPUs e 4 GB face ao Hyper-V (`docker_desktop_2cpu`) | CPU e memória como sem limite: 2 *threads* −3,3 % (−3,5 %), leitura aleatória 256 MiB −35 % (−38 %); disco: misto QD32 −60 % (−64 %), aleatório 4 KiB QD1 −7 % a −13 % (−15 % a −26 %, com outra versão do Docker Desktop) | `controlo_2cpu` |
+| Docker Engine face ao nativo na mesma VM Azure (`vm_docker`) | CPU com 1 *thread* n. s., com 2 *threads* −9,3 %; memória n. s. em dois testes, −2,4 % e −8,0 % nos outros; disco n. s. nos seis testes; TCP no envio −61 % (−34 % com 4 ligações); receção, ping e UDP n. s. | `cloud` |
+| Disco da VM Azure: controlo `vm_nativo2` face a `vm_nativo` | 4 KiB com QD1 muito irregular (CV de 57 % a 69 % nas três corridas; mistura −47 % ± 32); sequencial em 122 MiB/s em todas as corridas | `cloud` |
+| ACI face à VM | não comparável: processador diferente (Xeon 8370C contra 8272CL; CPU com 1 *thread* +147 %); só em valor absoluto e em custo | `cloud` |
 
 Leitura depois das corridas de 11 e 12/12:
 
@@ -193,7 +198,7 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 **Fase 0 — Organização**
 - [x] Criar repositório no GitHub e partilhar
 - [ ] Confirmar o prazo de entrega
-- [ ] Ativar **Azure for Students** (conta UBI) e confirmar as regiões permitidas
+- [x] Ativar **Azure for Students** (conta UBI) e confirmar as regiões permitidas
 - [x] Criar conta no Docker Hub
 - [ ] Confirmar com o professor se há apresentação ou demonstração ao vivo e em que máquina
 
@@ -212,19 +217,19 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 - [x] `nativo_live` + `docker_live` no *live* USB, turbo desligado (1/12/2026; dados do Docker em `tmpfs`, ver `COMANDOS.md` §4)
 - [x] Copiar resultados para `resultados/brutos/` (CSV em `resultados/csv/cpu_mem_portatil`, `disco_portatil`, `rede_portatil`, `cpu_mem_live`)
 
-- [ ] Controlo: `anfitriao_dez` (fio e *loopback* no Windows atual) e `info_host.ps1` como Administrador (`COMANDOS.md` §3.4)
-- [ ] `docker_desktop_2cpu`: VM do WSL2 limitada a 2 CPUs / 4 GB (`COMANDOS.md` §3.4)
-- [ ] rede no *live* USB: `SEM_BENCH=1` (`COMANDOS.md` §4); com um disco real, também o disco (`DISCO=`)
+- [x] Controlo: `anfitriao_dez` (fio e *loopback* no Windows atual) e `info_host.ps1` como Administrador (`COMANDOS.md` §3.4)
+- [x] `docker_desktop_2cpu`: VM do WSL2 limitada a 2 CPUs / 4 GB (`COMANDOS.md` §3.4)
+- [x] rede no *live* USB: `SEM_BENCH=1` (`COMANDOS.md` §4); com um disco real, também o disco (`DISCO=`)
 
 **Fase 4 — Configurações Docker no portátil (Secção 3.1)**
 - [ ] `info_host.ps1` como Administrador; condições da `COMANDOS.md` §3.1
-- [ ] disco: `cfg_volume` / `cfg_camada` / `cfg_bind` e controlo `cfg_volume2` (`COMANDOS.md` §5.1)
-- [ ] rede: `cfg_bridge` / `cfg_host` / `cfg_anfitriao` / `cfg_lan`, TCP e UDP (`COMANDOS.md` §5.2)
-- [ ] resultados brutos e configuração no Git (`COMANDOS.md` §5.3)
+- [x] disco: `cfg_volume` / `cfg_camada` / `cfg_bind` e controlo `cfg_volume2` (`COMANDOS.md` §5.1)
+- [x] rede: `cfg_bridge` / `cfg_host` / `cfg_anfitriao` / `cfg_lan`, TCP e UDP (`COMANDOS.md` §5.2)
+- [x] resultados brutos e configuração no Git (`COMANDOS.md` §5.3)
 
 **Fase 5 — Cloud (R3, R5)**
-- [ ] ACI: `bench` e rede (servidor + cliente na mesma VNet)
-- [ ] VM D2s_v4 (a D2s_v5 prevista não tinha quota): nativo, Docker Engine e controlo do disco (`vm_nativo2`); rede até ao servidor ACI
+- [x] ACI: `bench` e rede (servidor + cliente na mesma VNet)
+- [x] VM D2s_v4 (a D2s_v5 prevista não tinha quota): nativo, Docker Engine e controlo do disco (`vm_nativo2`); rede até ao servidor ACI
 - [ ] Anotar a hora de criação e de eliminação da VM e do servidor ACI; custo de lista e custo real (*Cost Management*)
 - [ ] **Apagar o grupo de recursos no fim** (`az group delete`)
 
@@ -233,9 +238,9 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 - [x] CSV do portátil regenerados; ambientes virtualizados entre si em `*_portatil_virt` (9/12/2026)
 - [x] `regenerar_csv.py`: refaz todas as análises a partir dos dados brutos e, com `--verificar`, confirma que os CSV do repositório coincidem com eles (11/12/2026)
 - [x] Documentação para verificação e replicação: `README.md` (como verificar, caminho de um número até ao ficheiro original, como replicar) e `resultados/README.md` (inventário das corridas e regras para acrescentar resultados)
-- [ ] CSV das configurações Docker (`disco_config`, `rede_config`), da rede na *live* USB (`rede_live`), dos controlos e da cloud
-- [x] Tabela de *overhead* (`tabela_overhead.py` → `resultados/csv/overhead/`), só com diferenças significativas; falta juntar-lhe as configurações Docker, a rede na *live* USB e a VM na cloud
-- [ ] Gráficos (valores absolutos com IC95 na rede; Δ% com IC95 no resto)
+- [x] CSV das configurações Docker (`disco_config`, `rede_config`), da rede na *live* USB (`rede_live`), dos controlos e da cloud
+- [x] Tabela de *overhead* (`tabela_overhead.py` → `resultados/csv/overhead/`), só com diferenças significativas; já inclui as configurações Docker, a rede na *live* USB e a cloud
+- [x] Gráficos (valores absolutos com IC95 na rede; Δ% com IC95 no resto)
 
 **Fase 7 — Relatório (R8)**: ver Secção 7.
 
