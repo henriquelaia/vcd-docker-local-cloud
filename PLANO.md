@@ -8,15 +8,15 @@
 
 ---
 
-## 0. Ponto de situação (11/12/2026)
+## 0. Ponto de situação (13/12/2026)
 
 **Feito**
 
 - Repositório, imagem `henriquelaia/vcd-bench:1.0` publicada no Docker Hub (pública, *digest* na Fase 2) e usada por omissão em todos os scripts.
 - Portátil do 1.º projeto: `docker_desktop` (CPU, memória, disco, rede TCP e UDP, 25/11) e `nativo_live` + `docker_live` na *live* USB (CPU e memória, 1/12).
 - Análise: `parse_resultados.py` com mediana, IC95 do Δ% e teste t de Welch; `tabela_overhead.py` junta as comparações numa só tabela (`resultados/csv/overhead/`); CSV do portátil em `resultados/csv/`.
-- Relatório: Configuração Experimental redigida em `relatorio/relatorio_vcd2.tex` (compila; o resto é esqueleto). A subsecção Resultados — Configurações Docker espera pelos dados do portátil.
-- Scripts revistos a 9/12: rede face ao nativo no `docker_nativo.sh`, controlo A-B-A do disco no `azure_vm.sh`, registo do turbo e do estado do anfitrião. A parte de rede do `docker_nativo.sh` e os scripts da Azure **ainda não foram corridos** numa máquina Linux real nem na Azure: a primeira corrida de cada um serve também de teste.
+- Relatório: completo em `relatorio/relatorio_vcd2.tex` (8 páginas, compila sem avisos).
+- Scripts revistos a 9/12: rede face ao nativo no `docker_nativo.sh`, controlo A-B-A do disco no `azure_vm.sh`, registo do turbo e do estado do anfitrião. A parte de rede do `docker_nativo.sh` e os scripts da Azure foram corridos pela primeira vez a 12 e 13/12; as correções que essas corridas pediram estão no histórico do Git.
 
 **Alteração de 11/12/2026: todas as medições com Docker passam para o portátil do 1.º projeto.** Por indicação do docente, o que é medido em local tem de ser medido na máquina usada no 1.º projeto. As configurações Docker (disco e rede) tinham sido medidas a 10–11/12 noutro PC (Ryzen 7 3800X, etiquetas `ryzen_*`): esses resultados, os CSV e o texto do relatório que os usava foram retirados (ficam no histórico do Git, até ao commit `a4952e5`) e as corridas repetem-se no portátil com as etiquetas `cfg_*`. As corridas previstas para a *live* USB do Ryzen deixam de existir: a rede de containers face ao nativo mede-se na *live* USB do portátil.
 
@@ -53,7 +53,7 @@
 - No disco da VM, a escrita aleatória e a mistura de 4 KiB com Q=1 têm coeficientes de variação de 57 % a 69 % e o controlo `vm_nativo2` cai 47 % na mistura; a leitura aleatória de 4 KiB com Q=1 é estável (cerca de 1 %).
 
 
-**Por fazer, por pessoa**
+**Quem fez o quê**
 
 | Quem | O quê | Onde | Comandos |
 |---|---|---|---|
@@ -70,7 +70,7 @@
 
 | Comparação | Resultado | CSV |
 |---|---|---|
-| Docker CE face ao nativo, em Linux (`docker_live` / `nativo_live`) | CPU e memória iguais ao nativo: todas as diferenças abaixo de 1,2 % ou n. s. | `cpu_mem_live` |
+| Docker CE face ao nativo, em Linux (`docker_live` / `nativo_live`) | CPU e memória iguais ao nativo: quatro métricas n. s. e as outras duas abaixo de 0,1 % | `cpu_mem_live` |
 | Docker Desktop face ao Hyper-V, CPU | 1 *thread* −3,3 %; 2 *threads* −3,5 % n. s. | `bench_portatil_virt` |
 | Docker Desktop face ao Hyper-V, memória | sequencial 1 KiB e leitura 1 MiB n. s.; escrita 1 MiB −13 %; leitura aleatória 256 MiB −38 % | `bench_portatil_virt` |
 | Docker Desktop face ao Hyper-V, disco | aleatório 4 KiB QD1 −15 % a −26 %; misto QD32 −64 %; escrita sequencial −31 %; leitura sequencial **+26 %** | `bench_portatil_virt` |
@@ -108,7 +108,7 @@ Leitura feita antes dessas corridas:
 
 | # | Requisito do enunciado | Como é cumprido | Fase |
 |---|---|---|---|
-| R1 | Instalar e configurar a última versão do Docker | Docker Desktop (WSL2) no portátil; Docker CE no Ubuntu nativo; Docker Engine numa VM Azure | 1, 3, 5 |
+| R1 | Instalar e configurar a última versão do Docker | Docker Desktop (WSL2) no portátil; Docker CE no Ubuntu nativo (pacote `docker.io` do Ubuntu, 29.1.3, que não é a versão mais recente); Docker Engine numa VM Azure | 1, 3, 5 |
 | R2 | Desempenho de um container **local** (CPU, memória, disco, rede) | `bench.sh`, `rede.sh` e `rede_udp.sh` na imagem `vcd-bench` | 3, 4 |
 | R3 | Desempenho de um container **remoto na cloud** | Azure Container Instances (ACI) e VM Azure com Docker Engine | 5 |
 | R4 | Imagem do Docker Hub ou imagem própria publicada | imagem própria `vcd-bench` (`docker/Dockerfile`), publicada no Docker Hub | 2 |
@@ -294,4 +294,4 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 | `scripts/analise/` | `parse_resultados.py`, `tabela_overhead.py`, `regenerar_csv.py` |
 | `COMANDOS.md` | todos os comandos, passo a passo |
 | `resultados/` | `brutos/`, `csv/`, `configuracao/`, `projeto1/` |
-| `relatorio/` | fonte e PDF do relatório |
+| `relatorio/` | fonte LaTeX do relatório e figuras (o PDF gera-se com `pdflatex`) |

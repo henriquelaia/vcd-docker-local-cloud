@@ -181,7 +181,7 @@ Mede o custo do container face ao nativo **no mesmo hardware e à mesma frequên
 
 1. Arrancar o portátil pela pen com o Ubuntu 26.04.1 Desktop → **Experimentar o Ubuntu**; ligar à Internet e à corrente.
 2. *Definições → Energia → Modo de energia: Desempenho*.
-3. Num terminal (repositório privado: autenticar com o `gh`, porque o GitHub não aceita a palavra-passe da conta):
+3. Num terminal (se o repositório estiver privado, autenticar com o `gh`, porque o GitHub não aceita a palavra-passe da conta):
    ```bash
    sudo apt update && sudo apt install -y git gh
    gh auth login        # GitHub.com → HTTPS → autenticar o Git: Yes → browser
@@ -311,7 +311,7 @@ Os `.tar.gz` que os scripts criam ao lado das pastas não vão para o repositór
 Pode correr no **Azure Cloud Shell** (<https://shell.azure.com>, modo Bash), que já tem a `az`, o `git` e o `python3`.
 
 ```bash
-git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git vcd2 && cd vcd2   # privado: pede utilizador e token do GitHub
+git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git vcd2 && cd vcd2   # se estiver privado, pede utilizador e token do GitHub
 export IMAGEM=henriquelaia/vcd-bench:1.0
 export LOC=spaincentral          # uma região permitida (Secção 0); as medições usaram esta, a westeurope estava bloqueada
 

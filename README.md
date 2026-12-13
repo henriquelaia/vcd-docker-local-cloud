@@ -39,7 +39,7 @@ Todas as medições locais são feitas **no portátil do 1.º projeto** (Intel C
 | Etiqueta | Ambiente | O que mede | Estado | Comandos |
 |---|---|---|---|---|
 | `docker_desktop` | portátil, Docker Desktop 4.100.1 (WSL2) | CPU, memória, disco, rede até ao Windows | medido a 25/11/2026 | `COMANDOS.md` §3 |
-| `nativo_live`, `docker_live` | portátil, Ubuntu 26.04.1 *live* USB, Docker CE 29.1.3 | CPU e memória, nativo vs. container na mesma sessão | medido a 1/12/2026 | §4 |
+| `nativo_live`, `docker_live` | portátil, Ubuntu 26.04.1 *live* USB, Docker CE 29.1.3 (pacote `docker.io` do Ubuntu) | CPU e memória, nativo vs. container na mesma sessão | medido a 1/12/2026 | §4 |
 | `docker_live_bridge`, `docker_live_host` | o mesmo | rede de containers face ao nativo (*loopback*) | medido a 12/12/2026 | §4 |
 | `cfg_volume`, `cfg_camada`, `cfg_bind`, `cfg_volume2` | portátil, Docker Desktop | disco: volume, camada do container, *bind mount* do Windows e controlo | medido a 12/12/2026 (Docker Desktop 4.102.0; repetição) | §5.1 |
 | `cfg_bridge`, `cfg_host`, `cfg_anfitriao`, `cfg_lan` | portátil, Docker Desktop | rede: entre containers (*bridge*, *host*) e até ao Windows (nome, IP local) | medido a 11/12/2026 (Docker Desktop 4.102.0) | §5.2 |
@@ -57,7 +57,7 @@ Não é preciso repetir as medições para confirmar os números. Os CSV e a tab
 python scripts/analise/regenerar_csv.py --verificar
 ```
 
-O script refaz todas as análises numa pasta temporária e compara-as, ficheiro a ficheiro, com as de `resultados/csv/`. Tem de acabar com "Todos os CSV do repositório saem iguais dos dados brutos." As análises marcadas "(sem dados)" são cenários ainda por medir.
+O script refaz todas as análises numa pasta temporária e compara-as, ficheiro a ficheiro, com as de `resultados/csv/`. Tem de acabar com "Todos os CSV do repositório saem iguais dos dados brutos." Uma análise marcada "(sem dados)" indica que faltam as pastas de dados brutos correspondentes.
 
 - `python scripts/analise/regenerar_csv.py --listar` mostra que pastas de dados brutos entram em cada análise e qual é a referência.
 - `python scripts/analise/regenerar_csv.py` (sem opções) refaz os CSV em `resultados/csv/`.
@@ -76,7 +76,7 @@ Exemplo: "no processador, com 1 *thread*, o Docker Desktop fica 5,2 % abaixo do 
 | 4 | `resultados/csv/cpu_mem_portatil/corridas.csv` | o valor de cada uma das 10 corridas |
 | 5 | `resultados/brutos/resultados_docker_desktop_20261125_1434/cpu_t1_01.txt` … `_10.txt` | saída original do sysbench de cada corrida (linha `events per second`) |
 | 6 | `…/ambiente.txt`, na mesma pasta | onde correu: kernel, limites do container (cgroup), processador, versões das ferramentas |
-| 7 | `resultados/configuracao/docker_bench_docker_desktop_20261125_1434.txt` | `docker version`, `docker info`, imagem, WSL e plano de energia do anfitrião nessa corrida |
+| 7 | `resultados/configuracao/docker_bench_docker_desktop_20261125_1434.txt` | `docker version`, `docker info`, imagem, WSL e plano de energia do anfitrião nessa corrida (abrir num editor de texto: ver a nota sobre a codificação em [`resultados/README.md`](resultados/README.md)) |
 
 A referência (`nativo_semturbo`) segue o mesmo caminho em `resultados/projeto1/dados_brutos/resultados_nativo_semturbo_20261024_2151/`. O nome de cada pasta é `resultados_[rede_|rede_udp_]<etiqueta>_<data>_<hora>`, e o de cada ficheiro é `<teste>_<corrida>.txt` ou `.json`; os testes e os comandos exatos estão em [`COMANDOS.md`](COMANDOS.md), §10. As regras para ler os CSV (o que conta como diferença, o que não se compara) estão na §9.1.
 

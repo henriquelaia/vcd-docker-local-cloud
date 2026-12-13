@@ -24,7 +24,7 @@ Cada corrida é uma pasta `resultados_[rede_|rede_udp_]<etiqueta>_<AAAAMMDD>_<HH
 
 A corrida de aquecimento de cada teste é descartada e não fica guardada. Os comandos exatos de cada teste estão no [`COMANDOS.md`](../COMANDOS.md), §10.
 
-Em `configuracao/`, o ficheiro `docker_<teste>_<etiqueta>_<data>_<hora>.txt` é criado pelo `correr_docker_local.ps1` imediatamente antes da corrida com o mesmo nome (`docker version`, `docker info`, *digest* da imagem, `wsl --version`, `.wslconfig`, plano de energia), e o `info_host_<máquina>_<data>.txt` é o estado do Windows registado pelo `info_host.ps1`.
+Em `configuracao/`, o ficheiro `docker_<teste>_<etiqueta>_<data>_<hora>.txt` é criado pelo `correr_docker_local.ps1` imediatamente antes da corrida com o mesmo nome (`docker version`, `docker info`, *digest* da imagem, `wsl --version`, `.wslconfig`, plano de energia), e o `info_host_<máquina>_<data>.txt` é o estado do Windows registado pelo `info_host.ps1`. Os quatro ficheiros de 25/11/2026 (`docker_bench_`, `docker_rede_` e `docker_rede_udp_docker_desktop_20261125_*` e `info_host_RUIVO_20261125_1433.txt`) misturam UTF-8 com UTF-16: o GitHub mostra-os como binários, mas leem-se num editor de texto. Ficam como foram gravados.
 
 ## Corridas deste projeto (`brutos/`)
 
