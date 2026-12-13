@@ -58,15 +58,13 @@
 | Quem | O quê | Onde | Comandos |
 |---|---|---|---|
 | Alexandre | medições do portátil concluídas a 12/12 (`cfg_*`, `anfitriao_dez`, `docker_desktop_2cpu`, rede na *live* USB) | portátil i5-9300H | `COMANDOS.md` §5, §3.4 e §4 |
-| Henrique | secções dele escritas (Configuração Experimental, Configurações Docker, a parte dele das Limitações); CSV e figuras feitos; texto do Alexandre e do Daniel integrado a 13/12; bibliografia pela ordem de citação; falta a integração final quando chegar o texto abaixo | qualquer PC | `COMANDOS.md` §9 |
+| Henrique | secções dele escritas (Configuração Experimental, Configurações Docker, a parte dele das Limitações); CSV e figuras feitos; texto do Alexandre e do Daniel integrado a 13/12; bibliografia pela ordem de citação; integração e leitura final feitas a 13/12 | qualquer PC | `COMANDOS.md` §9 |
 | Daniel | medições da cloud concluídas a 13/12; custos de lista e reais entregues e grupo de recursos apagado (nota acima) | Azure | `COMANDOS.md` §6–8 |
-| Alexandre | feito a 13/12: Introdução; limitações da comparação com as máquinas virtuais; secções dele encurtadas (o relatório fica com ~7,2 páginas com a Introdução); caixas da instalação confirmadas e marcadas; secções do Daniel revistas. Falta: perguntar ao docente o prazo e se há apresentação | — | Secção 3.3 |
-| Daniel | Background e Trabalho Relacionado, Local vs. cloud e custos e a parte dele das Limitações entregues e integrados a 13/12; falta: confirmar o parágrafo e as linhas da cloud na Configuração Experimental; Abstract e Conclusões; encurtar o Background em cerca de meia página (repete parte da Arquitetura dos Ambientes); citar Louro (2018) no Trabalho relacionado ou retirar a referência; rever as secções do Alexandre | — | Secção 3.3 |
+| Alexandre | feito a 13/12: Introdução; limitações da comparação com as máquinas virtuais; secções dele encurtadas (o relatório fica com ~7,2 páginas com a Introdução); caixas da instalação confirmadas e marcadas; secções do Daniel revistas | — | Secção 3.3 |
+| Daniel | Background e Trabalho Relacionado, Local vs. cloud e custos e a parte dele das Limitações entregues e integrados a 13/12; parágrafo e linhas da cloud na Configuração Experimental confirmados; Abstract e Conclusões escritos, Background encurtado e Louro (2018) citado | — | Secção 3.3 |
 | Todos | leitura final do PDF antes da entrega | — | Secção 3.3 |
 
 **O repositório tem de permitir verificar e replicar tudo** (pedido do docente): quem mede segue as regras de [`resultados/README.md`](resultados/README.md) (scripts e etiquetas do `COMANDOS.md`, pasta da corrida inteira e sem alterações, configuração incluída, desvios ao procedimento registados aqui) e, depois de enviar dados novos, corre `python scripts/analise/regenerar_csv.py` e atualiza as tabelas de estado do `README.md` e do `resultados/README.md`.
-
-Por confirmar: prazo de entrega e se há apresentação ou demonstração ao vivo (Fase 0).
 
 **O que os dados já mostram** (portátil, N = 10; "n. s." = diferença não significativa a 5 %)
 
@@ -205,10 +203,8 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 
 **Fase 0 — Organização**
 - [x] Criar repositório no GitHub e partilhar
-- [ ] Confirmar o prazo de entrega
 - [x] Ativar **Azure for Students** (conta UBI) e confirmar as regiões permitidas
 - [x] Criar conta no Docker Hub
-- [ ] Confirmar com o professor se há apresentação ou demonstração ao vivo e em que máquina
 
 **Fase 1 — Instalação (R1)**
 - [x] Atualizar o Docker Desktop e o WSL para a versão mais recente no portátil antes das corridas que faltam; registar a versão (as corridas de 25/11 usaram a 4.100.1; a 11/12 o portátil foi atualizado para a 4.102.0, Engine 29.10.1, e `wsl --update` confirmou o WSL 3.0.5 como a versão mais recente)
