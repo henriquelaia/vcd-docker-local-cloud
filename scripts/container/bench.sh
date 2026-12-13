@@ -43,7 +43,8 @@ ONLY_FIO=${ONLY_FIO:-0}
 [ "$ONLY_CPU" = 1 ] && SKIP_FIO=1
 
 # fora de um container (referência nativa) pode ser preciso sudo
-if [ "$(id -u)" -ne 0 ]; then SUDO=sudo; sudo -v; else SUDO=""; fi
+# "sudo -v" exige um terminal; numa sessão sem terminal (VM na cloud, por SSH) usa-se "sudo -n"
+if [ "$(id -u)" -ne 0 ]; then SUDO=sudo; sudo -n true 2>/dev/null || sudo -v; else SUDO=""; fi
 
 for t in sysbench fio; do
   command -v "$t" >/dev/null || { echo "!! falta o $t  (sudo apt install sysbench fio)"; exit 1; }

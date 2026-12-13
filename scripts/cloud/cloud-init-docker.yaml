@@ -1,6 +1,8 @@
 #cloud-config
-# VM Azure para o 2.º projeto: Docker Engine (versão mais recente, repositório
-# oficial da Docker) e as ferramentas para a referência nativa.
+# So ASCII neste ficheiro: com acentos, o az vm create --custom-data envia-o mal
+# e o cloud-init rejeita-o (a VM fica sem Docker, sysbench e fio).
+# VM Azure para o 2.o projeto: Docker Engine (versao mais recente, repositorio
+# oficial da Docker) e as ferramentas para a referencia nativa.
 package_update: true
 packages:
   - ca-certificates
@@ -12,5 +14,5 @@ runcmd:
   - curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
   - sh /tmp/get-docker.sh
   - usermod -aG docker vcd
-  # evita atualizações automáticas a meio dos testes (como no 1.º projeto)
+  # evita atualizacoes automaticas a meio dos testes (como no 1.o projeto)
   - systemctl disable --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades || true

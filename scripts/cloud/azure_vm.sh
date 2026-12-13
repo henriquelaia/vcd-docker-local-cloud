@@ -59,7 +59,8 @@ criar() {
     --custom-data "$AQUI/cloud-init-docker.yaml" \
     --public-ip-sku Standard --os-disk-size-gb "$DISCO_GB" --storage-sku Premium_LRS -o none
   echo ">> À espera do cloud-init (Docker Engine)…"
-  ssh "${SSH_OPC[@]}" "$UTIL@$(ip_vm)" 'cloud-init status --wait; docker --version; sysbench --version; fio --version'
+  ssh "${SSH_OPC[@]}" "$UTIL@$(ip_vm)" 'cloud-init status --wait; docker --version && sysbench --version && fio --version' \
+    || { echo "!! O cloud-init não instalou as ferramentas: ver /var/log/cloud-init-output.log na VM"; exit 1; }
 }
 
 correr() {
