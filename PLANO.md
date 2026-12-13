@@ -34,7 +34,7 @@
 
 **Rede na *live* USB do portátil (12/12/2026, Alexandre)**
 
-- Só a rede (`SEM_BENCH=1`), com início às 16:53: `nativo_live`, `docker_live_bridge` e `docker_live_host`, em TCP, ping e UDP. Ubuntu 26.04.1, kernel 7.0.0-30, Docker CE 29.1.3, turbo desligado (`info_nativo_live_20261212_1652.txt`). O disco não foi medido nesta sessão.
+- Só a rede (`SEM_BENCH=1`), com início às 16:53: `nativo_live`, `docker_live_bridge` e `docker_live_host`, em TCP, ping e UDP. Ubuntu 26.04.1, kernel 7.0.0-30, Docker CE 29.1.3, turbo desligado (`info_nativo_live_20261212_1652.txt`). O disco não foi medido nesta sessão. Confirmado pelo Alexandre: testes presos aos processadores 0 e 1 (núcleos físicos 0 e 1), `MAXMHZ` 2400, perfil de energia `performance`, *storage driver* `overlayfs` com os dados do Docker em `tmpfs` (§4), e as 6 pastas completas (41 ficheiros TCP e 31 UDP cada).
 
 **Repetição de 12/12/2026 (Alexandre): disco `cfg_*` e `docker_desktop_2cpu`, por interferência do Windows Update**
 
