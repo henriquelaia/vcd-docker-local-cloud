@@ -32,6 +32,12 @@
 - `anfitriao_dez` (14:37–15:10): **hipervisor desligado** (`bcdedit /set hypervisorlaunchtype off` e reinício; `hipervisor presente: False`), como a referência `anfitriao` de outubro, que foi medida no modo VMware; `7_fio_anfitriao.ps1` e `9_rede_loopback.ps1` do 1.º projeto (`C:\vcd\vcd-hyperv-vs-vmware\scripts\windows`) com `-Tag anfitriao_dez` e os parâmetros de origem (fio 3.41, iperf3 3.22). Primeira leitura: leitura aleatória 4k −14 %, leitura sequencial 1M +15 %, TCP em *loopback* −8 % a −14 % face a outubro, ou seja, a referência mudou.
 - Durante as corridas foram fechadas as aplicações em segundo plano (Discord, Steam, Spotify, EA, OneDrive, SuperTux, OMEN Light Studio); o NVIDIA Share e o WidgetService são relançados pelo Windows e ficaram abertos, e dois processos da HP OMEN com privilégios de sistema não puderam ser fechados.
 
+**Repetição de 12/12/2026 (Alexandre): disco `cfg_*` e `docker_desktop_2cpu`, por interferência do Windows Update**
+
+- Motivo: o registo do sistema mostra o Windows Update a descarregar e instalar atualizações durante o `cfg_volume` de 11/12 (15:46–16:04) e durante o bench do `docker_desktop_2cpu` de 12/12 (11:55–12:07). No `docker_desktop_2cpu` duas repetições de CPU caíram para 294 e 349 eventos/s contra ~540 nas outras (CV 19 %); no disco o `cfg_volume` ficou ~30 % abaixo do controlo `cfg_volume2` (CV até 23 %). As pastas antigas (`resultados_cfg_{volume,camada,bind,volume2}_20261211_*` e `resultados_docker_desktop_2cpu_20261212_1155`) foram apagadas e substituídas; a rede `docker_desktop_2cpu` de 12/12 não coincidiu com as atualizações e mantém-se.
+- Nova sessão a 12/12, 22:03–00:30, com o **Windows Update em pausa** (até 19/12), as 4 corridas de disco seguidas e depois o `docker_desktop_2cpu`. Uma primeira tentativa (18:07) foi interrompida pela suspensão do portátil (tampa fechada às 18:42) e apagada. A sessão das 22:03 começou depois de o portátil sair da suspensão, e não de um arranque limpo; o script impediu a suspensão automática durante as corridas. Para o `docker_desktop_2cpu`, a VM do WSL2 foi reiniciada com `wsl --shutdown` e o Docker Desktop (como no `COMANDOS.md` §3.4), com 10 min de espera antes do bench.
+- Resultado: no disco o volume no início e no fim da sessão difere agora no máximo ~11 % (CV abaixo de 5 % na maioria dos testes).
+
 **Por fazer, por pessoa**
 
 | Quem | O quê | Onde | Comandos |
