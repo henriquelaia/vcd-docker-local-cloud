@@ -370,7 +370,7 @@ python3 scripts/cloud/custos_azure.py --regiao "$LOC" --moeda EUR --de-resultado
 # ou com durações indicadas à mão (por exemplo, a VM esteve ligada 3 h)
 python3 scripts/cloud/custos_azure.py --regiao "$LOC" --moeda EUR --aci-horas 1.2 --vm-horas 3
 ```
-Exemplo (westeurope, novembro de 2026): ACI com 2 vCPU e 4 GB ≈ **0,102 €/h**; VM D2s_v5 + disco P6 ≈ **0,117 €/h**. No relatório, juntar o custo real do *Cost Management* e uma métrica de custo/desempenho (por exemplo, € por milhão de eventos do sysbench).
+Exemplo (spaincentral, dezembro de 2026, os valores usados no relatório): ACI com 2 vCPU e 4 GB ≈ **0,1038 €/h**; VM D2s_v4 + disco P6 ≈ **0,1115 €/h**. Com 5,0 h de ACI e 3,0 h de VM, o estimado de lista é 0,85 €, igual ao custo real lido no *Cost Management* a 13/12. No relatório, juntar o custo real do *Cost Management* e uma métrica de custo/desempenho (por exemplo, € por milhão de eventos do sysbench).
 
 O script só soma a duração dos testes. O custo real é maior e tem de ser lido no *Cost Management*: a VM paga desde que é criada até ser apagada (anotar as duas horas), o servidor iperf3 do ACI paga enquanto estiver ligado (também durante os testes da VM), e há ainda o IP público e a conta de armazenamento.
 

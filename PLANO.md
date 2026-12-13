@@ -58,11 +58,11 @@
 | Quem | O quê | Onde | Comandos |
 |---|---|---|---|
 | Alexandre | medições do portátil concluídas a 12/12 (`cfg_*`, `anfitriao_dez`, `docker_desktop_2cpu`, rede na *live* USB) | portátil i5-9300H | `COMANDOS.md` §5, §3.4 e §4 |
-| Henrique | secções dele escritas (Configuração Experimental, Configurações Docker, a parte dele das Limitações); CSV e figuras feitos; texto do Alexandre e do Daniel integrado a 13/12; falta a integração do Abstract, da Introdução e das Conclusões e o corte para cerca de 8 páginas | qualquer PC | `COMANDOS.md` §9 |
+| Henrique | secções dele escritas (Configuração Experimental, Configurações Docker, a parte dele das Limitações); CSV e figuras feitos; texto do Alexandre e do Daniel integrado a 13/12; bibliografia pela ordem de citação; falta a integração final quando chegar o texto abaixo | qualquer PC | `COMANDOS.md` §9 |
 | Daniel | medições da cloud concluídas a 13/12; custos de lista e reais entregues e grupo de recursos apagado (nota acima) | Azure | `COMANDOS.md` §6–8 |
-| Alexandre | Arquitetura dos Ambientes; Resultados de processador e memória, disco e rede; Containers vs. máquinas virtuais; confirmar a nota da *live* USB acima | — | Secção 3.3 |
-| Daniel | Background e Trabalho Relacionado, Local vs. cloud e custos e a parte dele das Limitações entregues e integrados a 13/12; falta confirmar o parágrafo e as linhas da cloud na Configuração Experimental | — | Secção 3.3 |
-| Todos | Abstract, Introdução, Conclusões e revisão cruzada | — | Secção 3.3 |
+| Alexandre | secções dele entregues e integradas a 13/12. Falta: Introdução; limitações da comparação com as máquinas virtuais (TODO na subsecção Limitações); encurtar as secções dele em cerca de meia página; confirmar as três caixas por marcar das Fases 2 e 4 (Docker Desktop e WSL atualizados, `hello-world` e `wsl --version`, `info_host.ps1`); perguntar ao docente o prazo e se há apresentação; rever as secções do Daniel | — | Secção 3.3 |
+| Daniel | Background e Trabalho Relacionado, Local vs. cloud e custos e a parte dele das Limitações entregues e integrados a 13/12; falta: confirmar o parágrafo e as linhas da cloud na Configuração Experimental; Abstract e Conclusões; encurtar o Background em cerca de meia página (repete parte da Arquitetura dos Ambientes); citar Louro (2018) no Trabalho relacionado ou retirar a referência; rever as secções do Alexandre | — | Secção 3.3 |
+| Todos | leitura final do PDF antes da entrega | — | Secção 3.3 |
 
 **O repositório tem de permitir verificar e replicar tudo** (pedido do docente): quem mede segue as regras de [`resultados/README.md`](resultados/README.md) (scripts e etiquetas do `COMANDOS.md`, pasta da corrida inteira e sem alterações, configuração incluída, desvios ao procedimento registados aqui) e, depois de enviar dados novos, corre `python scripts/analise/regenerar_csv.py` e atualiza as tabelas de estado do `README.md` e do `resultados/README.md`.
 
