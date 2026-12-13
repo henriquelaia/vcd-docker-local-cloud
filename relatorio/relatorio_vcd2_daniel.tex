@@ -1,0 +1,428 @@
+% =============================================================================
+% Relatório do 2.º Projeto Laboratorial de VCD — formato IEEE conferência (~8 páginas)
+% Estrutura sugerida no enunciado; páginas indicativas em cada secção.
+% =============================================================================
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{icomma}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+% Título: menos de 8 palavras, centrado no tema
+\title{Containers vs. Máquinas Virtuais: Local e Cloud}
+
+\author{
+\IEEEauthorblockN{Henrique Laia (M16491), Alexandre Santos (M16740), Daniel Basílio (E11929)}
+\IEEEauthorblockA{Departamento de Informática, Universidade da Beira Interior, Covilhã, Portugal}
+}
+
+\maketitle
+
+\begin{abstract}
+Medimos o custo de containers Docker no processador, na memória, no disco e na rede, no portátil (Windows 11 e Ubuntu nativo) e na Azure (Container Instances e uma máquina virtual), e comparámo-lo com o das máquinas virtuais Hyper-V e VMware. Num Linux nativo, o container não se distingue do nativo no processador e na memória e custa 8\% a 19\% na rede. O Docker Desktop, que corre numa máquina virtual do WSL~2, fica ao nível das máquinas virtuais e perde 98\% na rede até ao anfitrião. Na Azure, o container custa até 9\% no processador e na memória e 61\% no envio TCP; a sessão custou 0,85~\texteuro.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Docker, containers, virtualização, benchmarking, cloud computing, Azure
+\end{IEEEkeywords}
+
+% -----------------------------------------------------------------------------
+\section{Introdução}
+Os containers tornaram-se a forma corrente de empacotar e distribuir aplicações, e são muitas vezes apresentados como uma alternativa mais leve às máquinas virtuais: partilham o kernel do anfitrião e dispensam o hipervisor~\cite{felter}. Essa vantagem depende, porém, de onde o container corre. Em Linux, o Docker usa diretamente o kernel do anfitrião; no Windows, o Docker Desktop corre-o dentro de uma máquina virtual do WSL~2~\cite{wsl}; e na cloud, serviços como o Azure Container Instances (ACI) correm-no numa máquina virtual gerida pelo fornecedor~\cite{aci}.
+
+Este trabalho mede o desempenho de containers Docker em local e na cloud e compara-o com o das máquinas virtuais Hyper-V e VMware Workstation do primeiro trabalho laboratorial~\cite{projeto1}. As medições locais foram feitas no mesmo portátil, com os mesmos testes (\texttt{sysbench}, \texttt{fio}, \texttt{iperf3} e \texttt{ping}), as mesmas versões das ferramentas e os mesmos limites de recursos, o que permite comparar os valores diretamente. Pretende-se saber quanto custa um container face ao sistema nativo, e se esse custo é do container ou da máquina virtual que o rodeia; como se comparam o Docker Desktop e as máquinas virtuais no processador, na memória, no disco e na rede; e quanto custam e como se comportam as alternativas na Azure.
+
+As contribuições são: (i)~a separação entre o custo do container, medido com o Docker CE num Linux nativo, e o da máquina virtual do WSL~2; (ii)~a comparação de três locais para os dados e de quatro percursos de rede no Docker Desktop, que mostra onde está o custo da pilha no Windows; e (iii)~medições no ACI e numa máquina virtual da Azure, com custos. Os dados brutos, os \textit{scripts} e a análise estão no repositório do trabalho~\cite{repo}. A Secção~\ref{sec:background} resume os conceitos e o trabalho relacionado, a Secção~\ref{sec:arquitetura} descreve as pilhas comparadas, a Secção~\ref{sec:config} a configuração experimental, a Secção~\ref{sec:resultados} os resultados e a Secção~\ref{sec:conclusoes} as conclusões.
+
+% -----------------------------------------------------------------------------
+\section{Background e Trabalho Relacionado}
+\label{sec:background}
+\subsection{Containers e Docker}
+Um \textit{container} é um processo (ou grupo de processos) Linux isolado, que partilha o \textit{kernel} do anfitrião. Ao contrário de uma máquina virtual, não tem \textit{kernel} nem hardware virtual próprios, e por isso não há um hipervisor entre a aplicação e o sistema operativo. O isolamento resulta de dois mecanismos do \textit{kernel}. Os \textit{namespaces} dão a cada container a sua própria vista de recursos globais, como os processos (PID), a rede, os pontos de montagem, o nome da máquina ou os utilizadores~\cite{namespaces}. Os \textit{control groups} (\textit{cgroups}) limitam e contabilizam os recursos que o container pode usar, como o tempo de processador, a memória e a E/S~\cite{cgroups}. São estes mecanismos que os parâmetros \texttt{-{}-cpuset-cpus} e \texttt{-{}-memory} usam neste trabalho.
+
+O Docker~\cite{docker} junta estes mecanismos a um formato de imagem e a um sistema de distribuição. Uma imagem é uma pilha de camadas só de leitura, e cada container acrescenta-lhe uma camada de escrita. No \textit{storage driver} \texttt{overlay2}, as camadas da imagem são os \texttt{lowerdir} do OverlayFS, a camada do container é o \texttt{upperdir}, e o container vê a união dos dois~\cite{overlayfs}. Os \textit{volumes} contornam o \textit{storage driver} e por isso são recomendados para cargas com muita escrita~\cite{overlayfs}. Este trabalho compara precisamente estes locais de armazenamento. As imagens são distribuídas por registos, como o Docker Hub, de onde todos os ambientes puxam a imagem \texttt{henriquelaia/vcd-bench:1.0}. No Windows, o Docker Desktop corre o Engine dentro de uma máquina virtual do WSL~2~\cite{wsl}, pelo que um container aí é um container \emph{dentro de uma máquina virtual} (Secção~\ref{sec:arquitetura}).
+
+\subsection{Execução de containers na cloud}
+O Azure Container Instances (ACI) executa containers sem o utilizador gerir máquinas virtuais. O utilizador define os vCPU e a memória de cada \textit{container group}, a faturação é por segundo, e o isolamento é feito por hipervisor, como numa máquina virtual~\cite{aci}. Os \textit{container groups} podem ser ligados a uma rede virtual e montar partilhas Azure Files como armazenamento persistente~\cite{aci}, as duas funcionalidades usadas neste trabalho. Em contrapartida, o utilizador não escolhe o processador físico nem pode limpar a \textit{cache} de páginas.
+
+\subsection{Trabalho relacionado}
+A comparação de desempenho entre containers e máquinas virtuais está bem estudada. Felter~\textit{et al.}~\cite{felter} compararam o Docker e o KVM com Linux nativo em cargas de processador, memória, armazenamento e rede. Concluíram que os containers têm um desempenho igual ou melhor do que o das máquinas virtuais em quase todos os casos: por exemplo, no Linpack o Docker ficou a ${\approx}0\%$ do nativo e o KVM sem afinação a $-17\%$, e na E/S aleatória do \texttt{fio} o Docker não mostrou custo e o KVM entregou cerca de metade dos IOPS. O mesmo estudo mostra que o custo do Docker está na rede e no sistema de ficheiros: o NAT do Docker duplicou a latência de ida e volta num teste \texttt{netperf}, e o AUFS acrescentou custo em cargas intensivas de disco, o que levou os autores a recomendar \textit{volumes}~\cite{felter}. Estes dois pontos motivam as comparações de rede (\textit{bridge} contra \textit{host}) e de disco (volume, camada, \textit{bind mount}) deste trabalho.
+
+Louro~\cite{louro} comparou, numa dissertação da UBI, o Hyper-V com \textit{Failover Clustering} e o Docker em modo Swarm, em dois nós físicos, com IOzone, RAMspeed, iPerf3 e Geekbench, e mediu o tempo de migração. O Docker teve em geral melhor desempenho e migrou as cargas em cerca de 6~s, contra 15 a 18~s no Hyper-V. O foco é a alta disponibilidade em \textit{cluster}; este trabalho mede o custo do container num único anfitrião, separando-o do da máquina virtual que o rodeia.
+
+O primeiro trabalho laboratorial do grupo~\cite{projeto1} compara o Hyper-V e o VMware Workstation com o sistema nativo, e é a referência de máquinas virtuais deste artigo.
+
+Este trabalho acrescenta três aspetos. Mede o Docker no mesmo portátil e com os mesmos testes e versões do estudo anterior, o que permite compará-lo com as máquinas virtuais. Distingue o custo do container do custo da máquina virtual do WSL~2, com o Docker CE em Linux nativo. E acrescenta medições em cloud (ACI e VM Azure com Docker Engine), com custos. Todas as medições são recentes (novembro e dezembro de 2026), com as versões mais recentes do Docker à data.
+
+% -----------------------------------------------------------------------------
+\section{Arquitetura dos Ambientes}
+\label{sec:arquitetura}
+Uma máquina virtual corre o seu próprio kernel sobre um processador, memória e dispositivos virtuais fornecidos por um hipervisor. No Hyper-V, de tipo~1, o próprio Windows passa a correr numa partição raiz ao lado das máquinas virtuais; no VMware Workstation, de tipo~2, o hipervisor é uma aplicação do Windows. Um container não tem kernel próprio (Secção~\ref{sec:background}): as instruções correm diretamente no processador e as chamadas ao sistema vão ao kernel do anfitrião. A Fig.~\ref{fig:pilhas} mostra as seis pilhas comparadas.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  cam/.style={draw, minimum width=2.6cm, minimum height=0.48cm, inner sep=1pt, align=center},
+  hw/.style={cam, fill=black!25},
+  virt/.style={cam, fill=black!10},
+  cont/.style={cam, fill=white, dashed},
+  lbl/.style={align=center, font=\scriptsize\bfseries}]
+% (a) Hyper-V
+\node[hw]   at (0,0)    {\textit{Hardware} (portátil)};
+\node[virt] at (0,0.5)  {Hipervisor Hyper-V};
+\node[cam]  at (0,1.0)  {VM: kernel Ubuntu};
+\node[cam]  at (0,1.5)  {\textit{benchmark}};
+\node[lbl]  at (0,-0.6) {(a) VM Hyper-V\\(tipo 1, 1.º trabalho)};
+% (b) VMware
+\node[hw]   at (2.95,0)   {\textit{Hardware} (portátil)};
+\node[cam]  at (2.95,0.5) {Windows 11};
+\node[virt] at (2.95,1.0) {VMware Workstation};
+\node[cam]  at (2.95,1.5) {VM: kernel Ubuntu};
+\node[cam]  at (2.95,2.0) {\textit{benchmark}};
+\node[lbl]  at (2.95,-0.6) {(b) VM VMware\\(tipo 2, 1.º trabalho)};
+% (c) Docker Desktop
+\node[hw]   at (5.9,0)   {\textit{Hardware} (portátil)};
+\node[virt] at (5.9,0.5) {Hipervisor Hyper-V};
+\node[cam]  at (5.9,1.0) {VM WSL 2: kernel 6.18};
+\node[cont] at (5.9,1.5) {container};
+\node[cam]  at (5.9,2.0) {\textit{benchmark}};
+\node[lbl]  at (5.9,-0.6) {(c) Docker Desktop\\(Windows)};
+% (d) Docker CE live
+\node[hw]   at (8.85,0)   {\textit{Hardware} (portátil)};
+\node[cam]  at (8.85,0.5) {Kernel Ubuntu (nativo)};
+\node[cont] at (8.85,1.0) {container};
+\node[cam]  at (8.85,1.5) {\textit{benchmark}};
+\node[lbl]  at (8.85,-0.6) {(d) Docker CE\\(Ubuntu \textit{live})};
+% (e) VM Azure
+\node[hw]   at (11.8,0)   {\textit{Hardware} Azure};
+\node[virt] at (11.8,0.5) {Hipervisor Azure};
+\node[cam]  at (11.8,1.0) {VM: kernel Ubuntu};
+\node[cont] at (11.8,1.5) {container};
+\node[cam]  at (11.8,2.0) {\textit{benchmark}};
+\node[lbl]  at (11.8,-0.6) {(e) VM Azure\\com Docker Engine};
+% (f) ACI
+\node[hw]   at (14.75,0)   {\textit{Hardware} Azure};
+\node[virt] at (14.75,0.5) {Hipervisor Azure};
+\node[cam]  at (14.75,1.0) {VM gerida (kernel 6.1)};
+\node[cont] at (14.75,1.5) {container};
+\node[cam]  at (14.75,2.0) {\textit{benchmark}};
+\node[lbl]  at (14.75,-0.6) {(f) Azure Container\\Instances};
+\end{tikzpicture}
+\caption{Pilhas de software comparadas. A cinzento-claro, as camadas de virtualização; a tracejado, o container. Nas pilhas (c), (e) e (f) o container corre dentro de uma máquina virtual; só em (d) corre diretamente sobre o kernel que controla o \textit{hardware}.}
+\label{fig:pilhas}
+\end{figure*}
+
+No Docker Desktop (Fig.~\ref{fig:pilhas}c), o Docker Engine corre numa máquina virtual do WSL~2 gerida pelo Hyper-V, e o container herda o custo dela. Ao contrário das do primeiro trabalho, essa máquina virtual é partilhada por todos os containers, tem por omissão todos os processadores e metade da memória do anfitrião (8 processadores e 7,7~GiB) e não prende os processadores a núcleos físicos. No Ubuntu arrancado por \textit{pen} (d), o container corre sobre o kernel que controla o \textit{hardware}: é a única pilha que isola o custo do container. Na cloud, a VM com Docker Engine (e) e o ACI (f) correm ambos sobre o hipervisor da Azure; no ACI, a máquina virtual é gerida pela Azure e o utilizador não a vê.
+
+\textbf{Percursos de E/S.} No Docker Desktop, o disco e a rede atravessam a fronteira entre a máquina virtual do WSL~2 e o Windows. Um \textit{volume} é uma pasta num \texttt{ext4} guardado num disco virtual (VHDX), que é um ficheiro no NTFS; um \textit{bind mount} de uma pasta do Windows chega à máquina virtual pelo protocolo 9P. Os containers ligam-se entre si por uma \textit{bridge} dentro da máquina virtual, como num Linux nativo, mas o tráfego para \texttt{host.docker.internal} (\texttt{192.168.65.254}) é reencaminhado por um \textit{proxy} do Docker Desktop que corre no Windows: o servidor \texttt{iperf3} do anfitrião vê as ligações a chegar de \texttt{127.0.0.1}, e não de uma interface virtual como nas máquinas virtuais do primeiro trabalho.
+
+% -----------------------------------------------------------------------------
+\section{Configuração Experimental}
+\label{sec:config}
+% (1--2 páginas) Máquinas e versões (tabela); imagem vcd-bench e digest;
+% limites (2 CPUs em núcleos físicos diferentes, 4 GB sem swap);
+% benchmarks e parâmetros; procedimento (aquecimento, N=10, IC95);
+% referência nativa e cálculo do overhead; custos (preços e duração).
+
+\subsection{Máquina}
+Todas as medições locais foram feitas no portátil do primeiro trabalho~\cite{projeto1} (Tabela~\ref{tab:maquinas}). É nele que estão as máquinas virtuais e a referência nativa, por isso os valores dos containers são comparados, em valor absoluto, com os do Hyper-V e do VMware Workstation, e as configurações Docker são comparadas entre si no mesmo hardware.
+
+\begin{table}[t]
+\caption{Máquina local}
+\label{tab:maquinas}
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Processador & Intel Core i5-9300H, 4 núcleos / 8 \textit{threads} \\
+Memória & 16 GB DDR4-2666 \\
+Disco & NVMe Samsung PM981 \\
+Sistema & Windows 11 Home, \textit{build} 26300 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ambientes e versões}
+A Tabela~\ref{tab:ambientes} resume os ambientes. No Windows, o Docker Desktop corre o Docker Engine dentro de uma máquina virtual do WSL~2 (\textit{Windows Subsystem for Linux}), que por sua vez corre sobre o hipervisor Hyper-V. Um container no Docker Desktop é, portanto, um container \emph{dentro de uma máquina virtual}, e o que se mede é a pilha inteira. Para medir só o container, instalou-se o Docker CE num Ubuntu 26.04.1 arrancado por \textit{pen} USB (\textit{live}), sem Windows nem WSL~2, e correram-se os mesmos testes fora e dentro de um container, na mesma sessão.
+
+\begin{table}[t]
+\caption{Ambientes e versões}
+\label{tab:ambientes}
+\centering
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Ambiente} & \textbf{Docker} & \textbf{Kernel} & \textbf{Imagens} \\
+\midrule
+Docker Desktop 4.100.1 & 29.9.3 & 6.18.58 (WSL 3.0.5) & overlay2 \\
+Docker Desktop 4.102.0 & 29.10.1 & 6.18.58 (WSL 3.0.5) & overlay2 \\
+Docker CE, Ubuntu \textit{live} & 29.1.3 & 7.0.0-30 & overlayfs \\
+Docker Engine, VM Azure & 29.10.2 & 7.0.0-1024-azure & overlayfs \\
+ACI (Azure) & gerido & 6.1.158 & gerido \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em cada sessão usou-se a versão do Docker mais recente à data. A coluna ``Imagens'' indica o \textit{storage driver}: \texttt{overlay2} no Docker Desktop e, no Docker CE, o \textit{image store} do containerd, com o \textit{snapshotter} \texttt{overlayfs}. Os dois sobrepõem as camadas da imagem com o OverlayFS do kernel. A comparação com as máquinas virtuais (25 de novembro) usou o Docker Desktop 4.100.1; as configurações Docker e os controlos (11 e 12 de dezembro) usaram o 4.102.0, com o mesmo kernel do WSL~2.
+
+Na cloud usaram-se dois serviços da Azure, ambos na região \texttt{spaincentral}: o Azure Container Instances (ACI), que corre o container sem máquina virtual gerida pelo utilizador, com 2~vCPU e 4~GB, e uma máquina virtual \texttt{Standard\_D2s\_v4} (2~vCPU, 8~GiB, não \textit{burstable}) com Ubuntu 26.04.1 e Docker Engine, onde os mesmos testes correram fora e dentro de um container. O plano previa uma \texttt{D2s\_v5}, mas a subscrição de estudante tinha quota nula nas famílias v5 e v6 em todas as regiões permitidas, e o pedido de aumento foi recusado. Os processadores são diferentes (Xeon Platinum 8370C no ACI e 8272CL na máquina virtual) e, nos dois casos, os 2~vCPU são as duas \textit{threads} de um núcleo: os valores da cloud não se comparam em absoluto com os do portátil nem entre os dois serviços.
+
+\subsection{Imagem e limites de recursos}
+Todos os testes usam a mesma imagem, \texttt{henriquelaia/vcd-bench:1.0}, publicada no Docker Hub~\cite{repo}. Parte de \texttt{ubuntu:26.04}, o sistema dos convidados do primeiro trabalho, e contém o \texttt{sysbench}~1.0.20, o \texttt{fio}~3.41 e o \texttt{iperf3}~3.20, as versões usadas nas máquinas virtuais; a construção falha se alguma for diferente. As corridas de 25 de novembro e de 1 de dezembro são anteriores à publicação e usaram a imagem construída localmente a partir do mesmo \texttt{Dockerfile}: as ferramentas são as mesmas, mas o \textit{digest} é outro.
+
+Cada container é limitado aos recursos das máquinas virtuais do primeiro trabalho (2~vCPU sem SMT e 4096~MB): dois processadores lógicos em núcleos diferentes (\texttt{-{}-cpuset-cpus}) e 4~GB sem \textit{swap} (\texttt{-{}-memory=4g -{}-memory-swap=4g}). No Linux nativo, os dois processadores são núcleos físicos distintos. No Docker Desktop, são dois processadores da máquina virtual do WSL~2, que o hipervisor não prende a núcleos físicos. Essa máquina virtual tinha 8 processadores e 7,7~GiB.
+
+\subsection{Cargas de trabalho e procedimento}
+As cargas são as do primeiro trabalho~\cite{projeto1}, sem alterar parâmetros: \texttt{sysbench} para o processador (primos até 20\,000, com 1 e 2 \textit{threads}) e para a memória (escrita sequencial com blocos de 1~KiB, escrita e leitura sequenciais com blocos de 1~MiB e leitura aleatória num \textit{buffer} de 256~MiB); \texttt{fio} com \texttt{libaio} e E/S direta num ficheiro de 4~GiB (leitura, escrita e mistura aleatórias de 4~KiB com $Q=1$, mistura com $Q=32$, e leitura e escrita sequenciais de 1~MiB com $Q=16$); \texttt{iperf3} em TCP (envio, sentido inverso e 4 ligações) e em UDP (1~Mbit/s, 100~Mbit/s e 1~Gbit/s); e \texttt{ping} para a latência.
+
+Cada bateria começa com uma corrida de aquecimento, que é descartada, seguida de $N=10$ repetições. A \textit{cache} de páginas é limpa antes de cada teste de disco (no ACI não é possível, e os testes usam E/S direta). Para cada métrica calculam-se a média, o desvio-padrão e o intervalo de confiança a 95\%. A variação de um ambiente face à sua referência é
+\begin{equation}
+\Delta\% = \frac{\mu_{\text{ambiente}} - \mu_{\text{referência}}}{\mu_{\text{referência}}} \times 100,
+\end{equation}
+com o intervalo de confiança a 95\% obtido pelo método delta sobre a razão das médias. Uma diferença só é apresentada como perda ou ganho se o teste $t$ de Welch dê $p < 0{,}05$; caso contrário, é indicada como não significativa (n.~s.).
+
+\subsection{Configurações Docker comparadas}
+Compararam-se três locais para os dados do container e quatro percursos de rede, sempre com a mesma imagem e os mesmos limites.
+
+\textbf{Disco.} (i)~Um \textit{volume} Docker, guardado em \texttt{ext4} no disco virtual do WSL~2; (ii)~a camada de escrita do próprio container, sobre o OverlayFS; (iii)~um \textit{bind mount} de uma pasta do Windows (NTFS), que a máquina virtual do WSL~2 acede através do protocolo 9P. O volume foi medido duas vezes, no início e no fim da sessão, para saber quanto variam os resultados ao longo dela.
+
+\textbf{Rede.} (i)~Dois containers numa rede \textit{bridge} definida pelo utilizador; (ii)~dois containers com \texttt{-{}-network host}, que no Docker Desktop é a rede da máquina virtual do WSL~2 e não a do Windows; (iii)~um container para um servidor \texttt{iperf3} no Windows anfitrião, pelo nome \texttt{host.docker.internal}; (iv)~o mesmo servidor, pelo endereço IP da rede local. O percurso~(iii) é o equivalente ao tráfego convidado$\rightarrow$anfitrião das máquinas virtuais. No percurso~(ii), o servidor é o endereço \texttt{127.0.0.1} em TCP; em UDP o \texttt{iperf3} não arranca para esse endereço com o \textit{host networking} do Docker Desktop, e usou-se o endereço da própria máquina virtual (\texttt{192.168.65.3}), que o Linux também entrega pelo \textit{loopback}.
+
+Antes de cada sessão, o anfitrião foi preparado como no primeiro trabalho: hipervisor ligado, plano de energia ``Elevado desempenho'' e pasta de dados do Docker excluída da análise do Microsoft Defender. Os comandos, os \textit{scripts} e os dados brutos estão no repositório do trabalho~\cite{repo}.
+
+% -----------------------------------------------------------------------------
+\section{Resultados Experimentais}
+\label{sec:resultados}
+% (1--2 páginas) Figuras e tabelas com interpretação.
+\subsection{Processador e memória}
+A Fig.~\ref{fig:cpu_mem} compara o Docker Desktop e as máquinas virtuais do primeiro trabalho com o Linux nativo do mesmo portátil, à mesma frequência (2,4~GHz, sem \textit{turbo}). No processador, o Docker Desktop perde 5,2\% com uma \textit{thread} e 11,4\% com duas, entre o Hyper-V ($-1{,}9\%$ e $-8{,}2\%$) e o VMware ($-4{,}4\%$ e $-10{,}9\%$). Na memória sequencial perde 14\% a 30\%, também ao nível das máquinas virtuais. A exceção é a leitura aleatória num \textit{buffer} de 256~MiB: $-55\%$, contra $-27\%$ no Hyper-V e $-47\%$ no VMware. É o teste mais sensível à tradução de endereços, que numa máquina virtual passa por duas tabelas de páginas. A escrita com blocos de 1~KiB, acima do nativo nos três ambientes, tem um CV de 19\% no nativo e não é interpretada.
+
+O Docker CE no Ubuntu \textit{live}, medido na mesma sessão que o nativo, não se distingue dele: quatro das seis métricas não têm diferença significativa e as outras duas diferem menos de 0,1\%. O container não custa nada no processador nem na memória, e a perda do Docker Desktop vem da máquina virtual do WSL~2. Também não vem de ela ter mais recursos do que as do primeiro trabalho: limitada a 2 processadores e 4~GB (\texttt{.wslconfig}), dá o mesmo com duas \textit{threads} (535 contra 533~eventos/s), e a leitura aleatória continua 35\% abaixo do Hyper-V.
+\begin{figure}[t]
+\centering
+\input{figuras/fig_cpu_mem}
+\caption{Processador e memória face ao Linux nativo ($\Delta\%$ da média, com IC95).}
+\label{fig:cpu_mem}
+\end{figure}
+
+\subsection{Disco}
+\label{sec:disco}
+A Fig.~\ref{fig:disco} usa como referência o Windows anfitrião de outubro, com o hipervisor desligado. Com os dados num \textit{volume}, o Docker Desktop perde 56\% a 74\% nos testes aleatórios com $Q=1$, um pouco mais do que o Hyper-V (49\% a 65\%), 50\% na mistura com $Q=32$ (Hyper-V $+38\%$, VMware $-83\%$) e 41\% na escrita sequencial. Na leitura sequencial fica 34\% acima do anfitrião, com um IC95 largo: o \texttt{fio} pede E/S direta, mas o disco virtual do WSL~2 é um ficheiro no NTFS que o Windows pode manter em \textit{cache}.
+
+A referência repetida em dezembro, com os mesmos \textit{scripts}, mudou: os testes aleatórios estão 13\% a 25\% abaixo dos de outubro, a escrita sequencial 21\% abaixo e a leitura sequencial 15\% acima. Parte da distância entre o Docker Desktop (novembro) e as máquinas virtuais (outubro) pode, por isso, vir do próprio Windows. Face à referência de dezembro, o Docker Desktop perde 33\% a 66\%, e a conclusão mantém-se: com um volume, o disco do Docker Desktop custa o mesmo que o de uma máquina virtual Hyper-V, porque percorre o mesmo caminho (sistema de ficheiros do convidado, disco virtual e NTFS do anfitrião).
+\begin{figure}[t]
+\centering
+\input{figuras/fig_disco}
+\caption{Disco face ao Windows anfitrião de outubro ($\Delta\%$ da média, com IC95).}
+\label{fig:disco}
+\end{figure}
+
+\subsection{Rede}
+\label{sec:rede}
+A Fig.~\ref{fig:rede_tcp} ordena os percursos pelo débito TCP. De um container para o Windows anfitrião, o percurso equivalente ao das máquinas virtuais, o Docker Desktop envia 423~Mbit/s e recebe 129~Mbit/s, contra 3,5 e 6,2~Gbit/s do Hyper-V e 2,4 e 2,1~Gbit/s do VMware. A latência é quase o triplo da do Hyper-V (1,32 contra 0,46~ms) e, em UDP a 1~Gbit/s, o Docker Desktop entrega 213~Mbit/s com 39\% de perdas, contra 977~Mbit/s e 2\% no Hyper-V; a 1 e a 100~Mbit/s, os três entregam o débito pedido.
+
+Este percurso passa pelo \textit{proxy} do Docker Desktop (Secção~\ref{sec:arquitetura}), cujo débito depende dos processadores da máquina virtual: com 2, o envio desce para 226~Mbit/s e a receção para 50~Mbit/s. A rede de containers não é a causa: dentro da máquina virtual do WSL~2, dois containers trocam 12,7 a 15,5~Gbit/s, 3,6 a 4,4 vezes mais do que o Hyper-V até ao anfitrião (Secção~\ref{sec:config_docker}).
+\begin{figure}[t]
+\centering
+\input{figuras/fig_rede_tcp}
+\caption{Débito TCP no envio, por percurso (média e IC95; escala logarítmica).}
+\label{fig:rede_tcp}
+\end{figure}
+
+\subsection{Containers vs. máquinas virtuais (1.º projeto)}
+\begin{table}[t]
+\caption{Custo face ao sistema nativo da mesma máquina ($\Delta\%$)}
+\label{tab:containers_vms}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Docker}} & \multicolumn{2}{c}{\textbf{Máquina virtual}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Teste} & \textbf{CE} & \textbf{Desktop} & \textbf{Hyper-V} & \textbf{VMware} \\
+\midrule
+CPU, 1 \textit{thread} & n.~s. & $-5{,}2$ & $-1{,}9$ & $-4{,}4$ \\
+CPU, 2 \textit{threads} & $+0{,}1$ & $-11{,}4$ & $-8{,}2$ & $-10{,}9$ \\
+Mem. leit. 1~MiB & $+0{,}1$ & $-14{,}2$ & $-12{,}2$ & $-13{,}1$ \\
+Mem. escr. 1~MiB & n.~s. & $-29{,}9$ & $-19{,}3$ & $-20{,}4$ \\
+Mem. aleat. 256~MiB & n.~s. & $-54{,}8$ & $-26{,}8$ & $-46{,}9$ \\
+Disco leit. aleat. 4k & --- & $-56{,}2$ & $-48{,}6$ & $-14{,}1$ \\
+Disco mista 4k, $Q=32$ & --- & $-50{,}2$ & $+38{,}4$ & $-83{,}2$ \\
+Rede TCP, envio & $-8{,}4^{a}$ & $-97{,}7^{b}$ & $-80{,}4^{b}$ & $-86{,}9^{b}$ \\
+\bottomrule
+\multicolumn{5}{@{}p{\columnwidth}@{}}{Referências: Linux nativo (CPU e memória), Windows anfitrião de outubro (disco) e \textit{loopback} do sistema (rede). --- não medido. $^{a}$\textit{Bridge} entre containers; em modo \textit{host}, n.~s. $^{b}$Para o anfitrião.} \\
+\end{tabular}
+\end{table}
+
+A Tabela~\ref{tab:containers_vms} resume o custo de cada ambiente face ao sistema nativo da mesma máquina. No processador e na memória a referência é estável: o Linux nativo deu 301,0 e 300,8~eventos/s em outubro e em dezembro, e 33\,199 e 33\,190~MiB/s na leitura de memória. Num Linux nativo, o container é mais leve do que uma máquina virtual: não se distingue do nativo no processador e na memória, onde as máquinas virtuais perdem 2\% a 47\%, e a \textit{bridge} custa 8\% a 19\% na rede, contra 80\% a 87\% das máquinas virtuais até ao anfitrião. No Windows, o Docker Desktop \emph{é} uma máquina virtual: fica ao nível do Hyper-V e do VMware no processador, na memória sequencial e no disco, abaixo deles na leitura aleatória de memória e uma ordem de grandeza abaixo na rede até ao anfitrião. Para quem usa containers no Windows, isto dá três regras: manter os dados em \textit{volumes} e não em pastas do Windows, ligar os serviços entre si numa rede de containers em vez de passar pelo anfitrião e, quando o desempenho conta, preferir um anfitrião Linux.
+
+\subsection{Configurações Docker}
+\label{sec:config_docker}
+\textbf{Disco.} A Tabela~\ref{tab:disco_config} mostra o volume em valor absoluto e as outras configurações em variação face a ele. A camada de escrita do container não se distingue do volume em cinco dos seis testes, e a diferença no sexto (5,7\% na escrita aleatória) está dentro da variação da sessão. O ficheiro de teste é novo, por isso é criado na camada superior do OverlayFS, que está no mesmo disco virtual \texttt{ext4} dos volumes; o OverlayFS só teria custo ao alterar um ficheiro que viesse da imagem.
+
+\begin{table}[t]
+\caption{Disco no Docker Desktop: variação face ao volume ($\Delta\%$ $\pm$ IC95)}
+\label{tab:disco_config}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Teste} & \textbf{Volume} & \textbf{Camada} & \textbf{\textit{Bind}} & \textbf{Volume (fim)} \\
+\midrule
+Leit. aleat. 4k, $Q=1$ & 3466 & n.~s. & $-15{,}4 \pm 3{,}3$ & $+6{,}0 \pm 3{,}5$ \\
+Escr. aleat. 4k, $Q=1$ & 4414 & $-5{,}7 \pm 3{,}2$ & $-69{,}8 \pm 1{,}7$ & n.~s. \\
+Mista 4k, $Q=1$ & 3792 & n.~s. & $-58{,}3 \pm 4{,}4$ & n.~s. \\
+Mista 4k, $Q=32$ & 25\,640 & n.~s. & $-90{,}3 \pm 0{,}9$ & $+11{,}9 \pm 8{,}9$ \\
+Leit. seq. 1M, $Q=16$ & 1707 & n.~s. & $-91{,}8 \pm 0{,}4$ & n.~s. \\
+Escr. seq. 1M, $Q=16$ & 1343 & n.~s. & $-83{,}0 \pm 2{,}3$ & n.~s. \\
+\bottomrule
+\multicolumn{5}{@{}l@{}}{Volume em IOPS (4k) e MiB/s (1M); restantes colunas em \%.}
+\end{tabular}
+\end{table}
+
+O \textit{bind mount} de uma pasta do Windows é a única configuração com um custo claro: perde 58\% a 92\% em cinco dos seis testes, e a leitura sequencial cai de 1707 para 139~MiB/s. Cada operação sai da máquina virtual do WSL~2 como um pedido 9P a um servidor de ficheiros no Windows, e esse percurso não aproveita a profundidade de fila: na mistura aleatória, o volume passa de 3792 para 25\,640~IOPS entre $Q=1$ e $Q=32$ (6,8 vezes), e o \textit{bind mount} de 1582 para 2492 (1,6 vezes).
+
+O volume medido no fim da sessão não se distingue do medido no início em quatro testes e fica 6\% e 12\% acima nos outros dois (leitura aleatória e mistura com $Q=32$). A variação ao longo da sessão é, portanto, de cerca de 12\%, e só se tiram conclusões de diferenças maiores. O \textit{bind mount} fica abaixo das duas medições do volume em todos os testes; a perda na leitura aleatória (15\%) é a única próxima dessa margem.
+
+\textbf{Rede.} A Tabela~\ref{tab:rede_config} mostra os quatro percursos em valor absoluto, e a Fig.~\ref{fig:rede_tcp} situa-os face ao nativo e às máquinas virtuais. Entre containers, a rede é rápida: 12,7~Gbit/s pela \textit{bridge} e 15,5~Gbit/s com \texttt{-{}-network host}. A \textit{bridge} custa 18\% a 23\% do débito TCP do modo \textit{host} e aumenta a latência de 0,052 para 0,082~ms: é o preço do par de interfaces virtuais, da \textit{bridge} e das regras de filtragem.
+
+\begin{table}[t]
+\caption{Rede no Docker Desktop, por percurso (médias, $N=10$)}
+\label{tab:rede_config}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Entre containers}} & \multicolumn{2}{c}{\textbf{Até ao Windows}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Teste} & \textbf{\textit{Bridge}} & \textbf{\textit{Host}} & \textbf{Nome} & \textbf{IP local} \\
+\midrule
+TCP envio (Mbit/s) & 12\,720 & 15\,481 & 268 & 290 \\
+TCP receção (Mbit/s) & 12\,278 & 15\,484 & 74 & 84 \\
+TCP 4 ligações (Mbit/s) & 21\,605 & 28\,105 & 240 & 275 \\
+Latência média (ms) & 0,082 & 0,052 & 1,53 & 1,93 \\
+UDP 1 Gbit/s: débito (Mbit/s) & 493 & 998$^{*}$ & 139 & 163 \\
+UDP 1 Gbit/s: perdas (\%) & 0,1 & 0,2$^{*}$ & 35,7 & 37,3 \\
+\bottomrule
+\multicolumn{5}{@{}l@{}}{$^{*}$Datagramas de 32~KiB (1448~bytes nos outros percursos).}
+\end{tabular}
+\end{table}
+
+Do container até ao Windows, o débito TCP é de 268 a 290~Mbit/s no envio e de 74 a 84~Mbit/s na receção, cerca de 45 vezes e mais de 140 vezes abaixo da \textit{bridge}. A latência sobe de 0,08 para 1,5 a 1,9~ms, e em UDP a 1~Gbit/s perdem-se 36\% a 37\% dos datagramas. Usar o endereço IP da rede local em vez de \texttt{host.docker.internal} não muda o resultado. O débito de 129 a 423~Mbit/s medido a 25 de novembro para o anfitrião mede, por isso, a ligação do Docker Desktop ao Windows e não a rede de containers.
+
+Em UDP a 1~Gbit/s, a \textit{bridge} entrega 493~Mbit/s com 0,1\% de perdas: o limite está no emissor e não na rede. O valor do modo \textit{host} não é comparável, porque o \texttt{iperf3} escolhe o tamanho do datagrama pelo percurso e, no \textit{loopback}, envia datagramas de 32~KiB, 22 vezes menos por segundo para o mesmo débito.
+
+\textbf{Sem o WSL~2.} No Ubuntu arrancado por \textit{pen} USB, a referência é o \textit{loopback} nativo (28,6~Gbit/s). A \textit{bridge} perde 8\% a 10\% em TCP com uma ligação e 19\% com quatro, e a latência passa de 0,029 para 0,042~ms. Com \texttt{-{}-network host} o débito com uma ligação e a latência não se distinguem do nativo; com quatro ligações fica 11\% abaixo. Em UDP a 1~Gbit/s, os dois modos entregam o débito pedido sem perdas. O custo da rede de um container é, assim, da ordem de 10\%, e a diferença de duas ordens de grandeza medida no Docker Desktop vem do percurso entre a máquina virtual do WSL~2 e o Windows.
+
+\subsection{Local vs. cloud e custos}
+\label{sec:cloud}
+O ACI foi medido a 11 de dezembro e a máquina virtual (VM) Azure a 13 de dezembro, ambos com $N=10$ repetições. Na VM comparam-se o Docker Engine e o sistema nativo, que correm no mesmo recurso (Fig.~\ref{fig:cloud}). O ACI e a VM são produtos diferentes, com processadores diferentes, e o ACI não tem referência nativa; por isso o ACI descreve-se em valor absoluto (Tabela~\ref{tab:cloud_abs}) e não se calcula \emph{overhead}.
+\begin{figure}[t]
+\centering
+\input{figuras/fig_cloud}
+\caption{Docker Engine face ao nativo na mesma máquina virtual da Azure ($\Delta\%$, IC 95\%). As barras cinzentas são a repetição da corrida nativa de disco, que dá a variação da sessão.}
+\label{fig:cloud}
+\end{figure}
+
+\textbf{Processador e memória na VM.} Com uma \textit{thread}, o container não se distingue do nativo (422~eventos/s nos dois). Com duas \textit{threads} perde 9,3\% (735 para 667~eventos/s, IC95 de $\pm 0{,}07$), uma diferença pequena mas clara, porque a variação entre repetições é inferior a 0,1\%; a causa não foi identificada. Em memória, a escrita sequencial com blocos de 1~KiB perde 8,0\% e a de 1~MiB perde 2,4\%, e a leitura sequencial e a leitura aleatória não se distinguem do nativo. Em Linux nativo no portátil, o container não custou nada mensurável em processador e memória (Secção~\ref{sec:resultados}); na VM, o custo é de 2\% a 9\% em três testes.
+
+\textbf{Disco na VM.} Em nenhum dos seis perfis do \texttt{fio} o Docker difere do nativo de forma significativa, mas isto só é informativo em quatro. Na leitura aleatória de 4~KiB com $Q=1$ ($+0{,}7\% \pm 0{,}9$), na mistura com $Q=32$ ($-1{,}9\% \pm 3{,}0$) e nos testes sequenciais ($\leq 0{,}13\%$) a variação entre repetições é pequena (coeficiente de variação até 1\%) e o resultado é fiável. Nos dois testes de 4~KiB com $Q=1$ que escrevem (escrita aleatória e mistura) o coeficiente de variação do nativo é de 59\% e o IC95 da diferença é de cerca de $\pm 50\%$, pelo que só se exclui um custo superior a 50\%. A repetição do nativo no fim da sessão (\texttt{vm\_nativo2}, barras cinzentas na Fig.~\ref{fig:cloud}) mostra o mesmo ruído nesses dois testes, enquanto a leitura aleatória se repete a menos de 1\%: cai 47\% na mistura ($\pm 32$) e 38\% na escrita ($\pm 38$, n.~s.), e a mediana do total da mistura desce de 3938 para 1640 IOPS. Por isso, diferenças abaixo de 50\% nestes dois testes não são conclusões. Nos testes sequenciais, o débito é de 122~MiB/s em todas as corridas, com variação inferior a 0,1\%; é um valor fixo, consistente com um limite imposto pela plataforma ao disco ou à VM e não com o desempenho do sistema de ficheiros.
+
+\textbf{Rede na VM.} O cliente na VM mede contra um servidor \texttt{iperf3} num \textit{container group} do ACI. A receção (7,3~Gbit/s no nativo), a latência (2,6~ms) e o UDP não diferem entre o nativo e o container. No envio, o container perde 61\% com uma ligação (4556 para 1759~Mbit/s) e 34\% com quatro (4577 para 3003~Mbit/s), e as retransmissões com quatro ligações passam de 22 para 455 por teste. O container usa a rede \textit{bridge} por omissão do Docker, e este custo é coerente com o do NAT referido por Felter~\textit{et al.}~\cite{felter}, mas a causa não foi isolada, e é maior do que o custo da \textit{bridge} medido em Linux nativo no portátil (8\% a 19\%).
+
+\begin{table}[t]
+\caption{ACI e VM nativa, valores absolutos (média, $N=10$)}
+\label{tab:cloud_abs}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Teste} & \textbf{VM nativa} & \textbf{ACI} \\
+\midrule
+CPU, 1 \textit{thread} (eventos/s) & 422 & 1044 \\
+CPU, 2 \textit{threads} (eventos/s) & 735 & 1033 \\
+Mem., leitura seq. 1 MiB (MiB/s) & 34\,304 & 35\,104 \\
+Mem., leit. aleat. 256 MiB (MiB/s) & 322 & 501 \\
+Leit. aleat. 4k, $Q=1$ (IOPS) & 7190 & 3595 \\
+Mista 4k, $Q=32$ (IOPS) & 6131 & 1090 \\
+Leitura seq. 1M (MiB/s) & 122 & 778 \\
+Escrita seq. 1M (MiB/s) & 122 & 96 \\
+TCP envio (Mbit/s) & 4556 & 9806 \\
+TCP receção (Mbit/s) & 7275 & 11\,740 \\
+Latência média (ms) & 2,63 & 2,35$^{*}$ \\
+\bottomrule
+\multicolumn{3}{@{}l@{}}{$^{*}$Sem diferença significativa face à VM.} \\
+\multicolumn{3}{@{}l@{}}{Rede: VM e ACI $\rightarrow$ servidor no ACI.}
+\end{tabular}
+\end{table}
+
+\textbf{ACI em valor absoluto.} O processador do ACI (Xeon Platinum 8370C) é mais rápido do que o da VM numa \textit{thread} (1044 contra 422~eventos/s), mas com duas \textit{threads} não escala (1033~eventos/s), ao contrário da VM (735). Na memória o ACI fica entre $-9\%$ e $+56\%$ da VM. No disco, o ACI usa a camada do container e tem leitura sequencial de 778~MiB/s, contra os 122~MiB/s fixos da VM, mas só 1090~IOPS na mistura com $Q=32$ (VM: 6131). Estas diferenças são entre dois produtos e entre dois discos diferentes e não são \emph{overhead}. Os testes de disco do ACI são estáveis (variação inferior a 4\% em todos os perfis), ao contrário dos de 4~KiB com $Q=1$ da VM. A rede entre dois \textit{container groups} atinge 9,8 a 11,7~Gbit/s, contra 4,6 a 7,3 da VM para o mesmo servidor.
+
+\textbf{Custos.} A Tabela~\ref{tab:custos} compara o preço de lista da Azure Retail Prices API, aplicado às horas em que os recursos existiram, com o custo real do \textit{Cost Management}. Só os testes duraram 1,15~h no ACI e 2,25~h na VM (0,37~\texteuro); o resto são recursos ligados fora dos testes, em particular o servidor \texttt{iperf3}, que esteve ligado nas duas sessões. O total real, 0,85~\texteuro, coincide com a estimativa de lista. O crédito Azure for Students é gasto à mesma taxa.
+
+\begin{table}[t]
+\caption{Custos na Azure, em euros, \texttt{spaincentral}, 11 e 13 de dezembro de 2026}
+\label{tab:custos}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \textbf{Lista (\texteuro/h)} & \textbf{Estimado} & \textbf{Real} \\
+\midrule
+ACI, 2 vCPU e 4 GB & 0,1038 & 0,52 & 0,52 \\
+VM D2s\_v4 e disco P6 & 0,1115 & 0,33 & 0,31 \\
+Rede virtual & --- & --- & 0,02 \\
+\midrule
+\textbf{Total} & & \textbf{0,85} & \textbf{0,85} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O custo por hora é semelhante (0,10 e 0,11~\texteuro/h), mas o ACI processa mais por euro neste teste: com duas \textit{threads}, 1033 eventos/s a 0,1038~\texteuro/h dão cerca de 0,028~\texteuro{} por milhão de eventos do \texttt{sysbench}, contra cerca de 0,042 na VM nativa (735~eventos/s a 0,1115~\texteuro/h). A comparação é só de processador, com preços de lista e entre produtos e processadores diferentes, e não inclui o disco nem a rede; a VM tem a vantagem de dar controlo total do sistema operativo, e o ACI cobra só os recursos pedidos, ao segundo.
+
+\subsection{Limitações}
+Nas configurações Docker, as $N=10$ repetições de cada configuração são de uma única sessão, e o volume variou até 12\% entre o início e o fim dela: diferenças abaixo desse valor não são conclusivas. Essa sessão é uma repetição: na primeira, o Windows Update instalou atualizações durante as corridas e o mesmo controlo variou até 41\%, pelo que foi descartada; a repetição decorreu com as atualizações em pausa, mas começou depois de o portátil sair da suspensão e não de um arranque limpo. No \textit{bind mount}, o 9P aceitou a E/S direta pedida pelo \texttt{fio}, mas isso não garante que o Windows não use a sua \textit{cache}. Em UDP, o débito pela \textit{bridge} ficou limitado no emissor e não se mediu a utilização de processador do emissor; o modo \textit{host} foi medido para o endereço da máquina virtual e com datagramas de outro tamanho, por isso não se compara com a \textit{bridge}. Com quatro ligações TCP, o container em modo \textit{host} ficou 11\% abaixo do nativo e a causa não foi identificada.
+
+\textbf{Cloud.} (i)~A VM é uma D2s\_v4 e não a D2s\_v5 prevista: a subscrição Azure for Students tinha quota nula de vCPU nas famílias DSv5, DASv5, DDSv5, DADSv5, DSv6 e DDSv6, em todas as regiões permitidas, e o pedido de aumento foi recusado. Isto não afeta a comparação entre Docker e nativo, que corre na mesma VM. (ii)~Os testes de escrita aleatória e de mistura de 4~KiB com $Q=1$ têm coeficientes de variação de 57\% a 69\% na VM (a leitura aleatória, cerca de 1\%), e o controlo \texttt{vm\_nativo2} cai 47\% na mistura; por isso, só se tiram conclusões de diferenças acima de cerca de 50\% nesses dois testes, e o Docker pode ter um custo menor do que isso sem que o possamos detetar. Nos testes sequenciais e com $Q=32$ o desempenho é fixo, consistente com limites da plataforma, e o que se mede é o limite do disco gerido e não o do sistema de ficheiros. (iii)~O ACI e a VM foram medidos em dias diferentes, em processadores diferentes (o \textit{lscpu} de cada corrida ficou registado), e o ACI não permite limpar a \textit{cache} de páginas, por isso os testes de disco usam E/S direta e a camada do container. No ACI, o teste de duas \textit{threads} não escala, e não identificámos a causa. (iv)~A rede da VM mede contra um servidor num \textit{container group}, e a latência e o débito dependem da colocação física dos dois recursos, que não se controla. A perda de 61\% no envio em Docker não foi explicada. (v)~As $N=10$ repetições são de uma única sessão por ambiente; não captam a variação entre dias ou horas, que numa plataforma partilhada pode ser maior. (vi)~O ACI foi criado pela \textit{tag}, e só na VM se confirmou o \textit{digest} da imagem. (vii)~Para criar a VM foi preciso corrigir dois problemas dos \textit{scripts} (acentos nos comentários do ficheiro \textit{cloud-init}, que impediam a instalação do Docker, e um \texttt{sudo -v} do \texttt{bench.sh} que falha sem terminal); as correções não alteram o que se mede. (viii)~Os custos são de lista, e o custo real só foi lido no \textit{Cost Management}, depois de a sessão terminar.
+
+\textbf{Comparação com as máquinas virtuais.} (i)~As máquinas virtuais foram medidas em outubro (Windows \textit{build} 26200) e o Docker Desktop em novembro (\textit{build} 26300). A referência nativa de processador e memória manteve-se, mas a do Windows mudou entre outubro e dezembro (13\% a 25\% no disco, 8\% a 14\% no \textit{loopback}), e diferenças no disco e na rede abaixo desses valores não são conclusivas. (ii)~Os processadores da máquina virtual do WSL~2 não estão presos a núcleos físicos, ao contrário dos das máquinas virtuais (2~vCPU sem SMT); limitá-la a 2 processadores não mudou o processador nem a memória, mas reduziu a rede até ao anfitrião. (iii)~O percurso até ao anfitrião não usa o mesmo mecanismo: nas máquinas virtuais é um comutador virtual e no Docker Desktop um \textit{proxy} em espaço de utilizador, por isso a comparação mede o percurso que cada ambiente oferece e não a mesma camada. (iv)~O disco do Docker CE nativo não foi medido, porque no Ubuntu \textit{live} a raiz está em memória. (v)~As corridas de 25 de novembro usaram o Docker Desktop 4.100.1 e a imagem construída localmente (mesmas ferramentas, outro \textit{digest}); durante elas o Windows só instalou uma atualização das definições do Defender, no início, e não foram repetidas.
+
+% -----------------------------------------------------------------------------
+\section{Conclusões}
+\label{sec:conclusoes}
+O custo de um container depende da pilha em que corre. Num Linux nativo, não se mediu custo no processador nem na memória, e a rede \textit{bridge} custa 8\% a 19\%; é mais leve do que uma máquina virtual, que perde 2\% a 47\% nesses recursos e 80\% a 87\% na rede até ao anfitrião. No Windows, o Docker Desktop é uma máquina virtual e comporta-se como tal: fica ao nível do Hyper-V e do VMware no processador, na memória e no disco, e perde 98\% no débito até ao anfitrião, por causa do \textit{proxy} do Docker Desktop. Dos três locais de dados, só o \textit{bind mount} de uma pasta do Windows custa muito (58\% a 92\%); o volume e a camada do container equivalem-se.
+
+Na Azure, a VM com Docker mostra um custo de 2\% a 9\% no processador e na memória, sem diferença detetável no disco acima de cerca de 50\% nos testes instáveis, e de 61\% no envio TCP, que não explicámos. O ACI e a VM não se comparam em \textit{overhead}, mas o ACI custou menos por unidade de processador (0,028 contra 0,042~\texteuro{} por milhão de eventos do \texttt{sysbench}). Toda a sessão na Azure custou 0,85~\texteuro.
+
+Como trabalho futuro, falta medir o disco do Docker CE nativo, isolar a causa da perda no envio TCP da VM (por exemplo com \texttt{-{}-network host}), repetir a cloud em dias diferentes e medir o ACI com o \textit{digest} da imagem.
+
+% -----------------------------------------------------------------------------
+\begin{thebibliography}{99}
+\bibitem{felter} W. Felter, A. Ferreira, R. Rajamony e J. Rubio, ``An updated performance comparison of virtual machines and Linux containers,'' IBM Research Report RC25482, Jul. 2014. [Online]. Available: \url{https://www.read.seas.harvard.edu/~kohler/class/cs260r-s19/containerperf14.pdf}. [Accessed: Dec. 11, 2026].
+\bibitem{wsl} ``Comparing WSL versions,'' Microsoft Learn, [Online]. Available: \url{https://learn.microsoft.com/windows/wsl/compare-versions}. [Accessed: Dec. 11, 2026].
+\bibitem{aci} ``What is Azure Container Instances?,'' Microsoft Learn, [Online]. Available: \url{https://learn.microsoft.com/azure/container-instances/container-instances-overview}. [Accessed: Dec. 11, 2026].
+\bibitem{projeto1} H. Laia, A. Santos e D. Basílio, ``Hyper-V vs. VMware: comandos, \textit{scripts} e dados experimentais,'' GitHub, 2026. [Online]. Available: \url{https://github.com/henriquelaia/vcd-hyperv-vs-vmware}.
+\bibitem{repo} H. Laia, A. Santos e D. Basílio, ``Containers Docker em local e na cloud: comandos, \textit{scripts} e dados experimentais,'' GitHub, 2026. [Online]. Available: \url{https://github.com/henriquelaia/vcd-docker-local-cloud}.
+\bibitem{namespaces} ``namespaces(7) --- Linux manual page,'' [Online]. Available: \url{https://www.man7.org/linux/man-pages/man7/namespaces.7.html}. [Accessed: Dec. 11, 2026].
+\bibitem{cgroups} ``cgroups(7) --- Linux manual page,'' [Online]. Available: \url{https://man7.org/linux/man-pages/man7/cgroups.7.html}. [Accessed: Dec. 11, 2026].
+\bibitem{docker} Docker, [Online]. Available: \url{https://www.docker.com/}. [Accessed: Oct. 26, 2025].
+\bibitem{overlayfs} ``OverlayFS storage driver,'' Docker Docs, [Online]. Available: \url{https://docs.docker.com/engine/storage/drivers/overlayfs-driver/}. [Accessed: Dec. 11, 2026].
+\bibitem{louro} A. Louro, ``Comparação do Desempenho de Infraestruturas Virtualizadas de Elevada Disponibilidade Usando Hypervisors Nativos ou Containers,'' MSc. dissertation, Dept. Eng. Informática, Univ. Beira Interior, Covilhã, Portugal, 2018. [Online]. Available: \url{https://ubibliorum.ubi.pt/handle/10400.6/9837}.
+\end{thebibliography}
+
+\end{document}
