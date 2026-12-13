@@ -60,7 +60,7 @@
 | Alexandre | medições do portátil concluídas a 12/12 (`cfg_*`, `anfitriao_dez`, `docker_desktop_2cpu`, rede na *live* USB) | portátil i5-9300H | `COMANDOS.md` §5, §3.4 e §4 |
 | Henrique | secções dele escritas (Configuração Experimental, Configurações Docker, a parte dele das Limitações); CSV e figuras feitos; texto do Alexandre e do Daniel integrado a 13/12; bibliografia pela ordem de citação; falta a integração final quando chegar o texto abaixo | qualquer PC | `COMANDOS.md` §9 |
 | Daniel | medições da cloud concluídas a 13/12; custos de lista e reais entregues e grupo de recursos apagado (nota acima) | Azure | `COMANDOS.md` §6–8 |
-| Alexandre | secções dele entregues e integradas a 13/12. Falta: Introdução; limitações da comparação com as máquinas virtuais (TODO na subsecção Limitações); encurtar as secções dele em cerca de meia página; confirmar as três caixas por marcar das Fases 2 e 4 (Docker Desktop e WSL atualizados, `hello-world` e `wsl --version`, `info_host.ps1`); perguntar ao docente o prazo e se há apresentação; rever as secções do Daniel | — | Secção 3.3 |
+| Alexandre | feito a 13/12: Introdução; limitações da comparação com as máquinas virtuais; secções dele encurtadas (o relatório fica com ~7,2 páginas com a Introdução); caixas da instalação confirmadas e marcadas; secções do Daniel revistas. Falta: perguntar ao docente o prazo e se há apresentação | — | Secção 3.3 |
 | Daniel | Background e Trabalho Relacionado, Local vs. cloud e custos e a parte dele das Limitações entregues e integrados a 13/12; falta: confirmar o parágrafo e as linhas da cloud na Configuração Experimental; Abstract e Conclusões; encurtar o Background em cerca de meia página (repete parte da Arquitetura dos Ambientes); citar Louro (2018) no Trabalho relacionado ou retirar a referência; rever as secções do Alexandre | — | Secção 3.3 |
 | Todos | leitura final do PDF antes da entrega | — | Secção 3.3 |
 
@@ -211,8 +211,8 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 - [ ] Confirmar com o professor se há apresentação ou demonstração ao vivo e em que máquina
 
 **Fase 1 — Instalação (R1)**
-- [ ] Atualizar o Docker Desktop e o WSL para a versão mais recente no portátil antes das corridas que faltam; registar a versão (as corridas de 25/11 usaram a 4.100.1; a 10/12 a mais recente era a 4.102.0, com o Engine 29.10.1)
-- [ ] `docker run hello-world`; documentar o WSL2 (`wsl --version`)
+- [x] Atualizar o Docker Desktop e o WSL para a versão mais recente no portátil antes das corridas que faltam; registar a versão (as corridas de 25/11 usaram a 4.100.1; a 11/12 o portátil foi atualizado para a 4.102.0, Engine 29.10.1, e `wsl --update` confirmou o WSL 3.0.5 como a versão mais recente)
+- [x] `docker run hello-world` ("Hello from Docker!", 13/12/2026); WSL2 documentado com `wsl --version`: WSL 3.0.5.0, kernel 6.18.58.1-1, WSLg 1.0.79, Windows 10.0.26300.10251
 
 **Fase 2 — Imagem (R4)**
 - [x] `docker/Dockerfile` e scripts em `scripts/container/`
@@ -230,7 +230,7 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 - [x] rede no *live* USB: `SEM_BENCH=1` (`COMANDOS.md` §4); com um disco real, também o disco (`DISCO=`)
 
 **Fase 4 — Configurações Docker no portátil (Secção 3.1)**
-- [ ] `info_host.ps1` como Administrador; condições da `COMANDOS.md` §3.1
+- [x] `info_host.ps1` como Administrador (`info_host_RUIVO_20261211_1536.txt` e `info_host_RUIVO_20261212_1151.txt`); condições da `COMANDOS.md` §3.1
 - [x] disco: `cfg_volume` / `cfg_camada` / `cfg_bind` e controlo `cfg_volume2` (`COMANDOS.md` §5.1)
 - [x] rede: `cfg_bridge` / `cfg_host` / `cfg_anfitriao` / `cfg_lan`, TCP e UDP (`COMANDOS.md` §5.2)
 - [x] resultados brutos e configuração no Git (`COMANDOS.md` §5.3)
