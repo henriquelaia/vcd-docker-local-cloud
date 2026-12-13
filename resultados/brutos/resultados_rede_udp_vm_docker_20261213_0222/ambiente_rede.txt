@@ -1,0 +1,13 @@
+== etiqueta: vm_docker   servidor: 10.20.1.214   N=10   T=10s   data: 2026-12-13T02:22:41+00:00   (UDP)
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if6         UP             172.17.0.2/16 
+== driver (eth0)
+sem driver físico (veth/virtual)
+== MTU
+1500
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797128561
+fim_epoch: 1797128926
+duracao_s: 365

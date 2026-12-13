@@ -1,0 +1,25 @@
+== etiqueta: aci   servidor: 10.20.1.143   N=10   T=10s   data: 2026-12-11T19:29:08+00:00
+== ping: disponível
+== container
+não detetado
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             10.20.1.9/24 fe80::215:5dff:fe3a:8645/64 
+== rotas
+default via 10.20.1.1 dev eth0 metric 1 
+10.20.1.0/24 dev eth0 proto kernel scope link src 10.20.1.9 
+== resolução do servidor
+10.20.1.143
+== driver (eth0)
+/sys/bus/vmbus/drivers/hv_netvsc
+== MTU
+1450
+== limites cgroup
+cpu.max: n/a
+memory.max: n/a
+cpuset.cpus.effective: n/a
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797017346
+fim_epoch: 1797017833
+duracao_s: 487

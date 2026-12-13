@@ -1,0 +1,5 @@
+PING 10.20.1.143 (10.20.1.143) 56(84) bytes of data.
+
+--- 10.20.1.143 ping statistics ---
+50 packets transmitted, 50 received, 0% packet loss, time 9843ms
+rtt min/avg/max/mdev = 1.357/3.986/15.982/3.795 ms

@@ -1,0 +1,30 @@
+== etiqueta: vm_nativo   servidor: 10.20.1.214   N=10   T=10s   data: 2026-12-13T02:00:23+00:00
+== ping: disponível
+== container
+não detetado
+== interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             10.20.2.4/24 metric 100 fe80::e6fa:deff:fe12:f60a/64 
+docker0          DOWN           172.17.0.1/16 fe80::80e8:f7ff:fefb:ab52/64 
+== rotas
+default via 10.20.2.1 dev eth0 proto dhcp src 10.20.2.4 metric 100 
+10.20.2.0/24 dev eth0 proto kernel scope link src 10.20.2.4 metric 100 
+10.20.2.1 dev eth0 proto dhcp scope link src 10.20.2.4 metric 100 
+168.63.129.16 via 10.20.2.1 dev eth0 proto dhcp src 10.20.2.4 metric 100 
+169.254.169.254 via 10.20.2.1 dev eth0 proto dhcp src 10.20.2.4 metric 100 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown 
+== resolução do servidor
+10.20.1.214
+== driver (eth0)
+/sys/bus/vmbus/drivers/hv_netvsc
+== MTU
+1500
+== limites cgroup
+cpu.max: n/a
+memory.max: n/a
+cpuset.cpus.effective: 0-1
+== versoes
+iperf 3.20 (cJSON 1.7.15)
+inicio_epoch: 1797127221
+fim_epoch: 1797127708
+duracao_s: 487
