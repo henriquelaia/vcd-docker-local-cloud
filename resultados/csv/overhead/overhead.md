@@ -98,3 +98,27 @@
 | `net_udp_100m` | Mbit/s | 100.0204 | -0,02 % ± 0,00 | n. s. |
 | `net_udp_1g` | Mbit/s | 999.9778 | n. s. | n. s. |
 | `net_udp_1m` | Mbit/s | 1.0747 | -2,4 % ± 0,0 | n. s. |
+
+## cloud (referência: `vm_nativo`)
+
+| Teste | Unidade | vm_nativo | vm_nativo2 | vm_docker | aci |
+|---|---|---:|---:|---:|---:|
+| `fio_randread_4k_qd1` | IOPS | 7190.3806 | n. s. | n. s. | -50,0 % ± 1,3 |
+| `fio_randrw_4k_qd1` | IOPS | 3930.6657 | -47,1 % ± 32,1 | n. s. | -76,2 % ± 10,0 |
+| `fio_randrw_4k_qd32` | IOPS | 6130.6573 | n. s. | n. s. | -82,2 % ± 0,1 |
+| `fio_randwrite_4k_qd1` | IOPS | 2296.704 | n. s. | n. s. | -76,8 % ± 9,8 |
+| `fio_seqread_1m_qd16` | MiB/s | 122.2545 | -0,06 % ± 0,03 | n. s. | +536,8 % ± 0,7 |
+| `fio_seqwrite_1m_qd16` | MiB/s | 122.2546 | -0,09 % ± 0,07 | n. s. | -21,8 % ± 0,7 |
+| `cpu_t1` | eventos/s | 422.034 | — | n. s. | +147,3 % ± 4,4 |
+| `cpu_t2` | eventos/s | 734.71 | — | -9,3 % ± 0,1 | +40,6 % ± 1,6 |
+| `mem_1k_seq_w` | MiB/s | 7187.768 | — | -8,0 % ± 0,1 | +10,1 % ± 2,1 |
+| `mem_1m_seq_r` | MiB/s | 34304.205 | — | n. s. | +2,3 % ± 1,8 |
+| `mem_1m_seq_w` | MiB/s | 19375.296 | — | -2,4 % ± 0,1 | -9,4 % ± 3,4 |
+| `mem_256m_rnd_r` | MiB/s | 322.054 | — | n. s. | +55,6 % ± 3,2 |
+| `net_ping` | ms | 2.625 | — | n. s. | n. s. |
+| `net_tcp_down` | Mbit/s | 7275.1585 | — | n. s. | +61,4 % ± 12,4 |
+| `net_tcp_up` | Mbit/s | 4556.063 | — | -61,4 % ± 2,6 | +115,2 % ± 26,1 |
+| `net_tcp_up_p4` | Mbit/s | 4576.8699 | — | -34,4 % ± 6,0 | +154,3 % ± 13,0 |
+| `net_udp_100m` | Mbit/s | 99.9841 | — | n. s. | n. s. |
+| `net_udp_1g` | Mbit/s | 998.8592 | — | n. s. | n. s. |
+| `net_udp_1m` | Mbit/s | 1.049 | — | n. s. | n. s. |

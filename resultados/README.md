@@ -75,7 +75,7 @@ O que entra em cada análise está definido num só sítio, a lista `ANALISES` d
 | `rede_live` | `docker_live_bridge`, `docker_live_host` (TCP, UDP e ping) | `nativo_live` | feita |
 | `controlo_anfitriao` | `anfitriao_dez` (fio e *loopback* no Windows atual) | `anfitriao` | feita |
 | `controlo_2cpu` | `docker_desktop_2cpu`, `docker_desktop` | `hyperv` | feita |
-| `cloud` | `vm_docker`, `vm_nativo2`, `aci` | `vm_nativo` | por medir |
+| `cloud` | `vm_docker`, `vm_nativo2`, `aci` | `vm_nativo` | feita |
 
 Em cada subpasta:
 - `corridas.csv`: um valor por corrida (`tag, teste, metrica, corrida, valor`);

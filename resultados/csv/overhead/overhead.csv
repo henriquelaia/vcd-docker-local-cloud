@@ -132,3 +132,47 @@ rede_live,net_udp_1m,mbit_s,Mbit/s,nativo_live,1.0747,docker_live_bridge,1.0494,
 rede_live,net_udp_100m,mbit_s,Mbit/s,nativo_live,100.0204,docker_live_host,100.0202,-0.0,0.0,0.685,nao,n. s.
 rede_live,net_udp_1g,mbit_s,Mbit/s,nativo_live,999.9778,docker_live_host,999.9757,-0.0,0.0,0.4,nao,n. s.
 rede_live,net_udp_1m,mbit_s,Mbit/s,nativo_live,1.0747,docker_live_host,1.0747,0.0,0.0,0.457,nao,n. s.
+cloud,fio_randread_4k_qd1,read_iops,IOPS,vm_nativo,7190.3806,vm_nativo2,7213.7338,0.32,0.96,0.487,nao,n. s.
+cloud,fio_randrw_4k_qd1,total_iops,IOPS,vm_nativo,3930.6657,vm_nativo2,2080.5471,-47.07,32.14,0.0476,sim,"-47,1 % ± 32,1"
+cloud,fio_randrw_4k_qd32,total_iops,IOPS,vm_nativo,6130.6573,vm_nativo2,6130.1747,-0.01,0.06,0.78,nao,n. s.
+cloud,fio_randwrite_4k_qd1,write_iops,IOPS,vm_nativo,2296.704,vm_nativo2,1428.4635,-37.8,37.65,0.119,nao,n. s.
+cloud,fio_seqread_1m_qd16,read_mib_s,MiB/s,vm_nativo,122.2545,vm_nativo2,122.1794,-0.06,0.03,0.000708,sim,"-0,06 % ± 0,03"
+cloud,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,vm_nativo,122.2546,vm_nativo2,122.1478,-0.09,0.07,0.0207,sim,"-0,09 % ± 0,07"
+cloud,cpu_t1,eventos_s,eventos/s,vm_nativo,422.034,vm_docker,421.727,-0.07,2.09,0.939,nao,n. s.
+cloud,cpu_t2,eventos_s,eventos/s,vm_nativo,734.71,vm_docker,666.624,-9.27,0.07,2.41e-33,sim,"-9,3 % ± 0,1"
+cloud,fio_randread_4k_qd1,read_iops,IOPS,vm_nativo,7190.3806,vm_docker,7239.523,0.68,0.86,0.11,nao,n. s.
+cloud,fio_randrw_4k_qd1,total_iops,IOPS,vm_nativo,3930.6657,vm_docker,3611.3688,-8.12,49.83,0.747,nao,n. s.
+cloud,fio_randrw_4k_qd32,total_iops,IOPS,vm_nativo,6130.6573,vm_docker,6015.3651,-1.88,2.95,0.183,nao,n. s.
+cloud,fio_randwrite_4k_qd1,write_iops,IOPS,vm_nativo,2296.704,vm_docker,2129.4756,-7.28,50.67,0.775,nao,n. s.
+cloud,fio_seqread_1m_qd16,read_mib_s,MiB/s,vm_nativo,122.2545,vm_docker,122.223,-0.03,0.03,0.0643,nao,n. s.
+cloud,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,vm_nativo,122.2546,vm_docker,122.1031,-0.12,0.27,0.324,nao,n. s.
+cloud,mem_1k_seq_w,mib_s,MiB/s,vm_nativo,7187.768,vm_docker,6615.69,-7.96,0.11,3.43e-29,sim,"-8,0 % ± 0,1"
+cloud,mem_1m_seq_r,mib_s,MiB/s,vm_nativo,34304.205,vm_docker,34202.258,-0.3,0.43,0.16,nao,n. s.
+cloud,mem_1m_seq_w,mib_s,MiB/s,vm_nativo,19375.296,vm_docker,18904.642,-2.43,0.1,3.53e-16,sim,"-2,4 % ± 0,1"
+cloud,mem_256m_rnd_r,mib_s,MiB/s,vm_nativo,322.054,vm_docker,320.74,-0.41,2.1,0.689,nao,n. s.
+cloud,cpu_t1,eventos_s,eventos/s,vm_nativo,422.034,aci,1043.719,147.31,4.41,6.33e-14,sim,"+147,3 % ± 4,4"
+cloud,cpu_t2,eventos_s,eventos/s,vm_nativo,734.71,aci,1032.83,40.58,1.64,8.58e-13,sim,"+40,6 % ± 1,6"
+cloud,fio_randread_4k_qd1,read_iops,IOPS,vm_nativo,7190.3806,aci,3595.3571,-50.0,1.31,9.76e-20,sim,"-50,0 % ± 1,3"
+cloud,fio_randrw_4k_qd1,total_iops,IOPS,vm_nativo,3930.6657,aci,935.7388,-76.19,10.01,0.00266,sim,"-76,2 % ± 10,0"
+cloud,fio_randrw_4k_qd32,total_iops,IOPS,vm_nativo,6130.6573,aci,1089.742,-82.22,0.08,1.81e-35,sim,"-82,2 % ± 0,1"
+cloud,fio_randwrite_4k_qd1,write_iops,IOPS,vm_nativo,2296.704,aci,532.8797,-76.8,9.76,0.00256,sim,"-76,8 % ± 9,8"
+cloud,fio_seqread_1m_qd16,read_mib_s,MiB/s,vm_nativo,122.2545,aci,778.4705,536.76,0.66,1.82e-26,sim,"+536,8 % ± 0,7"
+cloud,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,vm_nativo,122.2546,aci,95.6171,-21.79,0.7,1.01e-13,sim,"-21,8 % ± 0,7"
+cloud,mem_1k_seq_w,mib_s,MiB/s,vm_nativo,7187.768,aci,7916.553,10.14,2.13,1.87e-06,sim,"+10,1 % ± 2,1"
+cloud,mem_1m_seq_r,mib_s,MiB/s,vm_nativo,34304.205,aci,35104.245,2.33,1.77,0.015,sim,"+2,3 % ± 1,8"
+cloud,mem_1m_seq_w,mib_s,MiB/s,vm_nativo,19375.296,aci,17552.366,-9.41,3.42,0.000153,sim,"-9,4 % ± 3,4"
+cloud,mem_256m_rnd_r,mib_s,MiB/s,vm_nativo,322.054,aci,500.998,55.56,3.23,1.52e-17,sim,"+55,6 % ± 3,2"
+cloud,net_ping,rtt_media_ms,ms,vm_nativo,2.625,vm_docker,2.7984,6.61,8.28,0.0963,nao,n. s.
+cloud,net_tcp_down,mbit_s,Mbit/s,vm_nativo,7275.1585,vm_docker,6981.7317,-4.03,9.69,0.403,nao,n. s.
+cloud,net_tcp_up,mbit_s,Mbit/s,vm_nativo,4556.063,vm_docker,1758.9796,-61.39,2.65,1.49e-12,sim,"-61,4 % ± 2,6"
+cloud,net_tcp_up_p4,mbit_s,Mbit/s,vm_nativo,4576.8699,vm_docker,3002.7567,-34.39,6.01,4.03e-07,sim,"-34,4 % ± 6,0"
+cloud,net_ping,rtt_media_ms,ms,vm_nativo,2.625,aci,2.3535,-10.34,18.05,0.241,nao,n. s.
+cloud,net_tcp_down,mbit_s,Mbit/s,vm_nativo,7275.1585,aci,11739.8025,61.37,12.4,6.52e-11,sim,"+61,4 % ± 12,4"
+cloud,net_tcp_up,mbit_s,Mbit/s,vm_nativo,4556.063,aci,9805.9315,115.23,26.09,3.6e-06,sim,"+115,2 % ± 26,1"
+cloud,net_tcp_up_p4,mbit_s,Mbit/s,vm_nativo,4576.8699,aci,11639.7356,154.32,13.01,6.73e-10,sim,"+154,3 % ± 13,0"
+cloud,net_udp_100m,mbit_s,Mbit/s,vm_nativo,99.9841,vm_docker,99.9604,-0.02,0.02,0.0577,nao,n. s.
+cloud,net_udp_1g,mbit_s,Mbit/s,vm_nativo,998.8592,vm_docker,999.1836,0.03,0.07,0.338,nao,n. s.
+cloud,net_udp_1m,mbit_s,Mbit/s,vm_nativo,1.049,vm_docker,1.049,0.0,0.0,0.16,nao,n. s.
+cloud,net_udp_100m,mbit_s,Mbit/s,vm_nativo,99.9841,aci,99.9821,-0.0,0.01,0.643,nao,n. s.
+cloud,net_udp_1g,mbit_s,Mbit/s,vm_nativo,998.8592,aci,998.1938,-0.07,0.1,0.161,nao,n. s.
+cloud,net_udp_1m,mbit_s,Mbit/s,vm_nativo,1.049,aci,1.0489,-0.01,0.03,0.368,nao,n. s.

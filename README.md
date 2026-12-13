@@ -44,8 +44,8 @@ Todas as medições locais são feitas **no portátil do 1.º projeto** (Intel C
 | `cfg_volume`, `cfg_camada`, `cfg_bind`, `cfg_volume2` | portátil, Docker Desktop | disco: volume, camada do container, *bind mount* do Windows e controlo | medido a 12/12/2026 (Docker Desktop 4.102.0; repetição) | §5.1 |
 | `cfg_bridge`, `cfg_host`, `cfg_anfitriao`, `cfg_lan` | portátil, Docker Desktop | rede: entre containers (*bridge*, *host*) e até ao Windows (nome, IP local) | medido a 11/12/2026 (Docker Desktop 4.102.0) | §5.2 |
 | `docker_desktop_2cpu`, `anfitriao_dez` | portátil | controlos: VM do WSL2 limitada a 2 CPUs / 4 GB e referência do Windows atual | medido a 12/12/2026 | §3.4 |
-| `aci` | Azure Container Instances, 2 vCPU / 4 GB | CPU, memória, disco, rede | por medir | §6 |
-| `vm_nativo`, `vm_docker`, `vm_nativo2` | VM Azure D2s_v5 | nativo vs. Docker Engine na mesma VM, com controlo do disco | por medir | §7 |
+| `aci` | Azure Container Instances, 2 vCPU / 4 GB | CPU, memória, disco, rede | medido a 11/12/2026 (`spaincentral`) | §6 |
+| `vm_nativo`, `vm_docker`, `vm_nativo2` | VM Azure D2s_v4 (a D2s_v5 do plano não tinha quota) | nativo vs. Docker Engine na mesma VM, com controlo do disco | medido a 13/12/2026 (`spaincentral`, Docker Engine 29.10.2) | §7 |
 
 O ponto de situação com datas e responsáveis está no [`PLANO.md`](PLANO.md), secção 0. As pastas de cada corrida estão listadas em [`resultados/README.md`](resultados/README.md).
 
