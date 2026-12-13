@@ -155,6 +155,15 @@ Noutra janela:
 As VMs foram medidas a 22–24/10 (Windows build 26200) e o Docker Desktop a 25/11 (build 26300), e a VM do WSL2 tinha 8 CPUs e 7,7 GB contra 2 vCPU e 4 GB das VMs. Duas corridas resolvem as duas dúvidas (≈ 1 h 30 no total, nas condições da §3.1, com o `info_host.ps1` **como Administrador**):
 
 **a) Referência do anfitrião no Windows atual** — com os scripts do 1.º projeto e os mesmos parâmetros (fio no Windows e iperf3 em *loopback*), para as pastas `resultados_anfitriao_dez_<data>` e `resultados_rede_anfitriao_dez_<data>`. Se os valores coincidirem com os de outubro, a comparação com as VMs mantém-se válida; se não, usa-se a referência nova para o Docker.
+```powershell
+# PowerShell como Administrador. A referência de outubro foi medida com o hipervisor desligado:
+bcdedit /set hypervisorlaunchtype off            # e reiniciar
+git clone https://github.com/henriquelaia/vcd-hyperv-vs-vmware.git
+cd vcd-hyperv-vs-vmware\scripts\windows
+.\7_fio_anfitriao.ps1  -Fio   "<caminho do fio.exe>"    -Tag anfitriao_dez     # fio 3.41, parâmetros de origem
+.\9_rede_loopback.ps1  -Iperf "<caminho do iperf3.exe>" -Tag anfitriao_dez     # iperf3 em loopback
+bcdedit /set hypervisorlaunchtype auto           # no fim, e reiniciar (o WSL2 precisa do hipervisor)
+```
 
 **b) Docker Desktop com os recursos das VMs** — limitar a VM do WSL2 a 2 CPUs e 4 GB:
 ```powershell
@@ -433,7 +442,7 @@ python3 scripts/analise/tabela_overhead.py -o resultados/csv/overhead \
     resultados/csv/cpu_mem_portatil resultados/csv/cpu_mem_live resultados/csv/disco_portatil \
     resultados/csv/bench_portatil_virt resultados/csv/rede_portatil_virt
 ```
-Gera `overhead.csv` e `overhead.md`. As figuras do relatório saem dos mesmos CSV com `python3 scripts/analise/graficos.py`, que escreve `relatorio/figuras/*.tex` (pgfplots); correr depois de regenerar os CSV. O `regenerar_csv.py` acrescenta à lista `disco_config`, `rede_config`, `rede_live` e `cloud` logo que existam.
+Gera `overhead.csv` e `overhead.md`. As figuras do relatório saem dos mesmos CSV com `python3 scripts/analise/graficos.py`, que escreve `relatorio/figuras/*.tex` (pgfplots); correr depois de regenerar os CSV. O PDF do relatório gera-se com `pdflatex relatorio_vcd2.tex` (duas vezes, por causa das referências), na pasta `relatorio/`. O `regenerar_csv.py` acrescenta à lista `disco_config`, `rede_config`, `rede_live` e `cloud` logo que existam.
 
 ### 9.1 Regras para ler e escrever os resultados
 
