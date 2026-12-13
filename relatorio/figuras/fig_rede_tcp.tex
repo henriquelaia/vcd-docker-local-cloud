@@ -1,0 +1,20 @@
+% Gerado por scripts/analise/graficos.py a partir de resultados/csv/ -- não editar à mão.
+\definecolor{vcddockerdesktop}{HTML}{257DE0}
+\definecolor{vcdhyperv}{HTML}{F47230}
+\definecolor{vcdvmware}{HTML}{00B894}
+\definecolor{vcdneutro}{HTML}{8A8A8A}
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=5pt, width=0.62\columnwidth, height=5.4cm,
+  xmode=log, xmin=100, xmax=3000000, xtick={100,1000,10000,100000}, xlabel={Débito TCP, envio (Mbit/s)},
+  ytick={9,8,7,6,5,4,3,2,1}, yticklabels={{Nativo, \textit{loopback}},{Docker CE, \textit{host}},{Docker CE, \textit{bridge}},{Docker Desktop, \textit{host}},{Docker Desktop, \textit{bridge}},{Hyper-V $\rightarrow$ anfitrião},{VMware $\rightarrow$ anfitrião},{Docker Desktop $\rightarrow$ Windows (IP)},{Docker Desktop $\rightarrow$ Windows (nome)}},
+  y tick label style={font=\scriptsize}, x tick label style={font=\scriptsize}, xlabel style={font=\scriptsize},
+  xmajorgrids, grid style={black!12}, axis line style={black!50}, tick style={black!50},
+  xtick pos=bottom, ytick pos=left, ytick style={draw=none}, enlarge y limits=0.08,
+  nodes near coords, point meta=explicit symbolic,
+  every node near coord/.append style={font=\scriptsize, anchor=west, xshift=3pt, text=black},
+  error bars/x dir=both, error bars/x explicit, error bars/error bar style={black!70, line width=0.4pt}, error bars/error mark options={black!70, mark size=1.3pt},
+]
+\addplot[fill=vcdneutro, draw=none] coordinates {(28596.2,9) +- (370.1,0) [28{,}6 Gbit/s] (28386.2,8) +- (556.7,0) [28{,}4 Gbit/s] (26185.9,7) +- (132.4,0) [26{,}2 Gbit/s] (15481.4,6) +- (596.0,0) [15{,}5 Gbit/s] (12719.9,5) +- (1651.8,0) [12{,}7 Gbit/s] (3546.1,4) +- (172.2,0) [3{,}5 Gbit/s] (2374.5,3) +- (123.1,0) [2{,}4 Gbit/s] (289.5,2) +- (26.2,0) [290 Mbit/s] (268.1,1) +- (18.8,0) [268 Mbit/s]};
+\end{axis}
+\end{tikzpicture}

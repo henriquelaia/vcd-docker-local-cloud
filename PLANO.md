@@ -32,18 +32,26 @@
 - `anfitriao_dez` (14:37–15:10): **hipervisor desligado** (`bcdedit /set hypervisorlaunchtype off` e reinício; `hipervisor presente: False`), como a referência `anfitriao` de outubro, que foi medida no modo VMware; `7_fio_anfitriao.ps1` e `9_rede_loopback.ps1` do 1.º projeto (`C:\vcd\vcd-hyperv-vs-vmware\scripts\windows`) com `-Tag anfitriao_dez` e os parâmetros de origem (fio 3.41, iperf3 3.22). Primeira leitura: leitura aleatória 4k −14 %, leitura sequencial 1M +15 %, TCP em *loopback* −8 % a −14 % face a outubro, ou seja, a referência mudou.
 - Durante as corridas foram fechadas as aplicações em segundo plano (Discord, Steam, Spotify, EA, OneDrive, SuperTux, OMEN Light Studio); o NVIDIA Share e o WidgetService são relançados pelo Windows e ficaram abertos, e dois processos da HP OMEN com privilégios de sistema não puderam ser fechados.
 
+<<<<<<< HEAD
 **Repetição de 12/12/2026 (Alexandre): disco `cfg_*` e `docker_desktop_2cpu`, por interferência do Windows Update**
 
 - Motivo: o registo do sistema mostra o Windows Update a descarregar e instalar atualizações durante o `cfg_volume` de 11/12 (15:46–16:04) e durante o bench do `docker_desktop_2cpu` de 12/12 (11:55–12:07). No `docker_desktop_2cpu` duas repetições de CPU caíram para 294 e 349 eventos/s contra ~540 nas outras (CV 19 %); no disco o `cfg_volume` ficou ~30 % abaixo do controlo `cfg_volume2` (CV até 23 %). As pastas antigas (`resultados_cfg_{volume,camada,bind,volume2}_20261211_*` e `resultados_docker_desktop_2cpu_20261212_1155`) foram apagadas e substituídas; a rede `docker_desktop_2cpu` de 12/12 não coincidiu com as atualizações e mantém-se.
 - Nova sessão a 12/12, 22:03–00:30, com o **Windows Update em pausa** (até 19/12), as 4 corridas de disco seguidas e depois o `docker_desktop_2cpu`. Uma primeira tentativa (18:07) foi interrompida pela suspensão do portátil (tampa fechada às 18:42) e apagada. A sessão das 22:03 começou depois de o portátil sair da suspensão, e não de um arranque limpo; o script impediu a suspensão automática durante as corridas. Para o `docker_desktop_2cpu`, a VM do WSL2 foi reiniciada com `wsl --shutdown` e o Docker Desktop (como no `COMANDOS.md` §3.4), com 10 min de espera antes do bench.
 - Resultado: no disco o volume no início e no fim da sessão difere agora no máximo ~11 % (CV abaixo de 5 % na maioria dos testes).
+=======
+**Rede na *live* USB do portátil (12/12/2026, Alexandre)**
+
+- Só a rede (`SEM_BENCH=1`), com início às 16:53: `nativo_live`, `docker_live_bridge` e `docker_live_host`, em TCP, ping e UDP. Ubuntu 26.04.1, kernel 7.0.0-30, Docker CE 29.1.3, turbo desligado (`info_nativo_live_20261212_1652.txt`). O disco não foi medido nesta sessão.
+
+**Estado a 12/12/2026:** tudo o que é medido no portátil está feito e os CSV (`disco_config`, `rede_config`, `rede_live`, `controlo_anfitriao`, `controlo_2cpu`) e a tabela de *overhead* estão gerados. Falta a cloud.
+>>>>>>> d8e2d75ecf56937453508fb987afde783c21e6e4
 
 **Por fazer, por pessoa**
 
 | Quem | O quê | Onde | Comandos |
 |---|---|---|---|
-| Alexandre | **atualizar primeiro o Docker Desktop e o WSL** (`wsl --update`); configurações Docker `cfg_*` (disco e rede); `anfitriao_dez` e `docker_desktop_2cpu`; rede (e, se houver disco, disco) na *live* USB | portátil i5-9300H | `COMANDOS.md` §5, §3.4 e §4, por esta ordem (§5.0) |
-| Henrique | CSV e tabela de *overhead* dos cenários novos logo que os dados brutos cheguem; Resultados — Configurações Docker; integração final do LaTeX | qualquer PC | `COMANDOS.md` §9 |
+| Alexandre | medições do portátil concluídas a 12/12 (`cfg_*`, `anfitriao_dez`, `docker_desktop_2cpu`, rede na *live* USB) | portátil i5-9300H | `COMANDOS.md` §5, §3.4 e §4 |
+| Henrique | Resultados — Configurações Docker; CSV da cloud quando os dados chegarem; integração final do LaTeX | qualquer PC | `COMANDOS.md` §9 |
 | Daniel | conta Azure for Students; `aci`; `vm_nativo` → `vm_docker` → `vm_nativo2`; custos; apagar o grupo de recursos | Azure | `COMANDOS.md` §6–8 |
 | Todos | secções do relatório de cada um (Secção 3.3) e gráficos | — | `COMANDOS.md` §9 |
 
@@ -60,8 +68,23 @@ Por confirmar: prazo de entrega e se há apresentação ou demonstração ao viv
 | Docker Desktop face ao Hyper-V, memória | sequencial 1 KiB e leitura 1 MiB n. s.; escrita 1 MiB −13 %; leitura aleatória 256 MiB −38 % | `bench_portatil_virt` |
 | Docker Desktop face ao Hyper-V, disco | aleatório 4 KiB QD1 −15 % a −26 %; misto QD32 −64 %; escrita sequencial −31 %; leitura sequencial **+26 %** | `bench_portatil_virt` |
 | Docker Desktop face ao Hyper-V, rede até ao anfitrião | TCP −88 % a −98 % (129–423 Mbit/s contra 3,5–6,2 Gbit/s); ping 1,32 ms contra 0,46 ms; UDP a 1 Gbit/s com 39 % de perdas | `rede_portatil_virt` |
+| Disco no Docker Desktop: camada do container face ao volume | n. s. nos seis testes | `disco_config` |
+| Disco no Docker Desktop: *bind mount* do Windows (9P) face ao volume | −57 % a −93 % em cinco testes; leitura aleatória 4 KiB −25 % (dentro da variação do controlo); QD1 → QD32 escala 1,5× (volume: 6,1×) | `disco_config` |
+| Disco: controlo `cfg_volume2` face a `cfg_volume` | **+18 % a +41 %** em cinco testes (significativo); leitura sequencial n. s. | `disco_config` |
+| Rede no Docker Desktop: entre containers | *bridge* 12,7 Gbit/s; *host* 15,5 Gbit/s (+22 % a +30 %); ping 0,082 e 0,052 ms | `rede_config` |
+| Rede no Docker Desktop: container até ao Windows (nome e IP local) | TCP 268–290 Mbit/s no envio e 74–84 na receção (−98 % a −99 % face à *bridge*); ping 1,5–1,9 ms; UDP a 1 Gbit/s com 36–37 % de perdas | `rede_config` |
+| Rede de containers face ao nativo, em Linux (*live* USB) | *bridge*: TCP −8 % a −10 % (4 ligações −19 %), ping +41 %; *host*: n. s. com uma ligação, −11 % com 4 ligações; UDP sem perdas | `rede_live` |
+| Windows atual face à referência de outubro (`anfitriao_dez` / `anfitriao`) | disco 4 KiB −14 % a −25 %; escrita sequencial −20 %; leitura sequencial +15 %; TCP em *loopback* −8 % a −14 % | `controlo_anfitriao` |
+| WSL2 limitado a 2 CPUs e 4 GB face ao Hyper-V (`docker_desktop_2cpu`) | não aproxima o Docker do Hyper-V: misto QD32 −61 % (−64 % sem limite); 2 *threads* −12 %; leitura aleatória 256 MiB −45 % | `controlo_2cpu` |
 
-Leitura a confirmar com as corridas em falta:
+Leitura depois das corridas de 11 e 12/12:
+
+- A hipótese da rede confirma-se: entre containers a rede é rápida, e o que é lento é o percurso do container até ao Windows.
+- O UDP do `cfg_host` usou datagramas de 32 768 bytes (os outros percursos, 1448): os valores de UDP do *host* não se comparam com os da *bridge*.
+- A variação do controlo do disco (até 41 %) é o limiar: só o *bind mount* o ultrapassa.
+- A referência `anfitriao` de outubro já não descreve o Windows atual; o *overhead* de disco do `docker_desktop` face a ela está sobrestimado.
+
+Leitura feita antes dessas corridas:
 
 - O container em si não custa nada mensurável em CPU e memória. O que se perde no Docker Desktop vem da VM do WSL2 e não do container; o `docker_desktop_2cpu` verifica se a diferença de recursos dessa VM (8 vCPU / 7,7 GB contra 2 vCPU / 4 GB das VMs) explica parte do resultado.
 - A rede para `host.docker.internal` deu 129–423 Mbit/s e deve passar pela ligação em espaço de utilizador do Docker Desktop, sem medir a rede de containers. As corridas `cfg_bridge` e `cfg_host` (entre containers) e `cfg_anfitriao` e `cfg_lan` (até ao Windows) confirmam ou não esta hipótese; a rede na *live* USB dá a rede de containers face ao nativo.
@@ -115,7 +138,7 @@ Só nesta máquina os números do Docker ficam **lado a lado, em valor absoluto*
 
 **Condições a repetir exatamente como no 1.º projeto:** plano "Elevado desempenho", ligado à corrente, 10 minutos de espera após o arranque, aplicações fechadas, OneDrive e Windows Update em pausa, pasta do WSL excluída do Defender e **hipervisor ligado** (`bcdedit /set hypervisorlaunchtype auto`; o WSL2 precisa dele). Desligar as atualizações automáticas do Docker Desktop durante os testes.
 
-**Total no portátil:** as corridas de 25/11 e 1/12 já estão feitas; o que falta (configurações, controlos e *live* USB) são ≈ 6–7 h, que podem ser divididas por duas sessões (`COMANDOS.md` §5.0).
+**Total no portátil:** todas as corridas estão feitas (25/11, 1/12, 11/12 e 12/12).
 
 ### 3.2 Em qualquer PC
 

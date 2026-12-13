@@ -63,3 +63,38 @@
 | `net_udp_100m` | Mbit/s | 99.9928 | -0,02 % ± 0,02 | -0,01 % ± 0,01 |
 | `net_udp_1g` | Mbit/s | 977.0769 | -78,2 % ± 0,7 | -69,4 % ± 0,8 |
 | `net_udp_1m` | Mbit/s | 1.0493 | -0,01 % ± 0,00 | n. s. |
+
+## disco_config (referência: `cfg_volume`)
+
+| Teste | Unidade | cfg_volume | cfg_camada | cfg_bind | cfg_volume2 |
+|---|---|---:|---:|---:|---:|
+| `fio_randread_4k_qd1` | IOPS | 3053.5164 | n. s. | -24,7 % ± 8,6 | +17,7 % ± 8,1 |
+| `fio_randrw_4k_qd1` | IOPS | 3167.2089 | n. s. | -56,5 % ± 6,1 | +22,9 % ± 13,4 |
+| `fio_randrw_4k_qd32` | IOPS | 19400.5928 | n. s. | -89,2 % ± 1,8 | +41,3 % ± 21,4 |
+| `fio_randwrite_4k_qd1` | IOPS | 3300.5598 | n. s. | -66,0 % ± 6,3 | +31,6 % ± 21,5 |
+| `fio_seqread_1m_qd16` | MiB/s | 1697.744 | n. s. | -93,3 % ± 1,1 | n. s. |
+| `fio_seqwrite_1m_qd16` | MiB/s | 1074.5555 | n. s. | -82,6 % ± 3,2 | +40,0 % ± 17,5 |
+
+## rede_config (referência: `cfg_bridge`)
+
+| Teste | Unidade | cfg_bridge | cfg_host | cfg_anfitriao | cfg_lan |
+|---|---|---:|---:|---:|---:|
+| `net_ping` | ms | 0.082 | -37,0 % ± 3,8 | +1770,8 % ± 742,9 | +2251,2 % ± 575,5 |
+| `net_tcp_down` | Mbit/s | 12278.4394 | +26,1 % ± 15,7 | -99,4 % ± 0,1 | -99,3 % ± 0,1 |
+| `net_tcp_up` | Mbit/s | 12719.8786 | +21,7 % ± 16,0 | -97,9 % ± 0,3 | -97,7 % ± 0,4 |
+| `net_tcp_up_p4` | Mbit/s | 21605.4538 | +30,1 % ± 13,8 | -98,9 % ± 0,1 | -98,7 % ± 0,1 |
+| `net_udp_100m` | Mbit/s | 99.9932 | +0,02 % ± 0,00 | -0,29 % ± 0,22 | -0,07 % ± 0,06 |
+| `net_udp_1g` | Mbit/s | 493.2046 | +102,3 % ± 6,3 | -71,9 % ± 1,5 | -66,9 % ± 1,1 |
+| `net_udp_1m` | Mbit/s | 1.0493 | +2,4 % ± 0,0 | -0,02 % ± 0,00 | -0,01 % ± 0,00 |
+
+## rede_live (referência: `nativo_live`)
+
+| Teste | Unidade | nativo_live | docker_live_bridge | docker_live_host |
+|---|---|---:|---:|---:|
+| `net_ping` | ms | 0.0295 | +41,4 % ± 2,3 | +2,0 % ± 1,4 |
+| `net_tcp_down` | Mbit/s | 28945.723 | -9,6 % ± 0,8 | n. s. |
+| `net_tcp_up` | Mbit/s | 28596.1739 | -8,4 % ± 1,2 | n. s. |
+| `net_tcp_up_p4` | Mbit/s | 45359.1526 | -18,6 % ± 0,7 | -10,8 % ± 0,6 |
+| `net_udp_100m` | Mbit/s | 100.0204 | -0,02 % ± 0,00 | n. s. |
+| `net_udp_1g` | Mbit/s | 999.9778 | n. s. | n. s. |
+| `net_udp_1m` | Mbit/s | 1.0747 | -2,4 % ± 0,0 | n. s. |

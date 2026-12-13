@@ -79,3 +79,56 @@ rede_portatil_virt,net_tcp_up_p4,mbit_s,Mbit/s,hyperv,4583.5772,vmware,2282.1039
 rede_portatil_virt,net_udp_100m,mbit_s,Mbit/s,hyperv,99.9928,vmware,99.9782,-0.01,0.01,0.00012,sim,"-0,01 % ± 0,01"
 rede_portatil_virt,net_udp_1g,mbit_s,Mbit/s,hyperv,977.0769,vmware,299.419,-69.36,0.76,1.27e-21,sim,"-69,4 % ± 0,8"
 rede_portatil_virt,net_udp_1m,mbit_s,Mbit/s,hyperv,1.0493,vmware,1.0493,0.0,0.0,0.22,nao,n. s.
+disco_config,fio_randread_4k_qd1,read_iops,IOPS,cfg_volume,3053.5164,cfg_camada,2804.853,-8.14,8.71,0.0751,nao,n. s.
+disco_config,fio_randrw_4k_qd1,total_iops,IOPS,cfg_volume,3167.2089,cfg_camada,3062.8876,-3.29,11.61,0.563,nao,n. s.
+disco_config,fio_randrw_4k_qd32,total_iops,IOPS,cfg_volume,19400.5928,cfg_camada,16916.752,-12.8,16.07,0.135,nao,n. s.
+disco_config,fio_randwrite_4k_qd1,write_iops,IOPS,cfg_volume,3300.5598,cfg_camada,3295.8869,-0.14,16.71,0.985,nao,n. s.
+disco_config,fio_seqread_1m_qd16,read_mib_s,MiB/s,cfg_volume,1697.744,cfg_camada,1827.6021,7.65,15.82,0.278,nao,n. s.
+disco_config,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,cfg_volume,1074.5555,cfg_camada,1071.7432,-0.26,13.22,0.967,nao,n. s.
+disco_config,fio_randread_4k_qd1,read_iops,IOPS,cfg_volume,3053.5164,cfg_bind,2298.1668,-24.74,8.61,3.82e-05,sim,"-24,7 % ± 8,6"
+disco_config,fio_randrw_4k_qd1,total_iops,IOPS,cfg_volume,3167.2089,cfg_bind,1378.3814,-56.48,6.13,1.84e-07,sim,"-56,5 % ± 6,1"
+disco_config,fio_randrw_4k_qd32,total_iops,IOPS,cfg_volume,19400.5928,cfg_bind,2087.4092,-89.24,1.81,9.15e-08,sim,"-89,2 % ± 1,8"
+disco_config,fio_randwrite_4k_qd1,write_iops,IOPS,cfg_volume,3300.5598,cfg_bind,1120.8288,-66.04,6.33,5.34e-06,sim,"-66,0 % ± 6,3"
+disco_config,fio_seqread_1m_qd16,read_mib_s,MiB/s,cfg_volume,1697.744,cfg_bind,113.2379,-93.33,1.06,1.42e-07,sim,"-93,3 % ± 1,1"
+disco_config,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,cfg_volume,1074.5555,cfg_bind,186.881,-82.61,3.21,6.05e-08,sim,"-82,6 % ± 3,2"
+disco_config,fio_randread_4k_qd1,read_iops,IOPS,cfg_volume,3053.5164,cfg_volume2,3594.1937,17.71,8.09,0.000175,sim,"+17,7 % ± 8,1"
+disco_config,fio_randrw_4k_qd1,total_iops,IOPS,cfg_volume,3167.2089,cfg_volume2,3892.1405,22.89,13.41,0.00101,sim,"+22,9 % ± 13,4"
+disco_config,fio_randrw_4k_qd32,total_iops,IOPS,cfg_volume,19400.5928,cfg_volume2,27406.5755,41.27,21.42,0.000103,sim,"+41,3 % ± 21,4"
+disco_config,fio_randwrite_4k_qd1,write_iops,IOPS,cfg_volume,3300.5598,cfg_volume2,4341.8639,31.55,21.5,0.00175,sim,"+31,6 % ± 21,5"
+disco_config,fio_seqread_1m_qd16,read_mib_s,MiB/s,cfg_volume,1697.744,cfg_volume2,1632.9143,-3.82,14.0,0.569,nao,n. s.
+disco_config,fio_seqwrite_1m_qd16,write_mib_s,MiB/s,cfg_volume,1074.5555,cfg_volume2,1504.0378,39.97,17.54,2.13e-05,sim,"+40,0 % ± 17,5"
+rede_config,net_ping,rtt_media_ms,ms,cfg_bridge,0.082,cfg_host,0.0517,-36.95,3.82,1.43e-12,sim,"-37,0 % ± 3,8"
+rede_config,net_tcp_down,mbit_s,Mbit/s,cfg_bridge,12278.4394,cfg_host,15484.2324,26.11,15.7,0.000894,sim,"+26,1 % ± 15,7"
+rede_config,net_tcp_up,mbit_s,Mbit/s,cfg_bridge,12719.8786,cfg_host,15481.4173,21.71,15.99,0.00431,sim,"+21,7 % ± 16,0"
+rede_config,net_tcp_up_p4,mbit_s,Mbit/s,cfg_bridge,21605.4538,cfg_host,28105.0079,30.08,13.78,6.21e-05,sim,"+30,1 % ± 13,8"
+rede_config,net_ping,rtt_media_ms,ms,cfg_bridge,0.082,cfg_anfitriao,1.5341,1770.85,742.89,0.000428,sim,"+1770,8 % ± 742,9"
+rede_config,net_tcp_down,mbit_s,Mbit/s,cfg_bridge,12278.4394,cfg_anfitriao,74.1705,-99.4,0.11,2.15e-08,sim,"-99,4 % ± 0,1"
+rede_config,net_tcp_up,mbit_s,Mbit/s,cfg_bridge,12719.8786,cfg_anfitriao,268.1348,-97.89,0.31,3.68e-08,sim,"-97,9 % ± 0,3"
+rede_config,net_tcp_up_p4,mbit_s,Mbit/s,cfg_bridge,21605.4538,cfg_anfitriao,240.1103,-98.89,0.14,7.71e-10,sim,"-98,9 % ± 0,1"
+rede_config,net_ping,rtt_media_ms,ms,cfg_bridge,0.082,cfg_lan,1.928,2251.22,575.55,9.21e-06,sim,"+2251,2 % ± 575,5"
+rede_config,net_tcp_down,mbit_s,Mbit/s,cfg_bridge,12278.4394,cfg_lan,84.4958,-99.31,0.1,2.16e-08,sim,"-99,3 % ± 0,1"
+rede_config,net_tcp_up,mbit_s,Mbit/s,cfg_bridge,12719.8786,cfg_lan,289.5006,-97.72,0.36,3.72e-08,sim,"-97,7 % ± 0,4"
+rede_config,net_tcp_up_p4,mbit_s,Mbit/s,cfg_bridge,21605.4538,cfg_lan,274.9409,-98.73,0.15,7.83e-10,sim,"-98,7 % ± 0,1"
+rede_config,net_udp_100m,mbit_s,Mbit/s,cfg_bridge,99.9932,cfg_host,100.0171,0.02,0.0,1.1e-09,sim,"+0,02 % ± 0,00"
+rede_config,net_udp_1g,mbit_s,Mbit/s,cfg_bridge,493.2046,cfg_host,997.9817,102.35,6.29,2.37e-14,sim,"+102,3 % ± 6,3"
+rede_config,net_udp_1m,mbit_s,Mbit/s,cfg_bridge,1.0493,cfg_host,1.0746,2.41,0.0,2.63e-31,sim,"+2,4 % ± 0,0"
+rede_config,net_udp_100m,mbit_s,Mbit/s,cfg_bridge,99.9932,cfg_anfitriao,99.7053,-0.29,0.22,0.0151,sim,"-0,29 % ± 0,22"
+rede_config,net_udp_1g,mbit_s,Mbit/s,cfg_bridge,493.2046,cfg_anfitriao,138.6227,-71.89,1.49,5.26e-15,sim,"-71,9 % ± 1,5"
+rede_config,net_udp_1m,mbit_s,Mbit/s,cfg_bridge,1.0493,cfg_anfitriao,1.0491,-0.02,0.0,1.7e-11,sim,"-0,02 % ± 0,00"
+rede_config,net_udp_100m,mbit_s,Mbit/s,cfg_bridge,99.9932,cfg_lan,99.9184,-0.07,0.06,0.0227,sim,"-0,07 % ± 0,06"
+rede_config,net_udp_1g,mbit_s,Mbit/s,cfg_bridge,493.2046,cfg_lan,163.1392,-66.92,1.11,1.69e-12,sim,"-66,9 % ± 1,1"
+rede_config,net_udp_1m,mbit_s,Mbit/s,cfg_bridge,1.0493,cfg_lan,1.0492,-0.01,0.0,2.64e-11,sim,"-0,01 % ± 0,00"
+rede_live,net_ping,rtt_media_ms,ms,nativo_live,0.0295,docker_live_bridge,0.0417,41.36,2.27,3.95e-19,sim,"+41,4 % ± 2,3"
+rede_live,net_tcp_down,mbit_s,Mbit/s,nativo_live,28945.723,docker_live_bridge,26172.7599,-9.58,0.79,5.86e-14,sim,"-9,6 % ± 0,8"
+rede_live,net_tcp_up,mbit_s,Mbit/s,nativo_live,28596.1739,docker_live_bridge,26185.9013,-8.43,1.23,1.97e-08,sim,"-8,4 % ± 1,2"
+rede_live,net_tcp_up_p4,mbit_s,Mbit/s,nativo_live,45359.1526,docker_live_bridge,36917.577,-18.61,0.7,2.26e-19,sim,"-18,6 % ± 0,7"
+rede_live,net_ping,rtt_media_ms,ms,nativo_live,0.0295,docker_live_host,0.0301,2.03,1.43,0.00764,sim,"+2,0 % ± 1,4"
+rede_live,net_tcp_down,mbit_s,Mbit/s,nativo_live,28945.723,docker_live_host,28928.4539,-0.06,1.46,0.932,nao,n. s.
+rede_live,net_tcp_up,mbit_s,Mbit/s,nativo_live,28596.1739,docker_live_host,28386.171,-0.73,2.19,0.488,nao,n. s.
+rede_live,net_tcp_up_p4,mbit_s,Mbit/s,nativo_live,45359.1526,docker_live_host,40458.9514,-10.8,0.63,7.62e-12,sim,"-10,8 % ± 0,6"
+rede_live,net_udp_100m,mbit_s,Mbit/s,nativo_live,100.0204,docker_live_bridge,99.9978,-0.02,0.0,3.32e-13,sim,"-0,02 % ± 0,00"
+rede_live,net_udp_1g,mbit_s,Mbit/s,nativo_live,999.9778,docker_live_bridge,999.7976,-0.02,0.03,0.145,nao,n. s.
+rede_live,net_udp_1m,mbit_s,Mbit/s,nativo_live,1.0747,docker_live_bridge,1.0494,-2.35,0.0,1.67e-39,sim,"-2,4 % ± 0,0"
+rede_live,net_udp_100m,mbit_s,Mbit/s,nativo_live,100.0204,docker_live_host,100.0202,-0.0,0.0,0.685,nao,n. s.
+rede_live,net_udp_1g,mbit_s,Mbit/s,nativo_live,999.9778,docker_live_host,999.9757,-0.0,0.0,0.4,nao,n. s.
+rede_live,net_udp_1m,mbit_s,Mbit/s,nativo_live,1.0747,docker_live_host,1.0747,0.0,0.0,0.457,nao,n. s.

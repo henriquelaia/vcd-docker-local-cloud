@@ -1,0 +1,28 @@
+% Gerado por scripts/analise/graficos.py a partir de resultados/csv/ -- não editar à mão.
+\definecolor{vcddockerdesktop}{HTML}{257DE0}
+\definecolor{vcdhyperv}{HTML}{F47230}
+\definecolor{vcdvmware}{HTML}{00B894}
+\definecolor{vcdneutro}{HTML}{8A8A8A}
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=4.2pt, width=\columnwidth, height=4.6cm,
+  ymin=-100, ymax=60, ylabel={$\Delta\%$ face ao anfitrião},
+  xtick={1,...,6}, xticklabels={{Leit. 4k, $Q$=1},{Escr. 4k, $Q$=1},{Mista 4k, $Q$=1},{Mista 4k, $Q$=32},{Leit. seq. 1M},{Escr. seq. 1M}},
+  x tick label style={font=\scriptsize, rotate=30, anchor=east},
+  y tick label style={font=\scriptsize, /pgf/number format/use comma}, ylabel style={font=\scriptsize},
+  ymajorgrids, grid style={black!12}, axis line style={black!50}, tick style={black!50},
+  xtick pos=bottom, ytick pos=left, enlarge x limits=0.1,
+  extra y ticks={0}, extra y tick labels={}, extra y tick style={grid style={black!60}},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.03)}, anchor=south, legend columns=-1, /tikz/every even column/.style={column sep=6pt}},
+  legend image code/.code={\draw[#1,draw=none] (0cm,-0.08cm) rectangle (0.22cm,0.12cm);},
+  error bars/y dir=both, error bars/y explicit, error bars/error bar style={black!70, line width=0.4pt}, error bars/error mark options={black!70, rotate=90, mark size=1.3pt},
+]
+\addplot[fill=vcddockerdesktop, draw=none] coordinates {(1,-56.18) +- (0,2.64) (2,-73.94) +- (0,3.15) (3,-62.94) +- (0,2.52) (4,-50.18) +- (0,3.01) (5,33.74) +- (0,17.85) (6,-40.59) +- (0,8.16)};
+\addlegendentry{Docker Desktop}
+\addplot[fill=vcdhyperv, draw=none] coordinates {(1,-48.62) +- (0,2.08) (2,-64.94) +- (0,1.32) (3,-54.62) +- (0,2.21) (4,38.36) +- (0,3.71) (5,6.17) +- (0,1.83) (6,-13.54) +- (0,9.14)};
+\addlegendentry{Hyper-V}
+\addplot[fill=vcdvmware, draw=none] coordinates {(1,-14.05) +- (0,9.36) (2,-59.16) +- (0,3.55) (3,-39.73) +- (0,6.78) (4,-83.19) +- (0,1.43) (5,-20.24) +- (0,1.78) (6,-58.23) +- (0,7.15)};
+\addlegendentry{VMware}
+\end{axis}
+\end{tikzpicture}
+% referência: anfitriao
