@@ -4,14 +4,14 @@ custos_azure.py — custo de cada configuração cloud, com os preços oficiais 
 Azure Retail Prices API (https://prices.azure.com/api/retail/prices, pública).
 
   Preços por hora e custo de uma duração indicada:
-    python3 custos_azure.py --regiao westeurope --moeda EUR --aci-horas 1.5 --vm-horas 3
+    python3 custos_azure.py --regiao spaincentral --moeda EUR --aci-horas 1.5 --vm-horas 3
 
   Durações lidas das pastas de resultados (campo duracao_s do ambiente*.txt):
-    python3 custos_azure.py --regiao westeurope --moeda EUR --de-resultados resultados/brutos
+    python3 custos_azure.py --regiao spaincentral --moeda EUR --de-resultados resultados/brutos
 
 Configurações (as do PLANO.md):
   ACI : --aci-vcpu 2 --aci-mem 4          (Linux, Standard)
-  VM  : --vm Standard_D2s_v5 --disco P6   (Linux, pagamento por utilização; disco Premium SSD 64 GB)
+  VM  : --vm Standard_D2s_v4 --disco P6   (Linux, pagamento por utilização; disco Premium SSD 64 GB)
 
 Notas:
   - Os preços são de lista (sem descontos) e o crédito Azure for Students é gasto à mesma taxa.
@@ -95,12 +95,12 @@ def horas_de_resultados(pasta):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--regiao", default="westeurope")
+    ap.add_argument("--regiao", default="spaincentral")
     ap.add_argument("--moeda", default="EUR")
     ap.add_argument("--aci-vcpu", type=float, default=2)
     ap.add_argument("--aci-mem", type=float, default=4)
     ap.add_argument("--aci-horas", type=float, default=1)
-    ap.add_argument("--vm", default="Standard_D2s_v5")
+    ap.add_argument("--vm", default="Standard_D2s_v4")
     ap.add_argument("--disco", default="P6")
     ap.add_argument("--vm-horas", type=float, default=1)
     ap.add_argument("--de-resultados", help="pasta com resultados_* (lê as durações)")

@@ -2,7 +2,7 @@
 # =============================================================================
 # azure_vm.sh — VM Azure com Docker Engine: nativo vs. container na cloud
 #
-# Cria uma VM de 2 vCPU NÃO burstable (Standard_D2s_v5) na mesma VNet do ACI,
+# Cria uma VM de 2 vCPU NÃO burstable (Standard_D2s_v4) na mesma VNet do ACI,
 # instala o Docker Engine (cloud-init-docker.yaml) e corre, na mesma VM:
 #   bench.sh nativo (vm_nativo) e no container (vm_docker): CPU, memória, disco
 #   rede.sh / rede_udp.sh nativo e no container até ao servidor iperf3 do ACI
@@ -21,18 +21,19 @@
 #   2 núcleos diferentes): o cpu_t2 não escala como em local. Só se compara
 #   vm_docker com vm_nativo, dentro da mesma VM.
 #
-#   variáveis: RG=vcd2-rg  LOC=westeurope  VM_SIZE=Standard_D2s_v5  N=10  DISCO_GB=64
+#   variáveis: RG=vcd2-rg  LOC=spaincentral  VM_SIZE=Standard_D2s_v4  N=10  DISCO_GB=64
 #              VM_IMAGEM=Canonical:ubuntu-26_04-lts:server:latest
 #              (confirmar com: az vm image list -p Canonical --all -o table | grep 26_04)
 # =============================================================================
 set -euo pipefail
 
 RG=${RG:-vcd2-rg}
-LOC=${LOC:-westeurope}
+LOC=${LOC:-spaincentral}
 VNET=${VNET:-vcd2-vnet}
 SUB_VM=vms
 VM=${VM:-vcd-vm}
-VM_SIZE=${VM_SIZE:-Standard_D2s_v5}
+# a subscrição Azure for Students não tem quota na família Dsv5 (medido com a D2s_v4)
+VM_SIZE=${VM_SIZE:-Standard_D2s_v4}
 VM_IMAGEM=${VM_IMAGEM:-Canonical:ubuntu-26_04-lts:server:latest}
 UTIL=vcd
 N=${N:-10}

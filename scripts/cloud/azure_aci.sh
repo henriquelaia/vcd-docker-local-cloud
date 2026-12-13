@@ -20,13 +20,13 @@
 #         bash scripts/cloud/azure_aci.sh apagar_contentores
 #         bash scripts/cloud/azure_aci.sh apagar     # APAGA TUDO (grupo de recursos)
 #
-#   variáveis: RG=vcd2-rg  LOC=westeurope  CPU=2  MEM=4  N=10  ETIQ=aci
+#   variáveis: RG=vcd2-rg  LOC=spaincentral  CPU=2  MEM=4  N=10  ETIQ=aci
 #              DOCKERHUB_USER / DOCKERHUB_TOKEN (opcional: evita limites de pull anónimo)
 # =============================================================================
 set -euo pipefail
 
 RG=${RG:-vcd2-rg}
-LOC=${LOC:-westeurope}
+LOC=${LOC:-spaincentral}
 VNET=${VNET:-vcd2-vnet}
 SUB_ACI=aci
 SUB_VM=vms

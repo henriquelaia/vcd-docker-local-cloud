@@ -176,7 +176,7 @@ Entregas intermédias: cada membro põe os resultados brutos em `resultados/brut
 | `cfg_volume`, `cfg_camada`, `cfg_bind`, `cfg_volume2` (controlo) | portátil | Docker Desktop | — | ✔ | — | `cfg_volume` |
 | `cfg_bridge`, `cfg_host`, `cfg_anfitriao`, `cfg_lan` | portátil | Docker Desktop | — | — | ✔ | `cfg_bridge` |
 | `aci` | Azure | Container Instances, 2 vCPU / 4 GB | ✔ | ✔ camada | ✔ ACI → ACI (VNet) | — (produto diferente) |
-| `vm_nativo`, `vm_docker`, `vm_nativo2` | Azure | VM D2s_v5 (2 vCPU, não *burstable*) com Docker Engine; `vm_nativo2` é o controlo do disco | ✔ | ✔ | ✔ → servidor ACI | `vm_nativo` |
+| `vm_nativo`, `vm_docker`, `vm_nativo2` | Azure | VM D2s_v4 (2 vCPU, não *burstable*; a D2s_v5 prevista não tinha quota) com Docker Engine; `vm_nativo2` é o controlo do disco | ✔ | ✔ | ✔ → servidor ACI | `vm_nativo` |
 
 **O que cada grupo de cenários responde** (revisão de 9/12/2026):
 - *Quanto custa um container?* → `docker_live*` face ao `nativo_live`, em Linux, na mesma sessão. É a única comparação que isola o container.
@@ -224,7 +224,7 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 
 **Fase 5 — Cloud (R3, R5)**
 - [ ] ACI: `bench` e rede (servidor + cliente na mesma VNet)
-- [ ] VM D2s_v5: nativo, Docker Engine e controlo do disco (`vm_nativo2`); rede até ao servidor ACI
+- [ ] VM D2s_v4 (a D2s_v5 prevista não tinha quota): nativo, Docker Engine e controlo do disco (`vm_nativo2`); rede até ao servidor ACI
 - [ ] Anotar a hora de criação e de eliminação da VM e do servidor ACI; custo de lista e custo real (*Cost Management*)
 - [ ] **Apagar o grupo de recursos no fim** (`az group delete`)
 
@@ -246,7 +246,7 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 | Risco | Cuidado |
 |---|---|
 | A subscrição de estudante só permite algumas regiões ou famílias de VM | testar `az vm list-skus -l <região>` antes; escolher região europeia permitida |
-| VMs da série B são *burstable* (créditos de CPU) e falseiam os testes | usar D2s_v5 (ou D2as_v5) |
+| VMs da série B são *burstable* (créditos de CPU) e falseiam os testes | usar uma série D não *burstable* (medido com a D2s_v4; a D2s_v5 não tinha quota) |
 | ACI não permite limpar a cache nem escolher o processador | `direct=1` no fio; registar `lscpu`; repetir em horas diferentes |
 | ICMP pode estar bloqueado na cloud | `rede.sh` continua só com TCP e regista o facto |
 | Limites de *pull* anónimo do Docker Hub na cloud | passar credenciais do Docker Hub ao ACI se necessário |

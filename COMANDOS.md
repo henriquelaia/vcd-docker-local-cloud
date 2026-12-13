@@ -313,7 +313,7 @@ Pode correr no **Azure Cloud Shell** (<https://shell.azure.com>, modo Bash), que
 ```bash
 git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git vcd2 && cd vcd2   # privado: pede utilizador e token do GitHub
 export IMAGEM=henriquelaia/vcd-bench:1.0
-export LOC=westeurope            # uma região permitida (Secção 0)
+export LOC=spaincentral          # uma região permitida (Secção 0); as medições usaram esta, a westeurope estava bloqueada
 
 bash scripts/cloud/azure_aci.sh criar       # fornecedores, grupo vcd2-rg, VNet, Azure Files
 bash scripts/cloud/azure_aci.sh bench       # 2 vCPU / 4 GB, CPU+memória+disco (~45 min)
@@ -337,9 +337,10 @@ Precisa do grupo, da VNet e do servidor iperf3 da Secção 6.
 ```bash
 # confirmar a imagem Ubuntu 26.04 e o tamanho na região
 az vm image list -p Canonical --all -o table | grep 26_04 | head
-az vm list-skus -l "$LOC" --size Standard_D2s_v5 -o table
+az vm list-skus -l "$LOC" --size Standard_D2s_v4 -o table
+az vm list-usage -l "$LOC" -o table | grep -i "DSv4"       # quota da família: tem de ter pelo menos 2 vCPUs livres
 
-bash scripts/cloud/azure_vm.sh criar        # D2s_v5 (2 vCPU, não burstable), Docker Engine via cloud-init
+bash scripts/cloud/azure_vm.sh criar        # D2s_v4 (2 vCPU, não burstable), Docker Engine via cloud-init; outro tamanho: export VM_SIZE=...
 bash scripts/cloud/azure_vm.sh correr       # bench e rede, nativo e em container (~2 h, em segundo plano)
 bash scripts/cloud/azure_vm.sh estado       # acompanhar
 bash scripts/cloud/azure_vm.sh recolher
