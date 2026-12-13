@@ -86,9 +86,17 @@ A referência (`nativo_semturbo`) segue o mesmo caminho em `resultados/projeto1/
 
 **Teste rápido, em qualquer PC com Docker Desktop (≈ 3 min).** Confirma que a imagem e os scripts funcionam; os valores não são comparáveis com os do relatório, porque a máquina e as durações são outras:
 ```powershell
+git clone https://github.com/henriquelaia/vcd-docker-local-cloud.git
+cd vcd-docker-local-cloud
+Set-ExecutionPolicy -Scope Process Bypass     # só nesta janela: o Windows bloqueia scripts .ps1 por omissão
 docker pull henriquelaia/vcd-bench:1.0
 .\scripts\windows\correr_docker_local.ps1 -Teste bench -Etiqueta teste -N 1 -Env "T_SYS=2","T_FIO=2","T_RAMP=1","FIO_SIZE=256M"
 ```
+No Linux ou no macOS (ou sem o script), o mesmo teste com um só comando, na pasta do repositório:
+```bash
+docker run --rm -e N=1 -e T_SYS=2 -e T_FIO=2 -e T_RAMP=1 -e FIO_SIZE=256M -v "$PWD/resultados/brutos:/resultados" henriquelaia/vcd-bench:1.0 bench.sh teste
+```
+Este comando não limita os processadores nem a memória e o script avisa que não consegue limpar a *cache* de páginas; serve só para confirmar que tudo funciona.
 O resultado fica em `resultados\brutos\resultados_teste_<data>\`, com a mesma estrutura das pastas do repositório.
 
 **Medição completa, como no relatório.** As condições do anfitrião (plano de energia, hipervisor, exclusões, tempo de espera) estão em `COMANDOS.md`, §3.1; depois:
