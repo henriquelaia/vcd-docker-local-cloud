@@ -42,7 +42,15 @@
 - Nova sessão a 12/12, 22:03–00:30, com o **Windows Update em pausa** (até 19/12), as 4 corridas de disco seguidas e depois o `docker_desktop_2cpu`. Uma primeira tentativa (18:07) foi interrompida pela suspensão do portátil (tampa fechada às 18:42) e apagada. A sessão das 22:03 começou depois de o portátil sair da suspensão, e não de um arranque limpo; o script impediu a suspensão automática durante as corridas. Para o `docker_desktop_2cpu`, a VM do WSL2 foi reiniciada com `wsl --shutdown` e o Docker Desktop (como no `COMANDOS.md` §3.4), com 10 min de espera antes do bench.
 - Resultado: no disco o volume no início e no fim da sessão difere agora no máximo ~11 % (CV abaixo de 5 % na maioria dos testes).
 
-**Estado a 13/12/2026:** tudo o que é medido no portátil está feito (o disco `cfg_*` e o bench `docker_desktop_2cpu` na repetição de 12/12 à noite) e os CSV (`disco_config`, `rede_config`, `rede_live`, `controlo_anfitriao`, `controlo_2cpu`), a tabela de *overhead* e as figuras estão gerados. A cloud também está medida (ACI a 11/12 e VM `Standard_D2s_v4` a 13/12, as duas em `spaincentral`), com o CSV `cloud` e a figura feitos; da cloud faltam a nota desta secção, os custos e a confirmação de que o grupo de recursos foi apagado (Daniel). O que resta é a escrita do relatório.
+**Estado a 13/12/2026:** tudo o que é medido no portátil está feito (o disco `cfg_*` e o bench `docker_desktop_2cpu` na repetição de 12/12 à noite) e os CSV (`disco_config`, `rede_config`, `rede_live`, `controlo_anfitriao`, `controlo_2cpu`), a tabela de *overhead* e as figuras estão gerados. A cloud também está medida (ACI a 11/12 e VM `Standard_D2s_v4` a 13/12, as duas em `spaincentral`), com o CSV `cloud` e a figura feitos. O que resta é a escrita do relatório.
+
+**Cloud (Daniel, 13/12/2026): sessões, custos e limpeza**
+
+- Sessões (UTC): 11/12, cerca das 18:30 às 20:31 (ACI); 12/12 às 23:46 até 13/12 às 02:50 (servidor ACI e VM). O grupo de recursos `vcd2-rg` foi apagado a 13/12 às 02:50:53 UTC; o `az group list` só mostra o `NetworkWatcherRG`, criado automaticamente e sem custo.
+- Preços de lista em `spaincentral`: ACI (2 vCPU, 4 GB) 0,1038 €/h; VM `Standard_D2s_v4` com disco P6 0,1115 €/h. Estimado com 5,0 h de ACI e 3,0 h de VM: 0,52 € + 0,33 € = 0,85 €. Só os testes: 0,12 € (ACI) e 0,25 € (VM).
+- Custo real (*Cost Management*, 13/12): 0,85 € no total (Container Instances 0,52 €, Virtual Machines 0,31 €, rede virtual 0,02 €). Os 0,23 € registados antes eram só da sessão de 11/12.
+- *Digest* da imagem confirmado na VM (`sha256:45bd72a6…`); o ACI foi criado pela *tag* e não regista o *digest*.
+- No disco da VM, a escrita aleatória e a mistura de 4 KiB com Q=1 têm coeficientes de variação de 57 % a 69 % e o controlo `vm_nativo2` cai 47 % na mistura; a leitura aleatória de 4 KiB com Q=1 é estável (cerca de 1 %).
 
 
 **Por fazer, por pessoa**
@@ -50,10 +58,10 @@
 | Quem | O quê | Onde | Comandos |
 |---|---|---|---|
 | Alexandre | medições do portátil concluídas a 12/12 (`cfg_*`, `anfitriao_dez`, `docker_desktop_2cpu`, rede na *live* USB) | portátil i5-9300H | `COMANDOS.md` §5, §3.4 e §4 |
-| Henrique | secções dele escritas (Configuração Experimental, Configurações Docker, a parte dele das Limitações); CSV e figuras feitos; falta a integração final do LaTeX | qualquer PC | `COMANDOS.md` §9 |
-| Daniel | medições da cloud concluídas a 13/12; falta: nota nesta secção, custos de lista e reais, confirmar que o grupo de recursos foi apagado | Azure | `COMANDOS.md` §6–8 |
+| Henrique | secções dele escritas (Configuração Experimental, Configurações Docker, a parte dele das Limitações); CSV e figuras feitos; texto do Alexandre e do Daniel integrado a 13/12; falta a integração do Abstract, da Introdução e das Conclusões e o corte para cerca de 8 páginas | qualquer PC | `COMANDOS.md` §9 |
+| Daniel | medições da cloud concluídas a 13/12; custos de lista e reais entregues e grupo de recursos apagado (nota acima) | Azure | `COMANDOS.md` §6–8 |
 | Alexandre | Arquitetura dos Ambientes; Resultados de processador e memória, disco e rede; Containers vs. máquinas virtuais; confirmar a nota da *live* USB acima | — | Secção 3.3 |
-| Daniel | Background e Trabalho Relacionado; Local vs. cloud e custos; a parte dele das Limitações; confirmar o parágrafo e as linhas da cloud na Configuração Experimental | — | Secção 3.3 |
+| Daniel | Background e Trabalho Relacionado, Local vs. cloud e custos e a parte dele das Limitações entregues e integrados a 13/12; falta confirmar o parágrafo e as linhas da cloud na Configuração Experimental | — | Secção 3.3 |
 | Todos | Abstract, Introdução, Conclusões e revisão cruzada | — | Secção 3.3 |
 
 **O repositório tem de permitir verificar e replicar tudo** (pedido do docente): quem mede segue as regras de [`resultados/README.md`](resultados/README.md) (scripts e etiquetas do `COMANDOS.md`, pasta da corrida inteira e sem alterações, configuração incluída, desvios ao procedimento registados aqui) e, depois de enviar dados novos, corre `python scripts/analise/regenerar_csv.py` e atualiza as tabelas de estado do `README.md` e do `resultados/README.md`.
@@ -230,8 +238,8 @@ As regras para ler os CSV e escrever os resultados estão no `COMANDOS.md`, §9.
 **Fase 5 — Cloud (R3, R5)**
 - [x] ACI: `bench` e rede (servidor + cliente na mesma VNet)
 - [x] VM D2s_v4 (a D2s_v5 prevista não tinha quota): nativo, Docker Engine e controlo do disco (`vm_nativo2`); rede até ao servidor ACI
-- [ ] Anotar a hora de criação e de eliminação da VM e do servidor ACI; custo de lista e custo real (*Cost Management*)
-- [ ] **Apagar o grupo de recursos no fim** (`az group delete`)
+- [x] Anotar a hora de criação e de eliminação da VM e do servidor ACI; custo de lista e custo real (*Cost Management*): ver a nota da cloud na Secção 0
+- [x] **Apagar o grupo de recursos no fim** (`az group delete`): `vcd2-rg` apagado a 13/12/2026, 02:50 UTC
 
 **Fase 6 — Análise (R6, R7)**
 - [x] `parse_resultados.py` com mediana, IC95 do Δ%, teste t de Welch e coluna `significativo` (9/12/2026)
