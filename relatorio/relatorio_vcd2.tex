@@ -158,32 +158,32 @@ Antes de cada sessão, o anfitrião foi preparado como no primeiro trabalho: hip
 
 \subsection{Containers vs. máquinas virtuais (1.º projeto)}
 \subsection{Configurações Docker}
-\textbf{Disco.} A Tabela~\ref{tab:disco_config} mostra o volume em valor absoluto e as outras configurações em variação face a ele. A camada de escrita do container não se distingue do volume em nenhum dos seis testes. O ficheiro de teste é novo, por isso é criado na camada superior do OverlayFS, que está no mesmo disco virtual \texttt{ext4} dos volumes; o OverlayFS só teria custo ao alterar um ficheiro que viesse da imagem.
+\textbf{Disco.} A Tabela~\ref{tab:disco_config} mostra o volume em valor absoluto e as outras configurações em variação face a ele. A camada de escrita do container não se distingue do volume em cinco dos seis testes, e a diferença no sexto (5,7\% na escrita aleatória) está dentro da variação da sessão. O ficheiro de teste é novo, por isso é criado na camada superior do OverlayFS, que está no mesmo disco virtual \texttt{ext4} dos volumes; o OverlayFS só teria custo ao alterar um ficheiro que viesse da imagem.
 
 \begin{table}[t]
 \caption{Disco no Docker Desktop: variação face ao volume ($\Delta\%$ $\pm$ IC95)}
 \label{tab:disco_config}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 \textbf{Teste} & \textbf{Volume} & \textbf{Camada} & \textbf{\textit{Bind}} & \textbf{Volume (fim)} \\
 \midrule
-Leit. aleat. 4k, $Q=1$ & 3054 & n.~s. & $-24{,}7 \pm 8{,}6$ & $+17{,}7 \pm 8{,}1$ \\
-Escr. aleat. 4k, $Q=1$ & 3301 & n.~s. & $-66{,}0 \pm 6{,}3$ & $+31{,}6 \pm 21{,}5$ \\
-Mista 4k, $Q=1$ & 3167 & n.~s. & $-56{,}5 \pm 6{,}1$ & $+22{,}9 \pm 13{,}4$ \\
-Mista 4k, $Q=32$ & 19\,401 & n.~s. & $-89{,}2 \pm 1{,}8$ & $+41{,}3 \pm 21{,}4$ \\
-Leit. seq. 1M, $Q=16$ & 1698 & n.~s. & $-93{,}3 \pm 1{,}1$ & n.~s. \\
-Escr. seq. 1M, $Q=16$ & 1075 & n.~s. & $-82{,}6 \pm 3{,}2$ & $+40{,}0 \pm 17{,}5$ \\
+Leit. aleat. 4k, $Q=1$ & 3466 & n.~s. & $-15{,}4 \pm 3{,}3$ & $+6{,}0 \pm 3{,}5$ \\
+Escr. aleat. 4k, $Q=1$ & 4414 & $-5{,}7 \pm 3{,}2$ & $-69{,}8 \pm 1{,}7$ & n.~s. \\
+Mista 4k, $Q=1$ & 3792 & n.~s. & $-58{,}3 \pm 4{,}4$ & n.~s. \\
+Mista 4k, $Q=32$ & 25\,640 & n.~s. & $-90{,}3 \pm 0{,}9$ & $+11{,}9 \pm 8{,}9$ \\
+Leit. seq. 1M, $Q=16$ & 1707 & n.~s. & $-91{,}8 \pm 0{,}4$ & n.~s. \\
+Escr. seq. 1M, $Q=16$ & 1343 & n.~s. & $-83{,}0 \pm 2{,}3$ & n.~s. \\
 \bottomrule
 \multicolumn{5}{@{}l@{}}{Volume em IOPS (4k) e MiB/s (1M); restantes colunas em \%.}
 \end{tabular}
 \end{table}
 
-O \textit{bind mount} de uma pasta do Windows é a única configuração com um custo claro: perde 57\% a 93\% em cinco dos seis testes, e a leitura sequencial cai de 1698 para 113~MiB/s. Cada operação sai da máquina virtual do WSL~2 como um pedido 9P a um servidor de ficheiros no Windows, e esse percurso não aproveita a profundidade de fila: na mistura aleatória, o volume passa de 3167 para 19\,401~IOPS entre $Q=1$ e $Q=32$ (6,1 vezes), e o \textit{bind mount} de 1378 para 2087 (1,5 vezes).
+O \textit{bind mount} de uma pasta do Windows é a única configuração com um custo claro: perde 58\% a 92\% em cinco dos seis testes, e a leitura sequencial cai de 1707 para 139~MiB/s. Cada operação sai da máquina virtual do WSL~2 como um pedido 9P a um servidor de ficheiros no Windows, e esse percurso não aproveita a profundidade de fila: na mistura aleatória, o volume passa de 3792 para 25\,640~IOPS entre $Q=1$ e $Q=32$ (6,8 vezes), e o \textit{bind mount} de 1582 para 2492 (1,6 vezes).
 
-O volume medido no fim da sessão ficou 18\% a 41\% acima do medido no início em cinco testes, com diferenças significativas. A primeira corrida foi também a mais irregular (coeficiente de variação de 10\% a 23\%, contra 2\% a 5\% na última, exceto com $Q=32$). A variação ao longo da sessão é, portanto, desta ordem, e só se tiram conclusões de diferenças maiores. O \textit{bind mount} fica abaixo das duas medições do volume em todos os testes, mas a perda de 25\% na leitura aleatória está dentro dessa margem.
+O volume medido no fim da sessão não se distingue do medido no início em quatro testes e fica 6\% e 12\% acima nos outros dois (leitura aleatória e mistura com $Q=32$). A variação ao longo da sessão é, portanto, de cerca de 12\%, e só se tiram conclusões de diferenças maiores. O \textit{bind mount} fica abaixo das duas medições do volume em todos os testes; a perda na leitura aleatória (15\%) é a única próxima dessa margem.
 
 \textbf{Rede.} A Tabela~\ref{tab:rede_config} mostra os quatro percursos em valor absoluto, e a Fig.~\ref{fig:rede_tcp} situa-os face ao nativo e às máquinas virtuais. Entre containers, a rede é rápida: 12,7~Gbit/s pela \textit{bridge} e 15,5~Gbit/s com \texttt{-{}-network host}. A \textit{bridge} custa 18\% a 23\% do débito TCP do modo \textit{host} e aumenta a latência de 0,052 para 0,082~ms: é o preço do par de interfaces virtuais, da \textit{bridge} e das regras de filtragem.
 
@@ -218,7 +218,7 @@ Em UDP a 1~Gbit/s, a \textit{bridge} entrega 493~Mbit/s com 0,1\% de perdas: o l
 
 \subsection{Local vs. cloud e custos}
 \subsection{Limitações}
-Nas configurações Docker, as $N=10$ repetições de cada configuração são de uma única sessão, e o volume variou até 41\% entre o início e o fim dela: diferenças abaixo desse valor não são conclusivas. No \textit{bind mount}, o 9P aceitou a E/S direta pedida pelo \texttt{fio}, mas isso não garante que o Windows não use a sua \textit{cache}. Em UDP, o débito pela \textit{bridge} ficou limitado no emissor e não se mediu a utilização de processador do emissor; o modo \textit{host} foi medido para o endereço da máquina virtual e com datagramas de outro tamanho, por isso não se compara com a \textit{bridge}. Com quatro ligações TCP, o container em modo \textit{host} ficou 11\% abaixo do nativo e a causa não foi identificada.
+Nas configurações Docker, as $N=10$ repetições de cada configuração são de uma única sessão, e o volume variou até 12\% entre o início e o fim dela: diferenças abaixo desse valor não são conclusivas. Essa sessão é uma repetição: na primeira, o Windows Update instalou atualizações durante as corridas e o mesmo controlo variou até 41\%, pelo que foi descartada; a repetição decorreu com as atualizações em pausa, mas começou depois de o portátil sair da suspensão e não de um arranque limpo. No \textit{bind mount}, o 9P aceitou a E/S direta pedida pelo \texttt{fio}, mas isso não garante que o Windows não use a sua \textit{cache}. Em UDP, o débito pela \textit{bridge} ficou limitado no emissor e não se mediu a utilização de processador do emissor; o modo \textit{host} foi medido para o endereço da máquina virtual e com datagramas de outro tamanho, por isso não se compara com a \textit{bridge}. Com quatro ligações TCP, o container em modo \textit{host} ficou 11\% abaixo do nativo e a causa não foi identificada.
 % TODO: limitações das restantes secções (cloud, comparação com as máquinas virtuais).
 
 % -----------------------------------------------------------------------------

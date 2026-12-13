@@ -41,7 +41,7 @@ Todas as medições locais são feitas **no portátil do 1.º projeto** (Intel C
 | `docker_desktop` | portátil, Docker Desktop 4.100.1 (WSL2) | CPU, memória, disco, rede até ao Windows | medido a 25/11/2026 | `COMANDOS.md` §3 |
 | `nativo_live`, `docker_live` | portátil, Ubuntu 26.04.1 *live* USB, Docker CE 29.1.3 | CPU e memória, nativo vs. container na mesma sessão | medido a 1/12/2026 | §4 |
 | `docker_live_bridge`, `docker_live_host` | o mesmo | rede de containers face ao nativo (*loopback*) | medido a 12/12/2026 | §4 |
-| `cfg_volume`, `cfg_camada`, `cfg_bind`, `cfg_volume2` | portátil, Docker Desktop | disco: volume, camada do container, *bind mount* do Windows e controlo | medido a 11/12/2026 (Docker Desktop 4.102.0) | §5.1 |
+| `cfg_volume`, `cfg_camada`, `cfg_bind`, `cfg_volume2` | portátil, Docker Desktop | disco: volume, camada do container, *bind mount* do Windows e controlo | medido a 12/12/2026 (Docker Desktop 4.102.0; repetição) | §5.1 |
 | `cfg_bridge`, `cfg_host`, `cfg_anfitriao`, `cfg_lan` | portátil, Docker Desktop | rede: entre containers (*bridge*, *host*) e até ao Windows (nome, IP local) | medido a 11/12/2026 (Docker Desktop 4.102.0) | §5.2 |
 | `docker_desktop_2cpu`, `anfitriao_dez` | portátil | controlos: VM do WSL2 limitada a 2 CPUs / 4 GB e referência do Windows atual | medido a 12/12/2026 | §3.4 |
 | `aci` | Azure Container Instances, 2 vCPU / 4 GB | CPU, memória, disco, rede | por medir | §6 |

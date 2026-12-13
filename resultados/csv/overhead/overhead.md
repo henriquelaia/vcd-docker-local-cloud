@@ -68,12 +68,12 @@
 
 | Teste | Unidade | cfg_volume | cfg_camada | cfg_bind | cfg_volume2 |
 |---|---|---:|---:|---:|---:|
-| `fio_randread_4k_qd1` | IOPS | 3053.5164 | n. s. | -24,7 % ± 8,6 | +17,7 % ± 8,1 |
-| `fio_randrw_4k_qd1` | IOPS | 3167.2089 | n. s. | -56,5 % ± 6,1 | +22,9 % ± 13,4 |
-| `fio_randrw_4k_qd32` | IOPS | 19400.5928 | n. s. | -89,2 % ± 1,8 | +41,3 % ± 21,4 |
-| `fio_randwrite_4k_qd1` | IOPS | 3300.5598 | n. s. | -66,0 % ± 6,3 | +31,6 % ± 21,5 |
-| `fio_seqread_1m_qd16` | MiB/s | 1697.744 | n. s. | -93,3 % ± 1,1 | n. s. |
-| `fio_seqwrite_1m_qd16` | MiB/s | 1074.5555 | n. s. | -82,6 % ± 3,2 | +40,0 % ± 17,5 |
+| `fio_randread_4k_qd1` | IOPS | 3465.4756 | n. s. | -15,4 % ± 3,3 | +6,0 % ± 3,5 |
+| `fio_randrw_4k_qd1` | IOPS | 3791.8005 | n. s. | -58,3 % ± 4,4 | n. s. |
+| `fio_randrw_4k_qd32` | IOPS | 25639.8115 | n. s. | -90,3 % ± 0,9 | +11,9 % ± 8,9 |
+| `fio_randwrite_4k_qd1` | IOPS | 4414.379 | -5,7 % ± 3,2 | -69,8 % ± 1,7 | n. s. |
+| `fio_seqread_1m_qd16` | MiB/s | 1706.7111 | n. s. | -91,8 % ± 0,4 | n. s. |
+| `fio_seqwrite_1m_qd16` | MiB/s | 1343.3405 | n. s. | -83,0 % ± 2,3 | n. s. |
 
 ## rede_config (referência: `cfg_bridge`)
 
