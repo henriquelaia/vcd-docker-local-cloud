@@ -1,0 +1,26 @@
+% Gerado por scripts/analise/graficos.py a partir de resultados/csv/ -- não editar à mão.
+\definecolor{vcddockerdesktop}{HTML}{257DE0}
+\definecolor{vcdhyperv}{HTML}{F47230}
+\definecolor{vcdvmware}{HTML}{00B894}
+\definecolor{vcdvmdocker}{HTML}{6A4CE2}
+\definecolor{vcdneutro}{HTML}{8A8A8A}
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=2.6pt, width=0.74\columnwidth, height=7.6cm,
+  xmin=-100, xmax=60, xlabel={$\Delta\%$ face ao nativo na mesma VM},
+  ytick={1,...,15}, yticklabels={{TCP, 4 ligações},{TCP, receção},{TCP, envio},{Escr. seq. 1M},{Leit. seq. 1M},{Mista 4k, $Q$=32},{Mista 4k, $Q$=1},{Escr. 4k, $Q$=1},{Leit. 4k, $Q$=1},{Leit. aleat. 256 MiB},{Leit. 1 MiB},{Escr. 1 MiB},{Escr. 1 KiB},{CPU, 2 \textit{threads}},{CPU, 1 \textit{thread}}},
+  y tick label style={font=\scriptsize}, x tick label style={font=\scriptsize, /pgf/number format/use comma}, xlabel style={font=\scriptsize},
+  xmajorgrids, grid style={black!12}, axis line style={black!50}, tick style={black!50},
+  xtick pos=bottom, ytick pos=left, ytick style={draw=none}, enlarge y limits=0.05,
+  extra x ticks={0}, extra x tick labels={}, extra x tick style={grid style={black!60}},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south, legend columns=1, cells={anchor=west}},
+  legend image code/.code={\draw[#1,draw=none] (0cm,-0.08cm) rectangle (0.22cm,0.12cm);},
+  error bars/x dir=both, error bars/x explicit, error bars/error bar style={black!70, line width=0.4pt}, error bars/error mark options={black!70, mark size=1.1pt},
+]
+\addplot[fill=vcdvmdocker, draw=none] coordinates {(-0.07,15) +- (2.09,0) (-9.27,14) +- (0.07,0) (-7.96,13) +- (0.11,0) (-2.43,12) +- (0.10,0) (-0.30,11) +- (0.43,0) (-0.41,10) +- (2.10,0) (0.68,9) +- (0.86,0) (-7.28,8) +- (50.67,0) (-8.12,7) +- (49.83,0) (-1.88,6) +- (2.95,0) (-0.03,5) +- (0.03,0) (-0.12,4) +- (0.27,0) (-61.39,3) +- (2.65,0) (-4.03,2) +- (9.69,0) (-34.39,1) +- (6.01,0)};
+\addlegendentry{Docker Engine na VM}
+\addplot[fill=vcdneutro, draw=none] coordinates {(0.32,9) +- (0.96,0) (-37.80,8) +- (37.65,0) (-47.07,7) +- (32.14,0) (-0.01,6) +- (0.06,0) (-0.06,5) +- (0.03,0) (-0.09,4) +- (0.07,0)};
+\addlegendentry{Nativo repetido (controlo do disco)}
+\end{axis}
+\end{tikzpicture}
+% referência: vm_nativo

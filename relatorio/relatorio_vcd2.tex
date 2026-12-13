@@ -80,10 +80,10 @@ Sistema & Windows 11 Home, \textit{build} 26300 \\
 \end{table}
 
 \subsection{Ambientes e versões}
-A Tabela~\ref{tab:ambientes} resume os ambientes locais. No Windows, o Docker Desktop corre o Docker Engine dentro de uma máquina virtual do WSL~2 (\textit{Windows Subsystem for Linux}), que por sua vez corre sobre o hipervisor Hyper-V. Um container no Docker Desktop é, portanto, um container \emph{dentro de uma máquina virtual}, e o que se mede é a pilha inteira. Para medir só o container, instalou-se o Docker CE num Ubuntu 26.04.1 arrancado por \textit{pen} USB (\textit{live}), sem Windows nem WSL~2, e correram-se os mesmos testes fora e dentro de um container, na mesma sessão.
+A Tabela~\ref{tab:ambientes} resume os ambientes. No Windows, o Docker Desktop corre o Docker Engine dentro de uma máquina virtual do WSL~2 (\textit{Windows Subsystem for Linux}), que por sua vez corre sobre o hipervisor Hyper-V. Um container no Docker Desktop é, portanto, um container \emph{dentro de uma máquina virtual}, e o que se mede é a pilha inteira. Para medir só o container, instalou-se o Docker CE num Ubuntu 26.04.1 arrancado por \textit{pen} USB (\textit{live}), sem Windows nem WSL~2, e correram-se os mesmos testes fora e dentro de um container, na mesma sessão.
 
 \begin{table}[t]
-\caption{Ambientes locais e versões}
+\caption{Ambientes e versões}
 \label{tab:ambientes}
 \centering
 \footnotesize
@@ -94,13 +94,16 @@ A Tabela~\ref{tab:ambientes} resume os ambientes locais. No Windows, o Docker De
 Docker Desktop 4.100.1 & 29.9.3 & 6.18.58 (WSL 3.0.5) & overlay2 \\
 Docker Desktop 4.102.0 & 29.10.1 & 6.18.58 (WSL 3.0.5) & overlay2 \\
 Docker CE, Ubuntu \textit{live} & 29.1.3 & 7.0.0-30 & overlayfs \\
+Docker Engine, VM Azure & 29.10.2 & 7.0.0-1024-azure & overlayfs \\
+ACI (Azure) & gerido & 6.1.158 & gerido \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Em cada sessão usou-se a versão do Docker mais recente à data. A coluna ``Imagens'' indica o \textit{storage driver}: \texttt{overlay2} no Docker Desktop e, no Docker CE, o \textit{image store} do containerd, com o \textit{snapshotter} \texttt{overlayfs}. Os dois sobrepõem as camadas da imagem com o OverlayFS do kernel. A comparação com as máquinas virtuais (25 de novembro) usou o Docker Desktop 4.100.1; as configurações Docker e os controlos (11 e 12 de dezembro) usaram o 4.102.0, com o mesmo kernel do WSL~2.
 
-% TODO (Daniel): ambientes na cloud (ACI e VM D2s_v5 com Docker Engine), região e versões.
+Na cloud usaram-se dois serviços da Azure, ambos na região \texttt{spaincentral}: o Azure Container Instances (ACI), que corre o container sem máquina virtual gerida pelo utilizador, com 2~vCPU e 4~GB, e uma máquina virtual \texttt{Standard\_D2s\_v4} (2~vCPU, 8~GiB, não \textit{burstable}) com Ubuntu 26.04.1 e Docker Engine, onde os mesmos testes correram fora e dentro de um container. O plano previa uma \texttt{D2s\_v5}, mas a subscrição de estudante não tinha quota para essa família. Os processadores são diferentes (Xeon Platinum 8370C no ACI e 8272CL na máquina virtual) e, nos dois casos, os 2~vCPU são as duas \textit{threads} de um núcleo: os valores da cloud não se comparam em absoluto com os do portátil nem entre os dois serviços.
+% TODO (Daniel): confirmar este parágrafo e as duas linhas da cloud na tabela.
 
 \subsection{Imagem e limites de recursos}
 Todos os testes usam a mesma imagem, \texttt{henriquelaia/vcd-bench:1.0}, publicada no Docker Hub~\cite{repo}. Parte de \texttt{ubuntu:26.04}, o sistema dos convidados do primeiro trabalho, e contém o \texttt{sysbench}~1.0.20, o \texttt{fio}~3.41 e o \texttt{iperf3}~3.20, as versões usadas nas máquinas virtuais; a construção falha se alguma for diferente. As corridas de 25 de novembro e de 1 de dezembro são anteriores à publicação e usaram a imagem construída localmente a partir do mesmo \texttt{Dockerfile}: as ferramentas são as mesmas, mas o \textit{digest} é outro.
@@ -217,6 +220,15 @@ Em UDP a 1~Gbit/s, a \textit{bridge} entrega 493~Mbit/s com 0,1\% de perdas: o l
 \textbf{Sem o WSL~2.} No Ubuntu arrancado por \textit{pen} USB, a referência é o \textit{loopback} nativo (28,6~Gbit/s). A \textit{bridge} perde 8\% a 10\% em TCP com uma ligação e 19\% com quatro, e a latência passa de 0,029 para 0,042~ms. Com \texttt{-{}-network host} o débito com uma ligação e a latência não se distinguem do nativo; com quatro ligações fica 11\% abaixo. Em UDP a 1~Gbit/s, os dois modos entregam o débito pedido sem perdas. O custo da rede de um container é, assim, da ordem de 10\%, e a diferença de duas ordens de grandeza medida no Docker Desktop vem do percurso entre a máquina virtual do WSL~2 e o Windows.
 
 \subsection{Local vs. cloud e custos}
+% TODO (Daniel): texto e custos. Valores em resultados/csv/cloud e overhead (análise cloud).
+% Atenção: no disco 4k com Q=1 o CV das três corridas da VM é de 57% a 69% e o controlo
+% (vm_nativo2) cai 47% na mistura; o sequencial fica em 122 MiB/s em todas as corridas.
+\begin{figure}[t]
+\centering
+\input{figuras/fig_cloud}
+\caption{Docker Engine face ao nativo na mesma máquina virtual da Azure ($\Delta\%$, IC 95\%). As barras cinzentas são a repetição da corrida nativa de disco, que dá a variação da sessão.}
+\label{fig:cloud}
+\end{figure}
 \subsection{Limitações}
 Nas configurações Docker, as $N=10$ repetições de cada configuração são de uma única sessão, e o volume variou até 12\% entre o início e o fim dela: diferenças abaixo desse valor não são conclusivas. Essa sessão é uma repetição: na primeira, o Windows Update instalou atualizações durante as corridas e o mesmo controlo variou até 41\%, pelo que foi descartada; a repetição decorreu com as atualizações em pausa, mas começou depois de o portátil sair da suspensão e não de um arranque limpo. No \textit{bind mount}, o 9P aceitou a E/S direta pedida pelo \texttt{fio}, mas isso não garante que o Windows não use a sua \textit{cache}. Em UDP, o débito pela \textit{bridge} ficou limitado no emissor e não se mediu a utilização de processador do emissor; o modo \textit{host} foi medido para o endereço da máquina virtual e com datagramas de outro tamanho, por isso não se compara com a \textit{bridge}. Com quatro ligações TCP, o container em modo \textit{host} ficou 11\% abaixo do nativo e a causa não foi identificada.
 % TODO: limitações das restantes secções (cloud, comparação com as máquinas virtuais).
